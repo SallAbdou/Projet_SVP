@@ -43,22 +43,27 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--braise);outline-off
 .toast-lien:hover{color:var(--sur-clair);text-decoration:underline}
 .toast-lien:focus-visible{outline:2px solid var(--fond);outline-offset:2px}
 /* Compte LinkedIn : profil, droits, tuiles de chiffres, courbe des impressions, squelette de chargement. */
-.fo-li-tete{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px}
-.fo-source{flex:0 0 auto;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;background:var(--miel);color:var(--brun-fonce)}
-.fo-source[data-source="linkedin"]{background:var(--linkedin-fond);color:var(--linkedin-texte)}
+.fo-li-tete{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 12px}
+/* Barre du haut : actions Apify (changer de lien, annuler, actualiser) calées à droite du titre. */
+.fo-li-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:4px 12px}
+.fo-li-actions .fo-lien{align-self:center}
 .fo-li-invite{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:16px 18px;border:1.5px dashed var(--bord-fort);border-radius:16px}
 .fo-li-logo{flex:0 0 auto;width:40px;height:40px;border-radius:10px;background:var(--linkedin-fond);color:var(--linkedin-texte);display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;letter-spacing:-0.02em}
-.fo-li-profil{display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:16px 18px;border:1px solid var(--trait);border-radius:16px;background:var(--fond)}
-.fo-li-photo{flex:0 0 auto;width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid var(--linkedin-fond)}
-.fo-li-initiale{flex:0 0 auto;width:56px;height:56px;border-radius:50%;background:var(--linkedin-fond);color:var(--linkedin-texte);display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:22px}
-.fo-droits{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:8px}
-.fo-droit{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border-radius:999px;font-size:13px;font-weight:600;border:1px dashed var(--bord-fort);color:var(--doux)}
-.fo-droit[data-ok="true"]{border:1px solid var(--ok);background:var(--ok-fond);color:var(--texte)}
-.fo-tuiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
-.fo-tuile{display:flex;flex-direction:column;gap:2px;padding:14px 16px;border:1px solid var(--trait);border-radius:16px;background:var(--fond);min-width:0}
-.fo-tuile-l{font-size:12px;font-weight:700;color:var(--texte-2)}
-.fo-tuile-v{font-family:Fraunces, Georgia, serif;font-size:26px;font-weight:800;line-height:1.15;overflow-wrap:anywhere}
+.fo-li-profil{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.fo-li-photo{flex:0 0 auto;width:44px;height:44px;border-radius:50%;object-fit:cover}
+.fo-li-initiale{flex:0 0 auto;width:44px;height:44px;border-radius:50%;background:var(--linkedin-fond);color:var(--linkedin-texte);display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:18px}
+.fo-li-etat{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--doux)}
+.fo-li-etat::before{content:'';flex:0 0 auto;width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.fo-lien-doux{color:var(--doux);font-weight:600}
+.fo-lien-doux:hover{color:var(--texte)}
+/* Chiffres : une bande sans cadres, séparée par de fins traits. */
+.fo-tuiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:12px 0;padding:14px 0;border-top:1px solid var(--trait);border-bottom:1px solid var(--trait)}
+.fo-tuile{display:flex;flex-direction:column;gap:2px;padding:0 16px;border-left:1px solid var(--trait);min-width:0}
+.fo-tuile:first-child{border-left:0;padding-left:0}
+.fo-tuile-l{font-size:12px;font-weight:600;color:var(--doux)}
+.fo-tuile-v{font-family:Fraunces, Georgia, serif;font-size:28px;font-weight:800;line-height:1.15;overflow-wrap:anywhere}
 .fo-tuile-d{font-size:12px;color:var(--doux)}
+.fo-tuile-d:empty{display:none}
 .fo-courbe-bloc{margin:0;display:flex;flex-direction:column;gap:8px;padding:14px 16px;border:1px solid var(--trait);border-radius:16px;background:var(--fond)}
 .fo-courbe-bloc figcaption{font-size:13px;font-weight:700;color:var(--texte-2)}
 .fo-courbe{display:flex;align-items:flex-end;gap:3px;height:96px;border-bottom:1px solid var(--trait)}
@@ -67,6 +72,11 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--braise);outline-off
 .fo-squelette{border-radius:14px;background:var(--sable);animation:fo-pulse 1.1s ease-in-out infinite alternate}
 @keyframes fo-pulse{from{opacity:.5}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){html:not([data-animations="on"]) .fo-squelette{animation:none!important}}
+/* Vrais chiffres via Apify : lien du profil + bouton d'actualisation. */
+.fo-apify{display:flex;flex-direction:column;gap:10px}
+.fo-apify-aide{font-weight:400;color:var(--doux)}
+.fo-apify-statut{margin:0;font-size:13px;color:var(--doux)}
+.fo-apify-statut:empty{display:none}
 @media (max-width:640px){.fo-carte{padding:18px}.fo-choix{padding:14px 16px}}
 </style>
 <script src="/store.js"></script><script src="/demo.js"></script><script src="/auth.js"></script><script src="/garde.js"></script><script src="/theme.js"></script><script src="/animations.js"></script>
@@ -176,14 +186,18 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--braise);outline-off
 <section class="fo-carte" aria-labelledby="li-t" aria-busy="{{li.occupe}}">
 <div class="fo-li-tete">
 <div style="display:flex;flex-direction:column;gap:4px;max-width:680px;min-width:0">
-<h2 id="li-t" style="margin:0;font-family:Fraunces, Georgia, serif;font-size:24px">{{t.li.titre}}</h2>
-<p style="margin:0;color:var(--doux);font-size:14px">{{li.sousTitre}}</p>
+<h2 id="li-t" style="margin:0;font-family:Fraunces, Georgia, serif;font-size:20px">{{t.li.titre}}</h2>
+<p style="{{li.sousTitreStyle}}">{{t.li.sousTitre}}</p>
 </div>
-<span class="fo-source" data-source="{{li.source}}" style="{{li.sourceStyle}}">{{li.sourceTexte}}</span>
+<div class="fo-li-actions" style="{{li.apifyStyle}}">
+<button type="button" class="fo-lien" data-focus="li-changer" onClick="{{changerProfil}}" style="{{apify.changerStyle}}">{{t.li.changerLien}}</button>
+<button type="button" class="fo-lien fo-lien-doux" data-focus="li-annuler" onClick="{{annulerProfil}}" style="{{apify.annulerStyle}}">{{t.li.annulerLien}}</button>
+<button type="button" class="fo-btn fo-btn-linkedin" data-focus="li-apify" aria-describedby="li-apify-statut" onClick="{{lireApify}}" {{apify.desactive}}>{{apify.bouton}}</button>
+</div>
 </div>
 <div style="{{li.squeletteStyle}}" aria-hidden="true">
-<div class="fo-squelette" style="height:88px"></div>
-<div class="fo-tuiles"><div class="fo-squelette" style="height:84px"></div><div class="fo-squelette" style="height:84px"></div><div class="fo-squelette" style="height:84px"></div><div class="fo-squelette" style="height:84px"></div></div>
+<div class="fo-squelette" style="height:44px;max-width:280px"></div>
+<div class="fo-squelette" style="height:56px"></div>
 </div>
 <p class="pq-pleine" style="{{li.chargementStyle}}">{{t.li.chargement}}</p>
 <div class="fo-li-invite" style="{{li.inviteStyle}}">
@@ -193,21 +207,17 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--braise);outline-off
 <button type="button" class="fo-btn" data-focus="li-reessayer" onClick="{{reessayerLinkedIn}}" style="{{li.reessayerStyle}}">{{t.li.reessayer}}</button>
 </div>
 <div class="fo-li-profil" style="{{li.profilStyle}}">
-<img class="fo-li-photo" src="{{li.photo}}" alt="" width="56" height="56" style="{{li.photoStyle}}">
+<img class="fo-li-photo" src="{{li.photo}}" alt="" width="44" height="44" style="{{li.photoStyle}}">
 <span class="fo-li-initiale" aria-hidden="true" style="{{li.initialeStyle}}">{{li.initiale}}</span>
-<div style="flex:1 1 220px;min-width:0;display:flex;flex-direction:column;gap:1px">
-<span style="font-weight:700;font-size:17px;overflow-wrap:anywhere">{{li.nom}}</span>
-<span style="font-size:13px;color:var(--doux);overflow-wrap:anywhere">{{li.email}}</span>
-<span style="font-size:13px;font-weight:700;color:var(--ok)">{{li.connexion}}</span>
+<div style="flex:1 1 180px;min-width:0;display:flex;flex-direction:column">
+<span style="font-weight:700;font-size:16px;overflow-wrap:anywhere">{{li.nom}}</span>
+<span class="fo-li-etat">{{li.connexion}}</span>
 </div>
-<div style="display:flex;flex-wrap:wrap;gap:8px">
-<button type="button" class="fo-btn" data-focus="li-actualiser" onClick="{{actualiserLinkedIn}}">{{t.li.actualiser}}</button>
-<button type="button" class="fo-btn" data-focus="li-deconnecter" onClick="{{deconnecterLinkedIn}}">{{t.li.deconnecter}}</button>
+<div style="display:flex;flex-wrap:wrap">
+<button type="button" class="fo-lien fo-lien-doux" data-focus="li-actualiser" onClick="{{actualiserLinkedIn}}" style="{{li.actualiserStyle}}">{{t.li.actualiser}}</button>
+<button type="button" class="fo-lien fo-lien-doux" data-focus="li-deconnecter" onClick="{{deconnecterLinkedIn}}">{{t.li.deconnecter}}</button>
 </div>
 </div>
-<ul class="fo-droits" aria-label="{{t.li.droitsLabel}}" style="{{li.droitsStyle}}">
-<sc-for list="{{liDroits}}" as="d" hint-placeholder-count="5"><li class="fo-droit" data-ok="{{d.ok}}"><span aria-hidden="true">{{d.mark}}</span>{{d.label}}<span class="pq-sr">{{d.etat}}</span></li></sc-for>
-</ul>
 <div style="{{li.chiffresStyle}}">
 <p class="pq-pleine" style="{{li.noteStyle}}">{{li.note}}</p>
 <div class="fo-tuiles">
@@ -218,6 +228,10 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--braise);outline-off
 <div class="fo-courbe" aria-hidden="true"><sc-for list="{{liJours}}" as="j" hint-placeholder-count="28"><span class="fo-barre" style="{{j.style}}" title="{{j.titre}}"></span></sc-for></div>
 <p class="pq-sr">{{li.courbeResume}}</p>
 </figure>
+</div>
+<div class="fo-apify" style="{{li.apifyStyle}}">
+<label class="fo-champ" for="li-profil" style="{{apify.champStyle}}">{{t.li.profilLabel}}<input id="li-profil" type="url" inputmode="url" autocomplete="url" spellcheck="false" placeholder="https://www.linkedin.com/in/…" value="{{apify.profil}}" aria-invalid="{{apify.invalide}}" aria-describedby="li-profil-aide li-profil-e" onInput="{{saisirProfil}}"><span id="li-profil-aide" class="fo-apify-aide">{{t.li.apifyAide}}</span><span id="li-profil-e" class="fo-erreur">{{apify.erreurProfil}}</span></label>
+<p id="li-apify-statut" class="fo-apify-statut">{{apify.statut}}</p>
 </div>
 </section>
 <section class="fo-carte" aria-labelledby="perf-t">
@@ -318,29 +332,31 @@ erreursPub: { expire: 'Ta connexion LinkedIn a expiré : reconnecte-toi, puis r�
 li_ok: 'Compte LinkedIn connecté.', li_annule: 'Connexion LinkedIn annulée.', li_refuse: 'LinkedIn a refusé la connexion.',
 li_scope: 'LinkedIn refuse un des droits demandés : vérifie les produits activés sur ton application (ou LINKEDIN_SCOPES).',
 li_erreur: 'La connexion LinkedIn a échoué. Réessaie.', li_nonConfigure: 'LinkedIn n’est pas encore configuré sur ce serveur.', li_deconnecte: 'Compte LinkedIn déconnecté.',
+apify_ok: 'Vrais chiffres LinkedIn récupérés.', apify_vide: 'Aucun post public trouvé sur ce profil.', apify_profil: 'Ce lien de profil LinkedIn n’est pas valide.',
+apify_attente: 'Attends encore un peu : une actualisation toutes les 10 minutes.', apify_nonConfigure: 'Apify n’est pas configuré sur ce serveur (APIFY_TOKEN).',
+apify_expire: 'Ta connexion LinkedIn a expiré : reconnecte-toi.', apify_erreur: 'Impossible de lire tes chiffres pour l’instant. Réessaie plus tard.',
 li: {
 titre: 'Ton compte LinkedIn',
 sousTitre: 'Connecte ton compte pour publier depuis le fournil et suivre tes chiffres. Rien ne part sans ta confirmation.',
-sousTitreCo: 'Tes chiffres LinkedIn, relus à chaque visite du fournil.',
 chargement: 'Lecture de ton compte LinkedIn…',
 invite: 'Ton compte LinkedIn n’est pas encore connecté.',
 inviteExpire: 'Ta connexion LinkedIn a expiré (elle dure 60 jours). Reconnecte-toi pour retrouver tes chiffres.',
 inviteConfig: 'LinkedIn n’est pas encore branché sur ce serveur : renseigne LINKEDIN_CLIENT_ID et LINKEDIN_CLIENT_SECRET dans .env.local, puis clique sur Réessayer.',
 inviteErreur: 'Impossible de lire ton compte LinkedIn pour l’instant.',
 connecter: 'Connecter LinkedIn', reconnecter: 'Reconnecter LinkedIn', reessayer: 'Réessayer', actualiser: 'Actualiser', deconnecter: 'Déconnecter',
-connecte: 'Connecté · encore {n} jours avant de te reconnecter', connecte1: 'Connecté · dernier jour avant de te reconnecter',
-sansNom: 'Compte LinkedIn', emailVerifie: 'vérifié',
-droitsLabel: 'Droits accordés par LinkedIn', actif: 'actif', enAttente: 'en attente de LinkedIn',
-droits: { profil: 'Profil et photo', email: 'E-mail', publier: 'Publier des posts', statsPosts: 'Statistiques des posts', abonnes: 'Nombre d’abonnés' },
-sourceLinkedIn: 'Données LinkedIn', sourceExemple: 'Exemple',
+connecte: 'Connecté · encore {n} jours', connecte1: 'Connecté · dernier jour',
+sansNom: 'Compte LinkedIn',
 m: { impressions: 'Impressions', membresAtteints: 'Membres touchés', reactions: 'Réactions', commentaires: 'Commentaires', republications: 'Republications', engagement: 'Taux d’engagement', abonnes: 'Abonnés' },
-tousPosts: 'tous tes posts', aujourdhui: 'aujourd’hui', exemple: 'exemple',
-noteReel: 'Chiffres lus en direct sur LinkedIn.',
-noteExemple: 'Connexion, profil et publication fonctionnent. Les statistiques demandent l’accès « Community Management API », que LinkedIn accorde après validation : en attendant, les chiffres ci-dessous sont un exemple.',
-noteMixte: 'Une partie des chiffres vient de LinkedIn, le reste est un exemple : le droit correspondant n’est pas encore accordé.',
-noteErreur: 'LinkedIn n’a pas renvoyé les statistiques : chiffres d’exemple affichés. Réessaie avec Actualiser.',
-courbe: 'Impressions, 28 derniers jours', courbeExemple: 'Impressions, 28 derniers jours (exemple)', courbeResume: '{n} impressions sur les 28 derniers jours.',
-remplir: 'Remplir avec les chiffres LinkedIn'
+tousPosts: 'tous tes posts', aujourdhui: 'aujourd’hui',
+noteErreur: 'LinkedIn n’a pas renvoyé les statistiques. Réessaie avec Actualiser.',
+courbe: 'Impressions, 28 derniers jours', courbeResume: '{n} impressions sur les 28 derniers jours.',
+remplir: 'Remplir avec les chiffres LinkedIn',
+apifyAide: 'Une seule fois : on lit tes 5 derniers posts publics.',
+profilLabel: 'Lien de ton profil LinkedIn',
+apifyBouton: 'Actualiser mes chiffres', apifyEnvoi: 'Lecture en cours…',
+apifyLu: 'Tes {n} derniers posts · lus le {d}', apifyLu1: 'Ton dernier post · lu le {d}', apifyLu0: 'Aucun post public trouvé · lu le {d}',
+apifyProchaine: 'prochaine actualisation à {h}', changerLien: 'Changer de lien', annulerLien: 'Annuler',
+profilInvalide: 'Colle un lien de profil de la forme https://www.linkedin.com/in/ton-nom/'
 }
 },
 en: {
@@ -384,29 +400,31 @@ erreursPub: { expire: 'Your LinkedIn connection has expired: reconnect, then try
 li_ok: 'LinkedIn account connected.', li_annule: 'LinkedIn connection cancelled.', li_refuse: 'LinkedIn refused the connection.',
 li_scope: 'LinkedIn refuses one of the requested permissions: check the products enabled on your app (or LINKEDIN_SCOPES).',
 li_erreur: 'The LinkedIn connection failed. Try again.', li_nonConfigure: 'LinkedIn is not set up on this server yet.', li_deconnecte: 'LinkedIn account disconnected.',
+apify_ok: 'Real LinkedIn numbers retrieved.', apify_vide: 'No public post found on this profile.', apify_profil: 'This LinkedIn profile link is not valid.',
+apify_attente: 'Wait a little longer: one refresh every 10 minutes.', apify_nonConfigure: 'Apify is not set up on this server (APIFY_TOKEN).',
+apify_expire: 'Your LinkedIn connection has expired: reconnect.', apify_erreur: 'Your numbers cannot be read right now. Try again later.',
 li: {
 titre: 'Your LinkedIn account',
 sousTitre: 'Connect your account to post from the kitchen and follow your numbers. Nothing goes out without your confirmation.',
-sousTitreCo: 'Your LinkedIn numbers, read again on every visit.',
 chargement: 'Reading your LinkedIn account…',
 invite: 'Your LinkedIn account is not connected yet.',
 inviteExpire: 'Your LinkedIn connection has expired (it lasts 60 days). Reconnect to get your numbers back.',
 inviteConfig: 'LinkedIn is not plugged into this server yet: fill in LINKEDIN_CLIENT_ID and LINKEDIN_CLIENT_SECRET in .env.local, then click Try again.',
 inviteErreur: 'Your LinkedIn account cannot be read right now.',
 connecter: 'Connect LinkedIn', reconnecter: 'Reconnect LinkedIn', reessayer: 'Try again', actualiser: 'Refresh', deconnecter: 'Disconnect',
-connecte: 'Connected · {n} days left before reconnecting', connecte1: 'Connected · last day before reconnecting',
-sansNom: 'LinkedIn account', emailVerifie: 'verified',
-droitsLabel: 'Permissions granted by LinkedIn', actif: 'active', enAttente: 'waiting for LinkedIn',
-droits: { profil: 'Profile and photo', email: 'Email', publier: 'Publish posts', statsPosts: 'Post statistics', abonnes: 'Follower count' },
-sourceLinkedIn: 'LinkedIn data', sourceExemple: 'Example',
+connecte: 'Connected · {n} days left', connecte1: 'Connected · last day',
+sansNom: 'LinkedIn account',
 m: { impressions: 'Impressions', membresAtteints: 'Members reached', reactions: 'Reactions', commentaires: 'Comments', republications: 'Reposts', engagement: 'Engagement rate', abonnes: 'Followers' },
-tousPosts: 'all your posts', aujourdhui: 'today', exemple: 'example',
-noteReel: 'Numbers read live from LinkedIn.',
-noteExemple: 'Connection, profile and posting work. Statistics need the “Community Management API”, which LinkedIn grants after review: until then, the numbers below are an example.',
-noteMixte: 'Some numbers come from LinkedIn, the rest is an example: the matching permission is not granted yet.',
-noteErreur: 'LinkedIn did not return the statistics: example numbers shown. Try again with Refresh.',
-courbe: 'Impressions, last 28 days', courbeExemple: 'Impressions, last 28 days (example)', courbeResume: '{n} impressions over the last 28 days.',
-remplir: 'Fill in with LinkedIn numbers'
+tousPosts: 'all your posts', aujourdhui: 'today',
+noteErreur: 'LinkedIn did not return the statistics. Try again with Refresh.',
+courbe: 'Impressions, last 28 days', courbeResume: '{n} impressions over the last 28 days.',
+remplir: 'Fill in with LinkedIn numbers',
+apifyAide: 'Only once: we read your last 5 public posts.',
+profilLabel: 'Your LinkedIn profile link',
+apifyBouton: 'Refresh my numbers', apifyEnvoi: 'Reading…',
+apifyLu: 'Your last {n} posts · read on {d}', apifyLu1: 'Your last post · read on {d}', apifyLu0: 'No public post found · read on {d}',
+apifyProchaine: 'next refresh at {h}', changerLien: 'Change link', annulerLien: 'Cancel',
+profilInvalide: 'Paste a profile link like https://www.linkedin.com/in/your-name/'
 }
 }
 };
@@ -434,44 +452,67 @@ window.history.replaceState(null, '', u.pathname + u.search + u.hash);
 return RETOURS_LI[v] || 'li_erreur';
 } catch (e) { return null; }
 }
+// Vrais chiffres via Apify, gardés dans ce navigateur (lien du profil + dernier résultat).
+var CLE_APIFY = 'pq_apify_v1';
+var ATTENTE_APIFY_MS = 10 * 60 * 1000;
+var PROFIL_LI = /^https:\/\/(www\.)?linkedin\.com\/in\/[A-Za-z0-9\-_%]{3,100}\/?$/;
+function apifyLocal() {
+try {
+var o = JSON.parse(stockage().getItem(CLE_APIFY) || 'null');
+if (!o || typeof o !== 'object') return { profil: '', donnees: null };
+var d = o.donnees && Array.isArray(o.donnees.posts) && typeof o.donnees.recupereLe === 'string' ? o.donnees : null;
+return { profil: typeof o.profil === 'string' ? o.profil.slice(0, 200) : '', donnees: d };
+} catch (e) { return { profil: '', donnees: null }; }
+}
+function garderApify(profil, donnees) { try { stockage().setItem(CLE_APIFY, JSON.stringify({ profil: profil, donnees: donnees })); } catch (e) {} }
+// Chiffres Apify d'un post publié depuis le fournil (même URN), sinon null.
+function apifyDuPost(donnees, urn) {
+if (!donnees || !urn) return null;
+return donnees.posts.filter(function (p) { return p && p.urn === urn; })[0] || null;
+}
+function heure(ms, lang) { return new Date(ms).toLocaleTimeString(lang === 'en' ? 'en-GB' : 'fr-FR', { hour: '2-digit', minute: '2-digit' }); }
 function retourIci() { try { var u = new URL(window.location.href); u.searchParams.delete('linkedin'); return u.pathname + u.search; } catch (e) { return '/fournil'; } }
 function joursRestants(iso) { var n = Math.ceil((new Date(iso).getTime() - Date.now()) / 864e5); return isNaN(n) ? 0 : Math.max(0, n); }
 function dateCourte(iso, lang) { var d = new Date(iso + 'T12:00:00'); return isNaN(d.getTime()) ? iso : d.toLocaleDateString(lang === 'en' ? 'en-GB' : 'fr-FR', { day: 'numeric', month: 'short' }); }
 // Bloc « Ton compte LinkedIn » : état de connexion, profil, droits, chiffres (réels, sinon exemple) et courbe.
 function vueLinkedIn(st, t, lang) {
 var L = t.li, li = st.li || { etat: 'chargement' };
-var etat = li.etat, co = etat === 'connecte', d = co && li.d ? li.d : {}, ex = li.exemple || null;
+var etat = li.etat, co = etat === 'connecte', d = co && li.d ? li.d : {};
 var p = d.profil || {};
 var nom = p.nomComplet || [p.prenom, p.nom].filter(Boolean).join(' ') || L.sansNom;
 var stats = d.statistiques || {};
 var postsReels = co && stats.posts && stats.posts.statut === 'ok';
 var aboReels = co && stats.abonnes && stats.abonnes.statut === 'ok';
-var tot = postsReels ? stats.posts.totaux || {} : (ex && ex.posts && ex.posts.totaux) || {};
-var abo = aboReels ? stats.abonnes.total : (ex && ex.abonnes ? ex.abonnes.total : null);
+// Seuls les chiffres réellement lus sont affichés : rien d'exemple.
+var tot = postsReels ? stats.posts.totaux || {} : {};
 var sep = lang === 'en' ? ': ' : ' : ';
 function val(n) { return typeof n === 'number' ? nombre(n, lang) : '—'; }
-var dp = postsReels ? L.tousPosts : L.exemple;
+// Apify : réactions, commentaires et republications réels (somme des derniers posts) quand LinkedIn ne les donne pas.
+var ap = co && !postsReels && st.apify && st.apify.donnees ? st.apify.donnees : null;
+var tuiles = [];
+if (postsReels) {
 var inter = (Number(tot.reactions) || 0) + (Number(tot.commentaires) || 0) + (Number(tot.republications) || 0);
 var engage = typeof tot.impressions === 'number' && tot.impressions > 0 ? (inter / tot.impressions * 100).toLocaleString(lang === 'en' ? 'en-GB' : 'fr-FR', { maximumFractionDigits: 1 }) + (lang === 'en' ? '%' : ' %') : '—';
-var tuiles = ['impressions', 'membresAtteints', 'reactions', 'commentaires', 'republications'].map(function (k) { return { label: L.m[k], valeur: val(tot[k]), detail: dp }; });
-tuiles.push({ label: L.m.engagement, valeur: engage, detail: dp });
-tuiles.push({ label: L.m.abonnes, valeur: val(abo), detail: aboReels ? L.aujourdhui : L.exemple });
+tuiles = ['impressions', 'membresAtteints', 'reactions', 'commentaires', 'republications'].map(function (k) { return { label: L.m[k], valeur: val(tot[k]), detail: L.tousPosts }; });
+tuiles.push({ label: L.m.engagement, valeur: engage, detail: L.tousPosts });
+} else if (ap) {
+// Le nombre de posts lus est dit une fois, sous la bande (statut Apify), pas sur chaque tuile.
+tuiles = ['reactions', 'commentaires', 'republications'].map(function (k) { return { label: L.m[k], valeur: val(ap.posts.reduce(function (s, x) { return s + (Number(x[k]) || 0); }, 0)), detail: '' }; });
+}
+if (aboReels) tuiles.push({ label: L.m.abonnes, valeur: val(stats.abonnes.total), detail: L.aujourdhui });
 var jours = postsReels && stats.posts.jours && stats.posts.jours.length
-? stats.posts.jours.map(function (j) { return { date: j.date, n: Number(j.impressions) || 0 }; })
-: (ex && ex.posts && Array.isArray(ex.posts.jours) ? ex.posts.jours.map(function (n, i, a) { return { date: new Date(Date.now() - (a.length - 1 - i) * 864e5).toISOString().slice(0, 10), n: Number(n) || 0 }; }) : []);
+? stats.posts.jours.map(function (j) { return { date: j.date, n: Number(j.impressions) || 0 }; }) : [];
 var max = Math.max.apply(null, jours.map(function (j) { return j.n; }).concat([1]));
 var totalJours = jours.reduce(function (s, j) { return s + j.n; }, 0);
-var courbeReelle = postsReels && stats.posts.jours && stats.posts.jours.length;
 var dr = d.droits || {};
 var reste = joursRestants(d.expireLe);
-var note = postsReels && aboReels ? L.noteReel : (stats.posts && stats.posts.statut === 'erreur') ? L.noteErreur : (postsReels || aboReels) ? L.noteMixte : L.noteExemple;
-var reel = postsReels || aboReels;
+var note = co && stats.posts && stats.posts.statut === 'erreur' ? L.noteErreur : '';
+var reel = tuiles.length > 0;
 var invite = { deconnecte: L.invite, expire: L.inviteExpire, 'non-configure': L.inviteConfig, erreur: L.inviteErreur }[etat];
 return {
 vue: {
 occupe: String(etat === 'chargement'),
-sousTitre: co ? L.sousTitreCo : L.sousTitre,
-source: reel ? 'linkedin' : 'exemple', sourceTexte: reel ? L.sourceLinkedIn : L.sourceExemple, sourceStyle: co ? '' : HIDE,
+sousTitreStyle: co ? HIDE : 'margin: 0; color: var(--doux); font-size: 14px',
 squeletteStyle: etat === 'chargement' ? 'display: flex; flex-direction: column; gap: 12px' : HIDE,
 chargementStyle: etat === 'chargement' ? 'margin: 0; font-size: 13px; color: var(--doux); font-weight: 600' : HIDE,
 inviteStyle: invite ? '' : HIDE, inviteTexte: invite || '',
@@ -482,18 +523,17 @@ reessayerStyle: etat === 'erreur' || etat === 'non-configure' ? '' : HIDE,
 profilStyle: co ? '' : HIDE,
 photo: co && p.photo ? p.photo : '', photoStyle: co && p.photo ? '' : HIDE,
 initiale: nom.charAt(0).toUpperCase(), initialeStyle: co && !p.photo ? '' : HIDE,
-nom: nom, email: p.email ? p.email + (p.emailVerifie ? ' · ' + L.emailVerifie : '') : '',
+nom: nom,
 connexion: reste <= 1 ? L.connecte1 : L.connecte.replace('{n}', reste),
-droitsStyle: co ? '' : HIDE,
-chiffresStyle: co ? 'display: flex; flex-direction: column; gap: 14px' : HIDE,
-note: note, noteStyle: reel && note === L.noteReel ? 'margin: 0; font-size: 13px; color: var(--doux)' : NOTE_DEMO,
+// « Actualiser » (relecture LinkedIn) ne sert que si LinkedIn donne des statistiques ; sinon le bouton Apify suffit.
+actualiserStyle: dr.statsPosts || dr.abonnes ? '' : HIDE,
+apifyStyle: co && !postsReels ? '' : HIDE,
+chiffresStyle: co && (reel || note) ? 'display: flex; flex-direction: column; gap: 14px' : HIDE,
+note: note, noteStyle: note ? NOTE_DEMO : HIDE,
 courbeStyle: co && jours.length ? '' : HIDE,
-courbeTitre: courbeReelle ? L.courbe : L.courbeExemple,
+courbeTitre: L.courbe,
 courbeResume: L.courbeResume.replace('{n}', nombre(totalJours, lang))
 },
-droits: [['profil', dr.profil], ['email', dr.email], ['publier', dr.publier], ['statsPosts', dr.statsPosts], ['abonnes', dr.abonnes]].map(function (x) {
-return { ok: String(!!x[1]), mark: x[1] ? '✓' : '…', label: L.droits[x[0]], etat: ' (' + (x[1] ? L.actif : L.enAttente) + ')' };
-}),
 tuiles: tuiles,
 jours: jours.map(function (j) { return { style: 'height: ' + Math.max(3, Math.round(j.n / max * 100)) + '%', titre: dateCourte(j.date, lang) + sep + nombre(j.n, lang) }; }),
 co: co, nom: nom, photo: co && p.photo ? p.photo : '', publier: co && !!dr.publier, parPost: d.parPost || {}
@@ -507,7 +547,13 @@ var u = null;
 try { u = Auth.utilisateurCourant(); } catch (e) {}
 this.state = { lang: 'fr', chargement: true, ref: refDemandee(), articles: [], ecrits: {}, store: Store.charger(stockage()), utilisateur: u,
 sujet: null, ton: 'expert', langue: 'fr', n: 0, texte: '', propose: '', attente: null, apercuOuvert: false, modale: false, saisies: {}, erreurs: {}, toast: null,
-li: { etat: 'chargement', d: null, exemple: null }, visibilite: 'PUBLIC', envoi: false, erreurPublication: '' };
+li: { etat: 'chargement', d: null, exemple: null }, visibilite: 'PUBLIC', envoi: false, erreurPublication: '',
+apify: Object.assign(apifyLocal(), { envoi: false, erreurProfil: false, bloqueJusqua: 0, editer: false }) };
+// Mode réel : le lien rangé dans le compte Supabase remplit le champ sur un nouvel appareil.
+var compteLi = '';
+try { compteLi = Auth.profilLinkedIn(); } catch (e) {}
+if (PROFIL_LI.test(compteLi) && !PROFIL_LI.test(this.state.apify.profil)) this.state.apify.profil = compteLi;
+this.minuterApify();
 this.retourLi = paramLinkedIn();
 this.charger();
 this.chargerLinkedIn();
@@ -565,14 +611,59 @@ deconnecterLinkedIn() {
 var self = this;
 Api.deconnecterLinkedIn().catch(function () {}).then(function () { self.retourLi = 'li_deconnecte'; self.relireLinkedIn('li-connecter'); });
 }
+// Apify : prochaine actualisation possible (10 min après la dernière, ou délai imposé par le serveur).
+prochaineApify() {
+var a = (this.state && this.state.apify) || {};
+var der = a.donnees ? Date.parse(a.donnees.recupereLe) : 0;
+return Math.max(isNaN(der) ? 0 : der + ATTENTE_APIFY_MS, a.bloqueJusqua || 0);
+}
+// Réactive le bouton à la fin de l'attente (un seul minuteur ; pas de setState synchrone : appelé depuis le constructeur).
+minuterApify() {
+var self = this;
+clearTimeout(this.minuteurApify);
+var reste = this.prochaineApify() - Date.now();
+if (reste > 0) this.minuteurApify = setTimeout(function () { self.setState({ apify: Object.assign({}, self.state.apify) }); }, Math.min(reste + 500, 2147483000));
+}
+saisirProfil(valeur) {
+var profil = String(valeur || '').trim().slice(0, 200);
+garderApify(profil, this.state.apify.donnees);
+this.setState({ apify: Object.assign({}, this.state.apify, { profil: profil, erreurProfil: false }) });
+}
+actualiserApify() {
+var self = this, a = this.state.apify;
+if (a.envoi || Date.now() < this.prochaineApify()) return;
+if (!PROFIL_LI.test(a.profil)) { this.pendingFocus = '#li-profil'; this.setState({ apify: Object.assign({}, a, { erreurProfil: true }) }); return; }
+this.setState({ apify: Object.assign({}, a, { envoi: true, erreurProfil: false }) });
+Api.chiffresApify(a.profil).then(function (r) {
+var donnees = { recupereLe: String(r.recupereLe || new Date().toISOString()), posts: Array.isArray(r.posts) ? r.posts : [] };
+garderApify(self.state.apify.profil, donnees);
+// Lien validé par une vraie lecture : rangé dans le compte Supabase (mode réel), une fois. Échec sans gravité.
+try { if (Auth.profilLinkedIn() !== a.profil) Auth.enregistrerProfilLinkedIn(a.profil).catch(function () {}); } catch (e) {}
+self.pendingFocus = 'li-apify';
+self.setState({ apify: Object.assign({}, self.state.apify, { envoi: false, donnees: donnees, bloqueJusqua: 0, editer: false, profilAvant: '' }) });
+self.minuterApify();
+self.annoncer(donnees.posts.length ? 'apify_ok' : 'apify_vide');
+}, function (e) {
+var code = e && e.code ? e.code : 'reseau';
+var bloque = code === 'attente' && e.reessayerDans ? Date.now() + e.reessayerDans * 1000 : 0;
+self.pendingFocus = code === 'profil' ? '#li-profil' : 'li-apify';
+self.setState({ apify: Object.assign({}, self.state.apify, { envoi: false, erreurProfil: code === 'profil', bloqueJusqua: bloque }) });
+self.minuterApify();
+self.annoncer({ profil: 'apify_profil', attente: 'apify_attente', 'apify-non-configure': 'apify_nonConfigure', 'non-configure': 'li_nonConfigure', expire: 'apify_expire' }[code] || 'apify_erreur');
+});
+}
 peutPublier() { var li = this.state.li; return !!(li && li.etat === 'connecte' && li.d && li.d.droits && li.d.droits.publier); }
 remplirDepuisLinkedIn(i) {
 var post = (this.state.store.publies || [])[i];
 var pp = post && post.linkedin && this.state.li.d && this.state.li.d.parPost ? this.state.li.d.parPost[post.linkedin.urn] : null;
-if (!pp) return;
+// Sans les statistiques LinkedIn : chiffres Apify du même post (les impressions restent à saisir).
+var pa = !pp && post && post.linkedin ? apifyDuPost(this.state.apify.donnees, post.linkedin.urn) : null;
+if (!pp && !pa) return;
 var saisies = Object.assign({}, this.state.saisies);
-saisies[i] = Object.assign({}, this.saisiesDe(i), { impressions: String(pp.impressions), reactions: String(pp.reactions), republications: String(pp.republications), commentaires: String(pp.commentaires) });
-this.pendingFocus = '#ch-' + i + '-contacts';
+var chiffres = pp ? { impressions: String(pp.impressions), reactions: String(pp.reactions), republications: String(pp.republications), commentaires: String(pp.commentaires) }
+: { reactions: String(pa.reactions), republications: String(pa.republications), commentaires: String(pa.commentaires) };
+saisies[i] = Object.assign({}, this.saisiesDe(i), chiffres);
+this.pendingFocus = '#ch-' + i + '-' + (pp ? 'contacts' : 'impressions');
 this.setState({ saisies: saisies });
 }
 // Avant chaque rendu : défilement interne et hauteur (redimensionnée à la main) de la zone de texte.
@@ -773,7 +864,21 @@ checks: ['accroche', 'chiffre', 'pointDeVue', 'question'].map(function (k) {
 return { box: c[k] ? BOX_ON : BOX_OFF, mark: c[k] ? '✓' : '', label: t.checks[k], etat: ' (' + (c[k] ? t.fait : t.aFaire) + ')' };
 }),
 auteur: { initiale: auteurNom.charAt(0).toUpperCase(), prenom: auteurNom, role: metiers, photo: vl.photo, photoStyle: vl.photo ? AVATAR_PHOTO : HIDE, initialeStyle: vl.photo ? HIDE : AVATAR },
-li: vl.vue, liDroits: vl.droits, liTuiles: vl.tuiles, liJours: vl.jours,
+li: vl.vue, liTuiles: vl.tuiles, liJours: vl.jours,
+apify: (function () {
+var a = st.apify || { profil: '', donnees: null }, L = t.li, suite = self.prochaineApify();
+var attend = Date.now() < suite;
+var nb = a.donnees ? a.donnees.posts.length : 0;
+var statut = a.donnees ? (nb === 0 ? L.apifyLu0 : nb === 1 ? L.apifyLu1 : L.apifyLu).replace('{n}', nb).replace('{d}', dateLisible(a.donnees.recupereLe, lang) + ' ' + heure(Date.parse(a.donnees.recupereLe), lang)) : '';
+if (attend) { var pr = L.apifyProchaine.replace('{h}', heure(suite, lang)); statut = statut ? statut + ' · ' + pr : pr.charAt(0).toUpperCase() + pr.slice(1); }
+// Lien déjà validé par une lecture : on range le champ, « Changer de lien » le rouvre.
+var champ = a.editer || a.erreurProfil || !a.donnees || !PROFIL_LI.test(a.profil);
+return { profil: a.profil, invalide: String(!!a.erreurProfil), erreurProfil: a.erreurProfil ? L.profilInvalide : '',
+champStyle: champ ? '' : HIDE, changerStyle: champ ? HIDE : '',
+// « Annuler » : seulement si on a rouvert le champ alors qu'un lien validé existait déjà.
+annulerStyle: a.editer && a.donnees && PROFIL_LI.test(a.profilAvant || '') ? '' : HIDE,
+desactive: a.envoi || attend ? 'disabled' : '', bouton: a.envoi ? L.apifyEnvoi : L.apifyBouton, statut: statut };
+})(),
 modale: {
 note: reel ? t.modaleReel.replace('{nom}', vl.nom) : t.modaleDemo + ' ' + (vl.co ? t.modaleSansDroit : t.modaleConnecter),
 noteStyle: reel ? NOTE_REEL : NOTE_DEMO,
@@ -797,7 +902,7 @@ var lk = p.linkedin && p.linkedin.url ? p.linkedin : null;
 v.liStyle = lk ? 'display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px' : HIDE;
 v.liHref = lk ? lk.url : '';
 v.liLabel = t.voirPostDe.replace('{t}', p.titre || '');
-v.remplirStyle = lk && vl.parPost[lk.urn] ? '' : HIDE;
+v.remplirStyle = lk && (vl.parPost[lk.urn] || apifyDuPost(st.apify && st.apify.donnees, lk.urn)) ? '' : HIDE;
 v.remplirFocus = 'remplir-' + i;
 Fournil.CHAMPS.forEach(function (k) {
 var M = CHAMP_MAJ[k];
@@ -821,6 +926,11 @@ choisirVisibilite: function (e) { self.pendingFocus = 'visibilite'; self.setStat
 reessayerLinkedIn: function () { self.relireLinkedIn('li-reessayer'); },
 actualiserLinkedIn: function () { self.relireLinkedIn('li-actualiser'); },
 deconnecterLinkedIn: function () { self.deconnecterLinkedIn(); },
+saisirProfil: function (e) { self.saisirProfil(e.target.value); },
+lireApify: function () { self.actualiserApify(); },
+changerProfil: function () { self.pendingFocus = '#li-profil'; self.setState({ apify: Object.assign({}, self.state.apify, { editer: true, profilAvant: self.state.apify.profil }) }); },
+// Annuler le changement de lien : on remet le lien validé (aussi dans ce navigateur) et on referme le champ.
+annulerProfil: function () { var a = self.state.apify, avant = a.profilAvant || a.profil; garderApify(avant, a.donnees); self.pendingFocus = 'li-changer'; self.setState({ apify: Object.assign({}, a, { profil: avant, editer: false, erreurProfil: false, profilAvant: '' }) }); },
 remplirDepuisLinkedIn: function (e) { self.remplirDepuisLinkedIn(e.currentTarget.getAttribute('data-index')); },
 fermerModale: function () { self.fermerModale(); },
 confirmerPublication: function () { self.confirmerPublication(); },
