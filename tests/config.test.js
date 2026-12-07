@@ -12,11 +12,13 @@ test('modeEffectif : démo par défaut, réel seulement si tout est rempli en ht
   assert.equal(C.modeEffectif(C.DEFAUT), 'demo');
   assert.equal(C.modeEffectif(complet), 'reel');
   assert.equal(C.modeEffectif(Object.assign({}, complet, { mode: 'demo' })), 'demo');
-  for (const k of ['supabaseUrl', 'supabaseCleAnon', 'webhookFournee']) {
+  for (const k of ['supabaseUrl', 'supabaseCleAnon']) {
     assert.equal(C.modeEffectif(Object.assign({}, complet, { [k]: '' })), 'demo', k);
   }
   assert.equal(C.modeEffectif(Object.assign({}, complet, { supabaseUrl: 'http://abc.supabase.co' })), 'demo');
-  assert.equal(C.modeEffectif(Object.assign({}, complet, { webhookFournee: 'ftp://x' })), 'demo');
+  // La fournée passe par ma_fournee() (Supabase) : webhookFournee, obsolète, n'est plus exigé ni lu.
+  assert.equal(C.modeEffectif(Object.assign({}, complet, { webhookFournee: '' })), 'reel');
+  assert.equal(C.modeEffectif(Object.assign({}, complet, { webhookFournee: 'ftp://x' })), 'reel');
   assert.equal(C.modeEffectif(Object.assign({}, complet, { supabaseCleAnon: 42 })), 'demo');
   assert.equal(C.modeEffectif(null), 'demo');
 });

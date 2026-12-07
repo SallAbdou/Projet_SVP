@@ -58,7 +58,7 @@ test('l historique d exemple donne les chiffres de la maquette', () => {
   assert.deepEqual(k.ecarts.republications, { sens: 'stable', valeur: 0 });
 });
 
-// ---------- Mode réel : WF3 avec le jeton de session ----------
+// ---------- Mode réel : RPC Supabase ma_fournee() avec le jeton de session ----------
 const EXEMPLE = { etat: 'pret', prenom: 'Léa', articles: [ok] };
 function rep(status, corps) { return { ok: status >= 200 && status < 300, status, json: () => Promise.resolve(corps) }; }
 function deps(fetch, jeton) {
@@ -67,29 +67,48 @@ function deps(fetch, jeton) {
     appels,
     fetch: (url, o) => { appels.push({ url, o }); return fetch(url, o); },
     jeton: jeton || (() => Promise.resolve('JETON')),
-    url: 'https://n8n.exemple.fr/webhook/file', delaiMs: 30,
+    config: { supabaseUrl: 'https://abc.supabase.co', supabaseCleAnon: 'cle-anon' }, delaiMs: 30,
     lireExemple: () => Promise.resolve(JSON.parse(JSON.stringify(EXEMPLE)))
   };
 }
 
-test('fournée réelle : POST avec Bearer et corps {}, réponse WF3 telle quelle', async () => {
-  const wf3 = { etat: 'pret', prenom: 'Sam', articles: [ok] };
-  const d = deps(() => Promise.resolve(rep(200, wf3)));
-  assert.deepEqual(await A.chargerFourneeReelle(d), wf3);
-  assert.equal(d.appels[0].url, 'https://n8n.exemple.fr/webhook/file');
+test('requeteFournee : POST rpc/ma_fournee, apikey et Bearer, corps {}', () => {
+  for (const url of ['https://abc.supabase.co', 'https://abc.supabase.co/']) {
+    const r = A.requeteFournee({ supabaseUrl: url, supabaseCleAnon: 'cle-anon' }, 'JETON');
+    assert.equal(r.url, 'https://abc.supabase.co/rest/v1/rpc/ma_fournee');
+    assert.deepEqual(r.options, {
+      method: 'POST',
+      headers: { apikey: 'cle-anon', Authorization: 'Bearer JETON', 'Content-Type': 'application/json' },
+      body: '{}'
+    });
+  }
+});
+
+test('fournée réelle : appelle ma_fournee et renvoie la réponse telle quelle', async () => {
+  const fournee = { etat: 'pret', prenom: 'Sam', articles: [ok] };
+  const d = deps(() => Promise.resolve(rep(200, fournee)));
+  assert.deepEqual(await A.chargerFourneeReelle(d), fournee);
+  assert.equal(d.appels.length, 1);
+  assert.equal(d.appels[0].url, 'https://abc.supabase.co/rest/v1/rpc/ma_fournee');
   assert.equal(d.appels[0].o.method, 'POST');
+  assert.equal(d.appels[0].o.headers.apikey, 'cle-anon');
   assert.equal(d.appels[0].o.headers.Authorization, 'Bearer JETON');
   assert.equal(d.appels[0].o.headers['Content-Type'], 'application/json');
   assert.equal(d.appels[0].o.body, '{}');
+  assert.ok(d.appels[0].o.signal, 'appel soumis au délai réseau');
 });
 
 test('fournée réelle : attente renvoyée telle quelle', async () => {
   assert.deepEqual(await A.chargerFourneeReelle(deps(() => Promise.resolve(rep(200, { etat: 'attente' })))), { etat: 'attente' });
 });
 
-test('fournée réelle : 500, réponse invalide, panne, délai, jeton en panne ⇒ exemple marqué', async () => {
+test('fournée réelle : 401, 404, 500, réponse invalide, panne, délai, jeton en panne ⇒ exemple marqué', async () => {
   const cas = [
+    deps(() => Promise.resolve(rep(401, {}))),
+    deps(() => Promise.resolve(rep(404, { code: 'PGRST202' }))),
     deps(() => Promise.resolve(rep(500, {}))),
+    deps(() => Promise.resolve(rep(200, null))),
+    deps(() => Promise.resolve(rep(200, [{ etat: 'pret', prenom: 'Sam', articles: [ok] }]))),
     deps(() => Promise.resolve(rep(200, { etat: 'fini' }))),
     deps(() => Promise.reject(new TypeError('Failed to fetch'))),
     deps((u, o) => new Promise((res, rej) => o.signal.addEventListener('abort', () => rej(new Error('abort'))))),
@@ -103,7 +122,7 @@ test('fournée réelle : 500, réponse invalide, panne, délai, jeton en panne �
   }
 });
 
-test('fournée réelle : plus de session ⇒ invalide, sans appel à WF3', async () => {
+test('fournée réelle : plus de session ⇒ invalide, sans appel réseau', async () => {
   const d = deps(() => Promise.resolve(rep(200, EXEMPLE)), () => Promise.resolve(null));
   assert.deepEqual(await A.chargerFourneeReelle(d), { etat: 'invalide' });
   assert.equal(d.appels.length, 0);

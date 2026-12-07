@@ -1,5 +1,6 @@
-/* Adaptateur des données : aujourd'hui des fichiers locaux, demain le webhook n8n WF3.
-   Le reste du front ne connaît que ces fonctions, qui renvoient exactement le format de WF3. */
+/* Adaptateur des données : fichiers locaux en démo, fonction Supabase ma_fournee() en réel.
+   Le reste du front ne connaît que ces fonctions, qui renvoient le format { etat, prenom, articles }
+   (celui de l'ancien webhook WF3, repris tel quel par ma_fournee). */
 (function (root) {
   var ETATS = ['pret', 'attente', 'invalide'];
   var FEUX = ['vert', 'orange', 'rouge'];
@@ -32,15 +33,27 @@
 
   function marquerExemple(r) { r.source = 'exemple'; return r; }
 
-  // Mode réel : WF3 avec le jeton de session. Lenteur, panne ou réponse invalide : fournée d'exemple
-  // marquée source: 'exemple'. Plus de session : { etat: 'invalide' }, sans appeler WF3.
-  // deps = { fetch, jeton: () => Promise<string|null>, url, delaiMs, lireExemple: () => Promise }
+  // Appel RPC PostgREST de ma_fournee(), comme retours.js : clé anon + jeton de l'abonné.
+  function requeteFournee(config, jeton) {
+    return {
+      url: String(config.supabaseUrl || '').replace(/\/+$/, '') + '/rest/v1/rpc/ma_fournee',
+      options: {
+        method: 'POST',
+        headers: { apikey: config.supabaseCleAnon, Authorization: 'Bearer ' + jeton, 'Content-Type': 'application/json' },
+        body: '{}'
+      }
+    };
+  }
+
+  // Mode réel : ma_fournee() avec le jeton de session. Lenteur, panne, erreur HTTP ou réponse invalide :
+  // fournée d'exemple marquée source: 'exemple'. Plus de session : { etat: 'invalide' }, sans appel réseau.
+  // deps = { fetch, jeton: () => Promise<string|null>, config: { supabaseUrl, supabaseCleAnon }, delaiMs, lireExemple: () => Promise }
   function chargerFourneeReelle(deps) {
     function exemple() { return deps.lireExemple().then(marquerExemple); }
     return Promise.resolve().then(deps.jeton).then(function (jeton) {
       if (!jeton) return { etat: 'invalide' };
-      var options = { method: 'POST', headers: { Authorization: 'Bearer ' + jeton, 'Content-Type': 'application/json' }, body: '{}' };
-      return Cfg.fetchAvecDelai(deps.fetch, deps.url, options, deps.delaiMs).then(function (res) {
+      var req = requeteFournee(deps.config, jeton);
+      return Cfg.fetchAvecDelai(deps.fetch, req.url, req.options, deps.delaiMs).then(function (res) {
         if (!res.ok) throw new Error('HTTP ' + res.status);
         return res.json();
       }).then(function (r) {
@@ -57,13 +70,13 @@
     });
   }
 
-  // Juste après l'inscription, WF3 n'a pas encore écrit la sélection : on simule « attente » quelques secondes.
+  // Démo : juste après l'inscription, la sélection n'est pas encore écrite : on simule « attente » quelques secondes.
   function chargerFournee() {
     if (root.PQ_MODE === 'reel' && root.PQ_CONFIG && root.Auth) {
       return chargerFourneeReelle({
         fetch: function (u, o) { return root.fetch(u, o); },
         jeton: root.Auth.jetonValide,
-        url: root.PQ_CONFIG.webhookFournee,
+        config: root.PQ_CONFIG,
         delaiMs: root.PQ_CONFIG.delaiReseauMs || 8000,
         lireExemple: lireExemple
       });
@@ -145,7 +158,7 @@
     return fetch('/api/linkedin/deconnexion', { method: 'POST', credentials: 'same-origin' }).then(reponseJson);
   }
 
-  var Api = { estReponseValide: estReponseValide, postExempleValide: postExempleValide, chargerFournee: chargerFournee, chargerFourneeReelle: chargerFourneeReelle, chargerPosts: chargerPosts,
+  var Api = { estReponseValide: estReponseValide, postExempleValide: postExempleValide, chargerFournee: chargerFournee, chargerFourneeReelle: chargerFourneeReelle, requeteFournee: requeteFournee, chargerPosts: chargerPosts,
     lireLinkedIn: lireLinkedIn, exempleLinkedIn: exempleLinkedIn, publierLinkedIn: publierLinkedIn, deconnecterLinkedIn: deconnecterLinkedIn, chiffresApify: chiffresApify };
 
   if (typeof module === 'object' && module.exports) module.exports = Api;
