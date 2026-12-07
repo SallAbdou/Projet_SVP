@@ -6,7 +6,7 @@ with attendues(nom) as (
          ('profile_theme'), ('profile_job_role'), ('profile_article'), ('retours'),
          ('mises_de_cote'), ('ignores'), ('publications'), ('publication_chiffres'),
          ('jeu_progression'), ('jeu_cartes'), ('jeu_decouvertes'), ('jeu_lectures'),
-         ('jeu_titres')
+         ('jeu_titres'), ('apify_lectures')
 ),
 slugs(slug) as (
   values ('llms'), ('video'), ('image'), ('automatisation'), ('cybersecurite'),
