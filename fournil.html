@@ -23,6 +23,30 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--braise);outline-off
 .fo-btn-linkedin{border-color:var(--linkedin-bord);background:var(--linkedin-fond);color:var(--linkedin-texte)}
 .fo-btn-linkedin:hover:not(:disabled){border-color:var(--linkedin-survol);background:var(--linkedin-survol);color:var(--linkedin-texte)}
 .fo-lien{background:none;border:0;padding:0 4px;min-height:44px;font:inherit;font-size:13px;font-weight:700;color:var(--brun);cursor:pointer;align-self:flex-start}
+/* Zone de rédaction : le texte et sa photo dans un même cadre. */
+.fo-compose{border:1.5px solid var(--bord-champ);border-radius:14px;background:var(--fond);overflow:hidden}
+.fo-compose textarea{display:block;width:100%;padding:14px 16px;border:0;border-radius:13px 13px 0 0;background:transparent;color:var(--texte);font:inherit;font-size:15px;line-height:1.6;resize:vertical}
+.fo-compose textarea:focus{outline-offset:-2px}
+.fo-joint{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:8px 10px;border-top:1px solid var(--trait)}
+.fo-joint .fo-lien{align-self:center;display:inline-flex;align-items:center;gap:8px;padding:0 8px}
+.fo-joint .fo-lien:disabled{opacity:.5;cursor:wait}
+.fo-joint-aide{font-size:12px;color:var(--doux)}
+.fo-joint.est-jointe{display:grid;grid-template-columns:minmax(0,160px) minmax(0,1fr);align-items:center;gap:4px 14px;padding:12px}
+.est-jointe .fo-image-vignette{grid-row:1 / span 2;width:100%;max-height:120px;object-fit:contain;border-radius:10px}
+.est-jointe .fo-champ input{background:var(--creme);border-color:var(--bord-champ)}
+.fo-joint-actions{display:flex;flex-wrap:wrap;gap:0 8px}
+@media (max-width:520px){.fo-joint.est-jointe{grid-template-columns:minmax(0,1fr)}.est-jointe .fo-image-vignette{grid-row:auto;max-height:180px}}
+.fo-image-post{display:block;width:100%;height:auto;border-radius:12px}
+/* « Avant d'enfourner » : bande compacte sous la carte de rédaction. */
+.fo-verif{background:var(--panneau);color:var(--panneau-texte);border-radius:20px;padding:18px 24px;display:flex;flex-direction:column;gap:8px}
+.fo-verif-tete{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:13px;font-weight:700}
+.fo-verif h2{margin:0;font-family:Fraunces, Georgia, serif;font-size:20px;color:var(--panneau-or)}
+.fo-verif ul{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:4px 18px}
+.fo-verif label{display:flex;gap:10px;align-items:center;min-height:44px;font-size:14px;cursor:pointer}
+.fo-verif input{appearance:none;-webkit-appearance:none;flex:0 0 auto;width:20px;height:20px;margin:0;border-radius:6px;border:1.5px solid var(--panneau-or);background:transparent;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.fo-verif input:checked{background:var(--panneau-or)}
+.fo-verif input:checked::after{content:"✓";color:var(--sur-clair);font-size:13px;font-weight:800}
+.fo-verif input:focus-visible{outline:2px solid var(--panneau-or);outline-offset:3px}
 .fo-select{min-height:44px;padding:0 12px;border-radius:12px;border:1.5px solid var(--bord-champ);background:var(--fond);color:var(--texte);font:inherit;font-weight:500}
 .fo-choix{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:16px 20px;border-bottom:1px solid var(--trait)}
 .fo-choix:last-child{border-bottom:0}
@@ -128,7 +152,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--braise);outline-off
 <a href="/fournil" data-focus="changer" style="font-weight:700;font-size:14px;min-height:44px;display:inline-flex;align-items:center">{{t.change}}</a>
 </div>
 <section data-visite="brouillon" style="display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start">
-<div class="fo-carte" style="flex:999 1 460px;min-width:0">
+<div style="flex:999 1 460px;min-width:0;display:flex;flex-direction:column;gap:18px">
+<div class="fo-carte">
 <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px">
 <h2 style="margin:0;font-family:Fraunces, Georgia, serif;font-size:22px">{{t.draftTitle}}</h2>
 <span id="compteur-brouillon" style="{{compteurStyle}}">{{compteur}}</span>
@@ -150,10 +175,25 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--braise);outline-off
 <button type="button" class="fo-btn fo-btn-plein" data-focus="remplacer" onClick="{{remplacer}}">{{t.remplacer}}</button>
 <button type="button" class="fo-btn" data-focus="garder" onClick="{{garder}}">{{t.garder}}</button>
 </div>
-<label for="brouillon" style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--texte-2)">{{t.textLabel}}
-<textarea id="brouillon" aria-describedby="compteur-brouillon" rows="14" onInput="{{saisir}}" onCompositionend="{{saisir}}" style="box-sizing:border-box;width:100%;padding:14px 16px;border-radius:14px;border:1.5px solid var(--bord-champ);background:var(--fond);color:var(--texte);font:inherit;font-weight:400;font-size:15px;line-height:1.6;resize:vertical">
+<div style="display:flex;flex-direction:column;gap:6px">
+<label for="brouillon" style="font-size:13px;font-weight:600;color:var(--texte-2)">{{t.textLabel}}</label>
+<div class="fo-compose">
+<textarea id="brouillon" aria-describedby="compteur-brouillon" rows="14" onInput="{{saisir}}" onCompositionend="{{saisir}}">
 {{texte}}</textarea>
-</label>
+<div class="fo-joint {{image.classe}}">
+<input id="image-fichier" type="file" aria-label="{{t.imageJoindre}}" accept="image/jpeg,image/png,image/webp" tabindex="-1" aria-hidden="true" onChange="{{choisirImage}}" style="display: none">
+<img class="fo-image-vignette" data-image-post alt="" style="{{image.style}}">
+<label class="fo-champ" for="image-alt" style="{{image.altStyle}}">{{t.imageAlt}}<input id="image-alt" type="text" maxlength="300" autocomplete="off" value="{{image.alt}}" onInput="{{saisirAlt}}"></label>
+<div class="fo-joint-actions">
+<button type="button" class="fo-lien" data-focus="image-joindre" onClick="{{joindreImage}}" {{image.desactive}}>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"></rect><circle cx="9" cy="10" r="1.6"></circle><path d="M21 16l-5-5-9 9"></path></svg>{{image.bouton}}</button>
+<button type="button" class="fo-lien fo-lien-doux" data-focus="image-retirer" onClick="{{retirerImage}}" style="{{image.retirerStyle}}">{{t.imageRetirer}}</button>
+</div>
+<span class="fo-joint-aide" style="{{image.aideStyle}}">{{t.imageAide}}</span>
+<p role="alert" class="fo-erreur" style="{{image.erreurStyle}}">{{image.erreur}}</p>
+</div>
+</div>
+</div>
 <div style="display:flex;flex-wrap:wrap;gap:10px">
 <button type="button" class="fo-btn" data-focus="repetrir" onClick="{{repetrir}}">
 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"></path><path d="M20 5v6h-6"></path></svg>{{t.regen}}</button>
@@ -162,15 +202,16 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--braise);outline-off
 <button type="button" class="fo-btn fo-btn-linkedin" data-focus="publier" onClick="{{ouvrirModale}}" {{desactive}}>{{t.publish}}</button>
 </div>
 </div>
-<div style="flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:18px">
-<div style="background:var(--panneau);color:var(--panneau-texte);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:12px">
-<h2 style="margin:0;font-family:Fraunces, Georgia, serif;font-size:20px;color:var(--panneau-or)">{{t.checkTitle}}</h2>
-<ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px">
+<div class="fo-verif">
+<div class="fo-verif-tete"><h2>{{t.checkTitle}}</h2><span>{{checksBilan}}</span></div>
+<ul>
 <sc-for list="{{checks}}" as="k" hint-placeholder-count="4">
-<li style="display:flex;gap:10px;align-items:flex-start;font-size:14px"><span style="{{k.box}}" aria-hidden="true">{{k.mark}}</span><span>{{k.label}}<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">{{k.etat}}</span></span></li>
+<li><label for="{{k.id}}"><input type="checkbox" id="{{k.id}}" data-critere="{{k.cle}}" {{k.coche}} onChange="{{cocher}}"><span>{{k.label}}</span></label></li>
 </sc-for>
 </ul>
 </div>
+</div>
+<div style="flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:18px">
 <div style="background:var(--creme);border:1px solid var(--bord);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:12px">
 <h2 style="margin:0;font-size:13px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--sur-titre)">{{t.preview}}</h2>
 <div style="display:flex;align-items:center;gap:10px">
@@ -179,6 +220,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--braise);outline-off
 </div>
 <p id="apercu-texte" style="margin:0;font-size:14px;color:var(--texte-2);white-space:pre-line;overflow-wrap:anywhere">{{apercu.texte}}</p>
 <button type="button" class="fo-lien" data-focus="voir-plus" aria-expanded="{{apercu.ouvert}}" aria-controls="apercu-texte" onClick="{{basculerApercu}}" style="{{apercu.boutonStyle}}">{{apercu.bouton}}</button>
+<img class="fo-image-post" data-image-post alt="{{image.altLu}}" style="{{image.style}}">
 </div>
 </div>
 </section>
@@ -270,6 +312,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--braise);outline-off
 <div style="display:flex;flex-direction:column;min-width:0"><span style="font-weight:700;font-size:14px">{{auteur.prenom}}</span><span style="font-size:12px;color:var(--doux)">{{auteur.role}}</span></div>
 </div>
 <p style="margin:0;font-size:14px;color:var(--texte-2);white-space:pre-line;overflow-wrap:anywhere;max-height:40vh;overflow:auto">{{texteNet}}</p>
+<img class="fo-image-post" data-image-post alt="{{image.altLu}}" style="{{image.modaleStyle}}">
 </div>
 <label for="sel-visibilite" style="{{modale.visibiliteStyle}}">{{t.visibiliteLabel}}
 <select id="sel-visibilite" class="fo-select" onChange="{{choisirVisibilite}}">
@@ -286,9 +329,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--braise);outline-off
 </script>
 <script src="/dc.js"></script><script src="/api.js"></script><script src="/bento.js"></script><script src="/bento-ui.js"></script><script src="/garde-manger.js"></script><script src="/fournil.js"></script><script src="/charte.js"></script><script src="/parcours.js"></script><script>
 var HIDE = 'display: none';
+var CRITERES = ['accroche', 'chiffre', 'pointDeVue', 'question'];
 var CHIP = { vert: Charte.puce('vert'), orange: Charte.puce('orange'), rouge: Charte.puce('rouge') };
-var BOX_ON = 'flex: 0 0 auto; width: 20px; height: 20px; border-radius: 6px; background: var(--panneau-or); color: var(--sur-clair); display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800';
-var BOX_OFF = 'flex: 0 0 auto; width: 20px; height: 20px; border-radius: 6px; border: 1.5px solid var(--panneau-or); box-sizing: border-box';
 var CHAMP_MAJ = { impressions: 'Impressions', reactions: 'Reactions', republications: 'Republications', commentaires: 'Commentaires', contacts: 'Contacts' };
 var T = {
 fr: {
@@ -306,6 +348,9 @@ langPost: 'Langue du post', languesPost: { fr: 'Français', en: 'Anglais' },
 attente: 'Remplacer ton texte par la variante « {v} » ? Tes modifications seront perdues.', attenteAutre: 'Remplacer ton texte par une autre variante ? Tes modifications seront perdues.',
 remplacer: 'Remplacer', garder: 'Garder mon texte',
 textLabel: 'Texte du post',
+imageJoindre: 'Ajouter une photo', imageAide: 'JPG, PNG ou WebP, 15 Mo max.', imageChanger: 'Changer', imagePreparation: 'Préparation de l’image…', imageRetirer: 'Retirer',
+imageAlt: 'Description de l’image (facultatif)', imageLue: 'Image jointe au post',
+erreursImage: { type: 'Choisis une image JPG, PNG ou WebP.', poids: 'Cette image dépasse 15 Mo.', lecture: 'Impossible de lire cette image.' },
 regen: 'Repétrir', copy: 'Copier le texte', publish: 'Valider et publier sur LinkedIn',
 preview: 'Aperçu dans le fil', more: '… voir plus', less: 'voir moins', roleDefaut: 'Membre',
 checkTitle: 'Avant d’enfourner', fait: 'fait', aFaire: 'à faire',
@@ -328,7 +373,7 @@ modaleConnecter: 'Connecte ton compte LinkedIn (plus bas dans la page) pour publ
 modaleSansDroit: 'Ton compte est connecté, mais sans le droit de publier : active « Share on LinkedIn » sur ton application.',
 confirmerReel: 'Publier sur LinkedIn', envoi: 'Publication en cours…',
 visibiliteLabel: 'Visible par', visibilites: { PUBLIC: 'Tout le monde', CONNECTIONS: 'Mes relations uniquement' },
-erreursPub: { expire: 'Ta connexion LinkedIn a expiré : reconnecte-toi, puis réessaie.', droits: 'LinkedIn refuse la publication : vérifie que « Share on LinkedIn » est activé sur ton application.', texte: 'Le texte est vide ou dépasse 3 000 caractères.', reseau: 'LinkedIn ne répond pas. Réessaie dans un instant.', linkedin: 'LinkedIn a refusé la publication. Réessaie, ou copie le texte pour le publier à la main.' },
+erreursPub: { image: 'LinkedIn ne peut pas recevoir cette image. Choisis-en une autre ou retire-la.', expire: 'Ta connexion LinkedIn a expiré : reconnecte-toi, puis réessaie.', droits: 'LinkedIn refuse la publication : vérifie que « Share on LinkedIn » est activé sur ton application.', texte: 'Le texte est vide ou dépasse 3 000 caractères.', reseau: 'LinkedIn ne répond pas. Réessaie dans un instant.', linkedin: 'LinkedIn a refusé la publication. Réessaie, ou copie le texte pour le publier à la main.' },
 li_ok: 'Compte LinkedIn connecté.', li_annule: 'Connexion LinkedIn annulée.', li_refuse: 'LinkedIn a refusé la connexion.',
 li_scope: 'LinkedIn refuse un des droits demandés : vérifie les produits activés sur ton application (ou LINKEDIN_SCOPES).',
 li_erreur: 'La connexion LinkedIn a échoué. Réessaie.', li_nonConfigure: 'LinkedIn n’est pas encore configuré sur ce serveur.', li_deconnecte: 'Compte LinkedIn déconnecté.',
@@ -374,6 +419,9 @@ langPost: 'Post language', languesPost: { fr: 'French', en: 'English' },
 attente: 'Replace your text with the “{v}” version? Your edits will be lost.', attenteAutre: 'Replace your text with another version? Your edits will be lost.',
 remplacer: 'Replace', garder: 'Keep my text',
 textLabel: 'Post text',
+imageJoindre: 'Add a photo', imageAide: 'JPG, PNG or WebP, 15 MB max.', imageChanger: 'Change', imagePreparation: 'Preparing the image…', imageRetirer: 'Remove',
+imageAlt: 'Image description (optional)', imageLue: 'Image attached to the post',
+erreursImage: { type: 'Pick a JPG, PNG or WebP image.', poids: 'This image is over 15 MB.', lecture: 'This image could not be read.' },
 regen: 'Re-knead', copy: 'Copy text', publish: 'Confirm and post to LinkedIn',
 preview: 'Feed preview', more: '… see more', less: 'see less', roleDefaut: 'Member',
 checkTitle: 'Before baking', fait: 'done', aFaire: 'to do',
@@ -396,7 +444,7 @@ modaleConnecter: 'Connect your LinkedIn account (further down the page) to post 
 modaleSansDroit: 'Your account is connected, but without posting rights: enable “Share on LinkedIn” on your app.',
 confirmerReel: 'Post on LinkedIn', envoi: 'Posting…',
 visibiliteLabel: 'Visible to', visibilites: { PUBLIC: 'Anyone', CONNECTIONS: 'My connections only' },
-erreursPub: { expire: 'Your LinkedIn connection has expired: reconnect, then try again.', droits: 'LinkedIn refused the post: check that “Share on LinkedIn” is enabled on your app.', texte: 'The text is empty or longer than 3,000 characters.', reseau: 'LinkedIn is not answering. Try again in a moment.', linkedin: 'LinkedIn refused the post. Try again, or copy the text and post it by hand.' },
+erreursPub: { image: 'LinkedIn cannot take this image. Pick another one or remove it.', expire: 'Your LinkedIn connection has expired: reconnect, then try again.', droits: 'LinkedIn refused the post: check that “Share on LinkedIn” is enabled on your app.', texte: 'The text is empty or longer than 3,000 characters.', reseau: 'LinkedIn is not answering. Try again in a moment.', linkedin: 'LinkedIn refused the post. Try again, or copy the text and post it by hand.' },
 li_ok: 'LinkedIn account connected.', li_annule: 'LinkedIn connection cancelled.', li_refuse: 'LinkedIn refused the connection.',
 li_scope: 'LinkedIn refuses one of the requested permissions: check the products enabled on your app (or LINKEDIN_SCOPES).',
 li_erreur: 'The LinkedIn connection failed. Try again.', li_nonConfigure: 'LinkedIn is not set up on this server yet.', li_deconnecte: 'LinkedIn account disconnected.',
@@ -539,6 +587,30 @@ jours: jours.map(function (j) { return { style: 'height: ' + Math.max(3, Math.ro
 co: co, nom: nom, photo: co && p.photo ? p.photo : '', publier: co && !!dr.publier, parPost: d.parPost || {}
 };
 }
+// Réduit et convertit en JPEG (fond blanc sous la transparence) pour passer sous la limite d'envoi.
+function preparerImage(fichier) {
+return new Promise(function (ok, ko) {
+var url = URL.createObjectURL(fichier), img = new Image();
+img.onerror = function () { URL.revokeObjectURL(url); ko(new Error('lecture')); };
+img.onload = function () {
+URL.revokeObjectURL(url);
+var essais = [[2048, 0.85], [1600, 0.8], [1200, 0.7]];
+for (var i = 0; i < essais.length; i++) {
+var d = Fournil.dimensionsImage(img.naturalWidth, img.naturalHeight, essais[i][0]);
+var c = document.createElement('canvas');
+c.width = d.largeur; c.height = d.hauteur;
+var x = c.getContext('2d');
+if (!x) break;
+x.fillStyle = 'white'; x.fillRect(0, 0, c.width, c.height);
+x.drawImage(img, 0, 0, c.width, c.height);
+var data = c.toDataURL('image/jpeg', essais[i][1]);
+if (data.indexOf('data:image/jpeg') === 0 && data.length < 4000000) return ok(data);
+}
+ko(new Error('lecture'));
+};
+img.src = url;
+});
+}
 function refDemandee() { try { return new URLSearchParams(window.location.search).get('ref'); } catch (e) { return null; } }
 class Component extends DCLogic {
 constructor(props) {
@@ -547,7 +619,7 @@ var u = null;
 try { u = Auth.utilisateurCourant(); } catch (e) {}
 this.state = { lang: 'fr', chargement: true, ref: refDemandee(), articles: [], ecrits: {}, store: Store.charger(stockage()), utilisateur: u,
 sujet: null, ton: 'expert', langue: 'fr', n: 0, texte: '', propose: '', attente: null, apercuOuvert: false, modale: false, saisies: {}, erreurs: {}, toast: null,
-li: { etat: 'chargement', d: null, exemple: null }, visibilite: 'PUBLIC', envoi: false, erreurPublication: '',
+li: { etat: 'chargement', d: null, exemple: null }, visibilite: 'PUBLIC', coches: {}, image: null, imageEnCours: false, erreurImage: '', envoi: false, erreurPublication: '',
 apify: Object.assign(apifyLocal(), { envoi: false, erreurProfil: false, bloqueJusqua: 0, editer: false }) };
 // Mode réel : le lien rangé dans le compte Supabase remplit le champ sur un nouvel appareil.
 var compteLi = '';
@@ -694,7 +766,24 @@ this.appliquer(ton, langue, n, origine);
 appliquer(ton, langue, n, origine) {
 var texte = Fournil.proposerVariante(this.state.sujet.article, ton, langue, n, this.state.ecrits);
 this.pendingFocus = origine;
-this.setState({ ton: ton, langue: langue, n: n, propose: texte, texte: texte, attente: null, store: this.sauverBrouillon(texte) });
+this.setState({ coches: {}, ton: ton, langue: langue, n: n, propose: texte, texte: texte, attente: null, store: this.sauverBrouillon(texte) });
+}
+choisirImage(input) {
+var self = this, fichier = input.files && input.files[0];
+if (!fichier) return;
+var erreur = Fournil.validerImage(fichier);
+this.pendingFocus = 'image-joindre';
+if (erreur) { this.setState({ erreurImage: erreur }); return; }
+var n = this.imageN = (this.imageN || 0) + 1;
+this.setState({ imageEnCours: true, erreurImage: '' });
+preparerImage(fichier).then(function (dataUrl) {
+if (n !== self.imageN) return;
+self.pendingFocus = 'image-joindre';
+self.setState({ image: { dataUrl: dataUrl, alt: '' }, imageEnCours: false });
+}, function () {
+if (n !== self.imageN) return;
+self.setState({ imageEnCours: false, erreurImage: 'lecture' });
+});
 }
 copier() {
 var self = this;
@@ -728,7 +817,7 @@ if (!this.peutPublier()) { this.enregistrerPublication(null); return; }
 if (this.state.envoi) return;
 var self = this;
 this.setState({ envoi: true, erreurPublication: '' });
-Api.publierLinkedIn(String(this.state.texte).trim(), this.state.visibilite).then(function (r) {
+Api.publierLinkedIn(String(this.state.texte).trim(), this.state.visibilite, this.state.image).then(function (r) {
 self.state.envoi = false;
 self.enregistrerPublication({ urn: r.urn || '', url: r.url || '' });
 }, function (e) {
@@ -754,6 +843,7 @@ this.pendingFocus = 'publier';
 this.state.store = store;
 this.state.modale = false;
 this.state.erreurPublication = '';
+this.state.image = null;
 this.annoncer(lien ? 'publieLi' : 'publie', cuisson, lien && lien.url ? lien.url : null);
 }
 enregistrerChiffres(form) {
@@ -788,6 +878,9 @@ var toast = this.state.toast;
 // Lot 35 : nouveau titre franchi à la cuisson : le message le dit (Jeu.messageCuisson) et propose la vitrine.
 var titreNeuf = toast && toast.cuisson && toast.cuisson.nouveauxTitres && toast.cuisson.nouveauxTitres.length;
 BentoUI.toast(document.getElementById('pq-toast'), toast ? { cle: toast.n + '-' + lang, texte: T[lang][toast.cle] + (toast.cuisson && Jeu.messageCuisson(toast.cuisson, lang) ? ' ' + Jeu.messageCuisson(toast.cuisson, lang) : ''), annuler: '', lien: titreNeuf ? { href: '/vitrine', texte: T[lang].voirVitrine } : toast.lienPost ? { href: toast.lienPost, texte: T[lang].voirPost, externe: true } : null } : null, function () {});
+// Source posée après le rendu : la data URL ne repasse pas par le gabarit à chaque frappe.
+var image = this.state.image;
+if (image) root.querySelectorAll('[data-image-post]').forEach(function (el) { el.src = image.dataUrl; });
 var z = root.querySelector('#brouillon');
 if (z && this.zone) { z.style.height = this.zone.hauteur; z.scrollTop = this.zone.haut; }
 if (this.state.modale && this.pendingFocus === 'modale') {
@@ -824,6 +917,8 @@ sujet = { chip: CHIP[feu], etat: t.feux[feu], titre: a.titre || '', source: a.so
 pourToiStyle: a.pourToi ? '' : HIDE };
 }
 var c = Fournil.checklist(st.texte, st.langue);
+// Coche automatique d'après le texte ; un clic de l'utilisateur l'emporte.
+var coche = function (k) { var m = (st.coches || {})[k]; return typeof m === 'boolean' ? m : !!c[k]; };
 var ap = Fournil.apercu(st.texte);
 var ouvert = st.apercuOuvert && ap.coupe;
 var u = st.utilisateur || {};
@@ -860,9 +955,15 @@ attenteStyle: att ? 'display: flex; flex-wrap: wrap; gap: 10px; align-items: cen
 attenteTexte: attenteTexte,
 texte: st.texte, texteNet: String(st.texte || '').trim(),
 desactive: vide ? 'disabled' : '',
-checks: ['accroche', 'chiffre', 'pointDeVue', 'question'].map(function (k) {
-return { box: c[k] ? BOX_ON : BOX_OFF, mark: c[k] ? '✓' : '', label: t.checks[k], etat: ' (' + (c[k] ? t.fait : t.aFaire) + ')' };
-}),
+image: (function () {
+var im = st.image;
+return { classe: im ? 'est-jointe' : '', aideStyle: im || st.erreurImage ? HIDE : '', style: im ? '' : HIDE, modaleStyle: im ? 'max-height: 30vh; object-fit: contain' : HIDE, altStyle: im ? '' : HIDE, retirerStyle: im ? '' : HIDE,
+alt: im ? im.alt : '', altLu: (im && im.alt) || t.imageLue,
+bouton: st.imageEnCours ? t.imagePreparation : im ? t.imageChanger : t.imageJoindre, desactive: st.imageEnCours ? 'disabled' : '',
+erreur: st.erreurImage ? t.erreursImage[st.erreurImage] : '', erreurStyle: st.erreurImage ? 'margin: 0; flex: 1 1 100%; grid-column: 1 / -1' : HIDE };
+})(),
+checksBilan: CRITERES.filter(coche).length + ' / ' + CRITERES.length,
+checks: CRITERES.map(function (k) { return { id: 'critere-' + k, cle: k, coche: coche(k) ? 'checked' : '', label: t.checks[k] }; }),
 auteur: { initiale: auteurNom.charAt(0).toUpperCase(), prenom: auteurNom, role: metiers, photo: vl.photo, photoStyle: vl.photo ? AVATAR_PHOTO : HIDE, initialeStyle: vl.photo ? HIDE : AVATAR },
 li: vl.vue, liTuiles: vl.tuiles, liJours: vl.jours,
 apify: (function () {
@@ -920,8 +1021,14 @@ remplacer: function () { var x = self.state.attente; if (x) self.appliquer(x.ton
 garder: function () { self.pendingFocus = self.state.attente ? self.state.attente.origine : 'brouillon'; self.setState({ attente: null }); },
 saisir: function (e) { self.saisir(e); },
 copier: function () { self.copier(); },
+cocher: function (e) { var m = Object.assign({}, self.state.coches); m[e.target.getAttribute('data-critere')] = e.target.checked; self.setState({ coches: m }); },
+joindreImage: function () { var z = document.getElementById('image-fichier'); if (z) z.click(); },
+choisirImage: function (e) { self.choisirImage(e.target); },
+// Sans nouveau rendu : la saisie n'est pas interrompue.
+saisirAlt: function (e) { if (self.state.image) self.state.image.alt = e.target.value; },
+retirerImage: function () { self.pendingFocus = 'image-joindre'; self.setState({ image: null, erreurImage: '' }); },
 basculerApercu: function () { self.setState({ apercuOuvert: !self.state.apercuOuvert }); },
-ouvrirModale: function () { if (!String(self.state.texte).trim()) return; self.pendingFocus = 'modale'; self.setState({ modale: true, erreurPublication: '' }); },
+ouvrirModale: function () { if (!String(self.state.texte).trim() || self.state.imageEnCours) return; self.pendingFocus = 'modale'; self.setState({ modale: true, erreurPublication: '' }); },
 choisirVisibilite: function (e) { self.pendingFocus = 'visibilite'; self.setState({ visibilite: e.target.value === 'CONNECTIONS' ? 'CONNECTIONS' : 'PUBLIC' }); },
 reessayerLinkedIn: function () { self.relireLinkedIn('li-reessayer'); },
 actualiserLinkedIn: function () { self.relireLinkedIn('li-actualiser'); },
