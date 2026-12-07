@@ -377,6 +377,7 @@ erreursPub: { image: 'LinkedIn ne peut pas recevoir cette image. Choisis-en une 
 li_ok: 'Compte LinkedIn connecté.', li_annule: 'Connexion LinkedIn annulée.', li_refuse: 'LinkedIn a refusé la connexion.',
 li_scope: 'LinkedIn refuse un des droits demandés : vérifie les produits activés sur ton application (ou LINKEDIN_SCOPES).',
 li_erreur: 'La connexion LinkedIn a échoué. Réessaie.', li_nonConfigure: 'LinkedIn n’est pas encore configuré sur ce serveur.', li_deconnecte: 'Compte LinkedIn déconnecté.',
+store_reseau: 'Enregistrement en ligne impossible : la page affiche ce qui est enregistré.', store_session: 'Ta session a expiré : reconnecte-toi pour enregistrer.',
 apify_ok: 'Vrais chiffres LinkedIn récupérés.', apify_vide: 'Aucun post public trouvé sur ce profil.', apify_profil: 'Ce lien de profil LinkedIn n’est pas valide.',
 apify_attente: 'Attends encore un peu : une actualisation toutes les 10 minutes.', apify_nonConfigure: 'Apify n’est pas configuré sur ce serveur (APIFY_TOKEN).',
 apify_expire: 'Ta connexion LinkedIn a expiré : reconnecte-toi.', apify_erreur: 'Impossible de lire tes chiffres pour l’instant. Réessaie plus tard.',
@@ -448,6 +449,7 @@ erreursPub: { image: 'LinkedIn cannot take this image. Pick another one or remov
 li_ok: 'LinkedIn account connected.', li_annule: 'LinkedIn connection cancelled.', li_refuse: 'LinkedIn refused the connection.',
 li_scope: 'LinkedIn refuses one of the requested permissions: check the products enabled on your app (or LINKEDIN_SCOPES).',
 li_erreur: 'The LinkedIn connection failed. Try again.', li_nonConfigure: 'LinkedIn is not set up on this server yet.', li_deconnecte: 'LinkedIn account disconnected.',
+store_reseau: 'Saving online failed: the page shows what is saved.', store_session: 'Your session has expired: sign in again to save.',
 apify_ok: 'Real LinkedIn numbers retrieved.', apify_vide: 'No public post found on this profile.', apify_profil: 'This LinkedIn profile link is not valid.',
 apify_attente: 'Wait a little longer: one refresh every 10 minutes.', apify_nonConfigure: 'Apify is not set up on this server (APIFY_TOKEN).',
 apify_expire: 'Your LinkedIn connection has expired: reconnect.', apify_erreur: 'Your numbers cannot be read right now. Try again later.',
@@ -517,6 +519,24 @@ function garderApify(profil, donnees) { try { stockage().setItem(CLE_APIFY, JSON
 function apifyDuPost(donnees, urn) {
 if (!donnees || !urn) return null;
 return donnees.posts.filter(function (p) { return p && p.urn === urn; })[0] || null;
+}
+// Mode réel : la limite stricte (une lecture toutes les 10 minutes) passe par le jeton Supabase de l'abonné.
+// À rapatrier dans Api.chiffresApify (api.js) après le point 6.
+function lireApify(profil) {
+if (window.PQ_MODE !== 'reel') return Api.chiffresApify(profil);
+return Promise.resolve(Auth.jetonValide()).then(function (jeton) {
+if (!jeton) { var s = new Error('session'); s.code = 'session'; throw s; }
+return fetch('/api/linkedin/apify', {
+method: 'POST', credentials: 'same-origin',
+headers: { 'Content-Type': 'application/json', Accept: 'application/json', Authorization: 'Bearer ' + jeton },
+body: JSON.stringify({ profil: profil })
+}).then(function (res) {
+return res.json().catch(function () { return {}; }).then(function (j) {
+if (!res.ok) { var e = new Error(j.erreur || 'HTTP ' + res.status); e.code = res.status === 404 ? 'apify-non-configure' : j.erreur || 'reseau'; e.reessayerDans = Number(j.reessayerDans) || 0; throw e; }
+return j;
+});
+});
+});
 }
 function heure(ms, lang) { return new Date(ms).toLocaleTimeString(lang === 'en' ? 'en-GB' : 'fr-FR', { hour: '2-digit', minute: '2-digit' }); }
 function retourIci() { try { var u = new URL(window.location.href); u.searchParams.delete('linkedin'); return u.pathname + u.search; } catch (e) { return '/fournil'; } }
@@ -629,6 +649,16 @@ this.minuterApify();
 this.retourLi = paramLinkedIn();
 this.charger();
 this.chargerLinkedIn();
+// Mode réel : le store est relu depuis Supabase après l'ouverture de la page, ou après un échec d'écriture.
+var self = this;
+window.addEventListener('pq-store', function (e) { self.storeMaj(e.detail || {}); });
+}
+storeMaj(d) {
+if (d.erreur) this.annoncer(d.erreur === 'session' ? 'store_session' : 'store_reseau');
+if (this.state.chargement) return;
+// Brouillon et sujet relus tant que l'abonné n'a rien écrit sur cette page ; sinon seule la liste est rafraîchie.
+if (!this.modifie) this.ouvrir(this.state.articles, this.state.ecrits);
+else this.setState({ store: Store.charger(stockage()) });
 }
 charger() {
 var self = this;
@@ -706,7 +736,7 @@ var self = this, a = this.state.apify;
 if (a.envoi || Date.now() < this.prochaineApify()) return;
 if (!PROFIL_LI.test(a.profil)) { this.pendingFocus = '#li-profil'; this.setState({ apify: Object.assign({}, a, { erreurProfil: true }) }); return; }
 this.setState({ apify: Object.assign({}, a, { envoi: true, erreurProfil: false }) });
-Api.chiffresApify(a.profil).then(function (r) {
+lireApify(a.profil).then(function (r) {
 var donnees = { recupereLe: String(r.recupereLe || new Date().toISOString()), posts: Array.isArray(r.posts) ? r.posts : [] };
 garderApify(self.state.apify.profil, donnees);
 // Lien validé par une vraie lecture : rangé dans le compte Supabase (mode réel), une fois. Échec sans gravité.
@@ -721,7 +751,7 @@ var bloque = code === 'attente' && e.reessayerDans ? Date.now() + e.reessayerDan
 self.pendingFocus = code === 'profil' ? '#li-profil' : 'li-apify';
 self.setState({ apify: Object.assign({}, self.state.apify, { envoi: false, erreurProfil: code === 'profil', bloqueJusqua: bloque }) });
 self.minuterApify();
-self.annoncer({ profil: 'apify_profil', attente: 'apify_attente', 'apify-non-configure': 'apify_nonConfigure', 'non-configure': 'li_nonConfigure', expire: 'apify_expire' }[code] || 'apify_erreur');
+self.annoncer({ profil: 'apify_profil', attente: 'apify_attente', 'apify-non-configure': 'apify_nonConfigure', 'non-configure': 'li_nonConfigure', expire: 'apify_expire', session: 'store_session' }[code] || 'apify_erreur');
 });
 }
 peutPublier() { var li = this.state.li; return !!(li && li.etat === 'connecte' && li.d && li.d.droits && li.d.droits.publier); }
@@ -735,6 +765,7 @@ var saisies = Object.assign({}, this.state.saisies);
 var chiffres = pp ? { impressions: String(pp.impressions), reactions: String(pp.reactions), republications: String(pp.republications), commentaires: String(pp.commentaires) }
 : { reactions: String(pa.reactions), republications: String(pa.republications), commentaires: String(pa.commentaires) };
 saisies[i] = Object.assign({}, this.saisiesDe(i), chiffres);
+this.origines = Object.assign({}, this.origines, { [i]: pp ? 'linkedin' : 'apify' });
 this.pendingFocus = '#ch-' + i + '-' + (pp ? 'contacts' : 'impressions');
 this.setState({ saisies: saisies });
 }
@@ -753,6 +784,7 @@ return store;
 }
 saisir(e) {
 var el = e.target;
+this.modifie = true;
 if (e.isComposing) { this.state.texte = el.value; return; }
 this.setState({ texte: el.value, store: this.sauverBrouillon(el.value) });
 }
@@ -764,6 +796,7 @@ if (modifie) { this.pendingFocus = 'remplacer'; this.setState({ attente: { ton: 
 this.appliquer(ton, langue, n, origine);
 }
 appliquer(ton, langue, n, origine) {
+this.modifie = true;
 var texte = Fournil.proposerVariante(this.state.sujet.article, ton, langue, n, this.state.ecrits);
 this.pendingFocus = origine;
 this.setState({ coches: {}, ton: ton, langue: langue, n: n, propose: texte, texte: texte, attente: null, store: this.sauverBrouillon(texte) });
@@ -832,6 +865,8 @@ var sujet = this.state.sujet;
 var a = sujet.article;
 var store = Store.publier(Store.charger(stockage()), { ref: a.ref, titre: a.titre }, this.maintenant());
 if (lien) store.publies[store.publies.length - 1].linkedin = lien;
+// Mode réel : texte et visibilité gardés avec la publication (table publications).
+if (window.PQ_MODE === 'reel') Object.assign(store.publies[store.publies.length - 1], { texte: String(this.state.texte).trim(), visibilite: this.state.visibilite });
 Store.enregistrer(stockage(), store);
 // Lot 33 : la carte de même ref cuit (une seule fois), selon sa fraîcheur au moment de la cuisson.
 var cuisson = null;
@@ -859,6 +894,9 @@ this.setState({ erreurs: erreurs });
 return;
 }
 var store = Store.saisirChiffres(Store.charger(stockage()), id, r.chiffres);
+// Mode réel : d'où venaient les chiffres pré-remplis (publication_chiffres.origine).
+if (window.PQ_MODE === 'reel') store.publies.forEach(function (p) { if (p.id === id) p.chiffresOrigine = (this.origines || {})[i] || 'saisie'; }, this);
+if (this.origines) delete this.origines[i];
 Store.enregistrer(stockage(), store);
 var saisies = Object.assign({}, this.state.saisies);
 delete saisies[i];
