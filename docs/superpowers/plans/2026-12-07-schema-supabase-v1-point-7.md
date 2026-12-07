@@ -27,7 +27,7 @@
 - [ ] Écrire `supabase/tests/07_apify.sql` (blocs `ÉCHEC: <nom>`) : `rls_active`, `anon_refuse`, `premiere_lecture` (renvoie 0, une ligne), `deuxieme_refusee` (renvoie entre 1 et 600, toujours une ligne), `apres_dix_minutes` (ligne vieillie en `postgres` : renvoie 0), `lignes_des_autres` (B ne voit pas les lignes de A, ne peut pas insérer pour A), `pas_d_effacement` (A ne peut ni supprimer ni modifier ses lignes : 0 ligne touchée).
 - [ ] Vérifier l'échec dans `pq-test-p7` (stub, 4 migrations du dépôt, test).
 - [ ] Écrire `supabase/migrations/<version>_apify_lectures.sql`, rejouer : aucun `ÉCHEC`. Rejouer `01_structure.sql` (la nouvelle table doit y être tolérée), `01_contraintes.sql`, `02_securite.sql`.
-- [ ] Production : accord de Delio, `apply_migration` (`apify_lectures`), renommage du fichier, `get_advisors` sécurité.
+- [x] Production : appliquée le 7/12 avec l'accord de Delio (version `20261207131159`), fichier renommé, `get_advisors` sécurité : aucune alerte sur `apify_lectures`.
 
 ### Tâche 7.2 : `store.js`, partie pure (TDD)
 - [ ] Tests : `differences(avant, apres)` (une opération par changement, refs non numériques ignorées, ordre stable), `versEtat(lignes, jour)` (forme démo exacte, dernier chiffre retenu), `requete(config, jeton, op)` (URL, méthode, en-têtes, corps), `idPublication`.

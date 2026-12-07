@@ -1,5 +1,4 @@
 -- Point 7, réponse à Q6 : limite Apify stricte, une lecture toutes les 10 minutes par abonné.
--- Version provisoire dans le nom : à renommer selon list_migrations après application.
 -- La fonction serveur /api/linkedin/apify appelle apify_reserver() avec le jeton de l'abonné
 -- (jamais la clé service_role). L'abonné peut lire et ajouter ses lignes, ni les modifier
 -- ni les supprimer : il ne peut pas effacer son historique pour contourner la limite.
