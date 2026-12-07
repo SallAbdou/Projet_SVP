@@ -1,4 +1,4 @@
-/* Interrupteur du site : mode démo (tout simulé dans le navigateur) ou mode réel (Supabase + n8n).
+/* Interrupteur du site : mode démo (tout simulé dans le navigateur) ou mode réel (Supabase, alimenté par n8n).
    Chargé en premier sur toutes les pages. Guide de remplissage : docs/branchement-back.md.
    Ne jamais mettre ici la clé service_role de Supabase : seule la clé publique (anon) va dans le front. */
 (function (root) {
@@ -6,7 +6,7 @@
     mode: 'demo',            // 'demo' ou 'reel'
     supabaseUrl: '',         // ex. https://<projet>.supabase.co
     supabaseCleAnon: '',     // clé publique (anon / publishable)
-    webhookFournee: '',      // adresse https du webhook WF3
+    webhookFournee: '',      // obsolète, plus lu : la fournée vient de la fonction Supabase ma_fournee()
     suppressionCompteUrl: '', // adresse https qui supprime le compte (lot 41) ; vide : « bientôt disponible »
     tallyUrl: 'https://tally.so/r/RWWqKd',
     siteUrl: 'https://team42svp.vercel.app',
@@ -21,7 +21,7 @@
   // Le mode réel n'est pris que si tout ce qu'il faut est rempli ; sinon on reste en démo.
   function modeEffectif(c) {
     if (!c || c.mode !== 'reel') return 'demo';
-    var complet = https(c.supabaseUrl) && https(c.webhookFournee) && typeof c.supabaseCleAnon === 'string' && c.supabaseCleAnon !== '';
+    var complet = https(c.supabaseUrl) && typeof c.supabaseCleAnon === 'string' && c.supabaseCleAnon !== '';
     return complet ? 'reel' : 'demo';
   }
 
@@ -51,7 +51,7 @@
     root.PQ_MODE = modeEffectif(PQ_CONFIG);
     root.Config = Config;
     if (PQ_CONFIG.mode === 'reel' && root.PQ_MODE !== 'reel' && root.console) {
-      root.console.warn('config.js : mode réel demandé mais supabaseUrl, supabaseCleAnon ou webhookFournee manquant (https requis). Le site reste en mode démo.');
+      root.console.warn('config.js : mode réel demandé mais supabaseUrl ou supabaseCleAnon manquant (https requis). Le site reste en mode démo.');
     }
     if (root.document) root.document.documentElement.setAttribute('data-mode', root.PQ_MODE);
   }
