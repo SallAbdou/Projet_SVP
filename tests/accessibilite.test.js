@@ -124,7 +124,7 @@ test('bordures des champs en --bord-champ (contraste non textuel 3:1)', () => {
   assert.match(lire('parcours.css'), /\.champ input\[type=text\][^{]*\{[^}]*border:1\.5px solid var\(--bord-champ\)/);
   const fournil = lire('fournil.html');
   assert.match(fournil, /\.fo-select\{[^}]*var\(--bord-champ\)/);
-  assert.match(fournil, /<textarea id="brouillon"[^>]*var\(--bord-champ\)/);
+  assert.match(fournil, /\.fo-compose\{[^}]*border:1\.5px solid var\(--bord-champ\)/);
 });
 
 // Lot 24 (N3) : le bouton de pause « Tout chaud » vit dans l'aperçu ; un role="img" masquerait

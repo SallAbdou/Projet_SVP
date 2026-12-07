@@ -461,7 +461,32 @@
       return 'session';
     }
 
+    // Lien du profil LinkedIn rangé dans user_metadata.linkedin_profil : il suit l'abonné sur tous ses appareils.
+    // user_metadata est modifiable par l'abonné lui-même : ce lien ne sert jamais à la sécurité.
+    function profilLinkedIn() {
+      var s = lire().session;
+      var md = s && estObjet(s.user) && estObjet(s.user.user_metadata) ? s.user.user_metadata : {};
+      return typeof md.linkedin_profil === 'string' ? md.linkedin_profil.slice(0, 200) : '';
+    }
+
+    // PUT /auth/v1/user { data } : Supabase fusionne data dans user_metadata (prénom et profil sont gardés).
+    function enregistrerProfilLinkedIn(profil) {
+      return jetonValide().then(function (jeton) {
+        if (!jeton) return ko('session');
+        return envoyer('/user', 'PUT', { data: { linkedin_profil: String(profil || '').slice(0, 200) } }, jeton).then(function (rep) {
+          if (!rep.ok) return reseau();
+          return json(rep).then(function (u) {
+            var e = lire();
+            if (e.session && estObjet(u) && estObjet(u.user_metadata)) { e.session.user = u; enregistrerReel(e, st); }
+            return ok();
+          });
+        }, reseau);
+      }, reseau);
+    }
+
     return {
+      profilLinkedIn: profilLinkedIn,
+      enregistrerProfilLinkedIn: enregistrerProfilLinkedIn,
       inscrireDepuisQuestionnaire: function () { return ko('questionnaire-tally'); },
       definirMotDePasse: definirMotDePasse,
       seConnecter: seConnecter,
@@ -508,7 +533,10 @@
     seDeconnecter: actif.seDeconnecter,
     ouvrirFour: actif.ouvrirFour,
     utilisateurCourant: actif.utilisateurCourant,
-    jetonValide: reelActif ? actif.jetonValide : function () { return Promise.resolve(null); }
+    jetonValide: reelActif ? actif.jetonValide : function () { return Promise.resolve(null); },
+    // Démo : pas de compte Supabase, le fournil garde le lien dans ce navigateur.
+    profilLinkedIn: reelActif ? actif.profilLinkedIn : function () { return ''; },
+    enregistrerProfilLinkedIn: reelActif ? actif.enregistrerProfilLinkedIn : function () { return Promise.resolve({ ok: false, erreur: 'demo' }); }
   };
 
   if (typeof module === 'object' && module.exports) module.exports = Auth;

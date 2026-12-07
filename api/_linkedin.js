@@ -118,14 +118,14 @@ function avecParam(chemin, nom, valeur) {
 }
 
 // Corps JSON d'un POST : déjà lu par Vercel (req.body) ou à lire sur le flux (serveur local).
-function lireCorps(req) {
+function lireCorps(req, max) {
   if (req.body !== undefined) {
     if (typeof req.body === 'string') { try { return Promise.resolve(JSON.parse(req.body)); } catch (e) { return Promise.resolve(null); } }
     return Promise.resolve(Buffer.isBuffer(req.body) ? (function () { try { return JSON.parse(req.body.toString('utf8')); } catch (e) { return null; } })() : req.body);
   }
   return new Promise(function (ok) {
     let brut = '';
-    req.on('data', function (m) { brut += m; if (brut.length > 100000) req.destroy(); });
+    req.on('data', function (m) { brut += m; if (brut.length > (max || 100000)) req.destroy(); });
     req.on('end', function () { try { ok(JSON.parse(brut || 'null')); } catch (e) { ok(null); } });
     req.on('error', function () { ok(null); });
   });
@@ -244,7 +244,30 @@ async function statsPost(cfg, s, urn) {
 // Format « little text » de LinkedIn : ces caractères doivent être échappés, sinon le post est tronqué.
 function petitTexte(t) { return String(t).replace(/[\\|{}@\[\]()<>#*_~]/g, function (c) { return '\\' + c; }); }
 
-async function publier(cfg, s, texte, visibilite) {
+// Envoie les octets de l'image à LinkedIn et renvoie son URN, à citer ensuite dans le post.
+async function televerserImage(cfg, s, octets) {
+  const init = await appel(cfg, s.t, '/rest/images?action=initializeUpload', {
+    methode: 'POST', corps: { initializeUploadRequest: { owner: 'urn:li:person:' + s.sub } }
+  });
+  if (init.statut === 401) throw Expire();
+  const v = (init.corps && init.corps.value) || {};
+  // Le jeton ne part que vers LinkedIn.
+  if (!init.ok || !v.image || !/^https:\/\/([a-z0-9-]+\.)*linkedin\.com\//i.test(v.uploadUrl || '')) {
+    const e = new Error('image refusée (' + init.statut + ')');
+    e.code = init.statut === 403 ? 'droits' : 'linkedin';
+    throw e;
+  }
+  const r = await fetch(v.uploadUrl, {
+    method: 'PUT', headers: { Authorization: 'Bearer ' + s.t, 'Content-Type': 'application/octet-stream' },
+    body: octets, signal: AbortSignal.timeout(DELAI_MS * 2)
+  });
+  if (!r.ok) throw new Error('envoi de l’image refusé (' + r.status + ')');
+  return v.image;
+}
+
+async function publier(cfg, s, texte, visibilite, image) {
+  const media = image ? { id: await televerserImage(cfg, s, image.octets) } : null;
+  if (media && image.alt) media.altText = image.alt;
   const r = await appel(cfg, s.t, '/rest/posts', {
     methode: 'POST',
     corps: {
@@ -253,7 +276,8 @@ async function publier(cfg, s, texte, visibilite) {
       visibility: visibilite === 'CONNECTIONS' ? 'CONNECTIONS' : 'PUBLIC',
       distribution: { feedDistribution: 'MAIN_FEED', targetEntities: [], thirdPartyDistributionChannels: [] },
       lifecycleState: 'PUBLISHED',
-      isReshareDisabledByAuthor: false
+      isReshareDisabledByAuthor: false,
+      content: media ? { media } : undefined
     }
   });
   if (r.statut === 401) throw Expire();

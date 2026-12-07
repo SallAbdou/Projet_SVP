@@ -119,12 +119,26 @@
 
   function exempleLinkedIn() { return lireJson('/data/linkedin.json'); }
 
-  function publierLinkedIn(texte, visibilite) {
+  function publierLinkedIn(texte, visibilite, image) {
     return fetch('/api/linkedin/publier', {
       method: 'POST', credentials: 'same-origin',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({ texte: texte, visibilite: visibilite })
+      body: JSON.stringify({ texte: texte, visibilite: visibilite, image: image ? { donnees: image.dataUrl, alt: image.alt } : undefined })
     }).then(reponseJson);
+  }
+
+  // Vrais chiffres des derniers posts via Apify (fonction serveur : le jeton Apify n'arrive jamais ici).
+  function chiffresApify(profil) {
+    return fetch('/api/linkedin/apify', {
+      method: 'POST', credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ profil: profil })
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (j) {
+        if (!res.ok) { var e = new Error(j.erreur || 'HTTP ' + res.status); e.code = res.status === 404 ? 'apify-non-configure' : j.erreur || 'reseau'; e.reessayerDans = Number(j.reessayerDans) || 0; throw e; }
+        return j;
+      });
+    });
   }
 
   function deconnecterLinkedIn() {
@@ -132,7 +146,7 @@
   }
 
   var Api = { estReponseValide: estReponseValide, postExempleValide: postExempleValide, chargerFournee: chargerFournee, chargerFourneeReelle: chargerFourneeReelle, chargerPosts: chargerPosts,
-    lireLinkedIn: lireLinkedIn, exempleLinkedIn: exempleLinkedIn, publierLinkedIn: publierLinkedIn, deconnecterLinkedIn: deconnecterLinkedIn };
+    lireLinkedIn: lireLinkedIn, exempleLinkedIn: exempleLinkedIn, publierLinkedIn: publierLinkedIn, deconnecterLinkedIn: deconnecterLinkedIn, chiffresApify: chiffresApify };
 
   if (typeof module === 'object' && module.exports) module.exports = Api;
   else root.Api = Api;
