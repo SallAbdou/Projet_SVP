@@ -183,7 +183,24 @@
     return { chiffres: Object.keys(erreurs).length ? null : chiffres, erreurs: erreurs };
   }
 
+  // Image jointe au post : formats lus par le navigateur (le GIF perdrait son animation).
+  var IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+  var IMAGE_OCTETS_MAX = 15 * 1024 * 1024;
+  var IMAGE_COTE_MAX = 2048;
+
+  function validerImage(fichier) {
+    if (!fichier || IMAGE_TYPES.indexOf(fichier.type) === -1) return 'type';
+    return fichier.size > IMAGE_OCTETS_MAX ? 'poids' : null;
+  }
+
+  // Dimensions après réduction (proportions gardées, jamais d'agrandissement).
+  function dimensionsImage(largeur, hauteur, max) {
+    var k = Math.min(1, (max || IMAGE_COTE_MAX) / Math.max(largeur, hauteur));
+    return { largeur: Math.max(1, Math.round(largeur * k)), hauteur: Math.max(1, Math.round(hauteur * k)) };
+  }
+
   var Fournil = {
+    IMAGE_TYPES: IMAGE_TYPES, validerImage: validerImage, dimensionsImage: dimensionsImage,
     MAX: MAX, TONS: TONS, LANGUES: LANGUES, CHAMPS: CHAMPS, validerChiffres: validerChiffres,
     trouverSujet: trouverSujet, listeChoix: listeChoix, checklist: checklist,
     apercu: apercu, texteModifie: texteModifie,

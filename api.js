@@ -119,11 +119,11 @@
 
   function exempleLinkedIn() { return lireJson('/data/linkedin.json'); }
 
-  function publierLinkedIn(texte, visibilite) {
+  function publierLinkedIn(texte, visibilite, image) {
     return fetch('/api/linkedin/publier', {
       method: 'POST', credentials: 'same-origin',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({ texte: texte, visibilite: visibilite })
+      body: JSON.stringify({ texte: texte, visibilite: visibilite, image: image ? { donnees: image.dataUrl, alt: image.alt } : undefined })
     }).then(reponseJson);
   }
 
