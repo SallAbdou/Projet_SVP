@@ -339,3 +339,25 @@ test('synchroniseur : échec d écriture, le cache est relu depuis la base et la
   assert.deepEqual(sy.charger(), S.etatInitial());
   assert.ok(signaux.some((s) => s.erreur === 'reseau'));
 });
+
+test('synchroniseur : une écriture faite pendant la relecture n est pas perdue', async () => {
+  const st = memoire();
+  let finir;
+  const enBase = S.mettreDeCote(S.etatInitial(), art('9'), T0);
+  const ad = fauxAdaptateur();
+  let lectures = 0;
+  ad.lire = () => { lectures++; return lectures === 1 ? new Promise((r) => { finir = () => r({ ok: true, etat: enBase }); }) : Promise.resolve({ ok: true, etat: S.mettreDeCote(enBase, art('1'), T1) }); };
+  const sy = R.synchroniseur({ adaptateur: ad, storage: st, compte: () => 'lea@x.fr', jour: () => '2026-12-07', delaiMs: 0, signaler: () => {} });
+  const lecture = sy.relire();
+  await new Promise((r) => setImmediate(r));
+  assert.equal(typeof finir, 'function');
+  const e = S.mettreDeCote(S.etatInitial(), art('1'), T1);
+  sy.enregistrer(e);
+  finir();
+  await lecture;
+  await sy.vider();
+  await sy.vider();
+  assert.equal(ad.poussees.length, 1);
+  assert.deepEqual(R.differences(ad.poussees[0][0], ad.poussees[0][1]), [{ op: 'mettreDeCote', article_id: 1, mis_le: T1 }]);
+  assert.deepEqual(sy.charger().sauves.map((s) => s.ref), ['9', '1']);
+});

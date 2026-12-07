@@ -337,10 +337,13 @@
   /* o = { adaptateur, storage, compte: () => string, jour: () => 'YYYY-MM-DD', delaiMs, signaler: ({ erreur }) => void }
      Les écritures rapprochées (frappe d'un brouillon) partent ensemble après delaiMs. */
   function synchroniseur(o) {
-    var base = null, minuteur = null, file = Promise.resolve();
+    var base = null, minuteur = null, file = Promise.resolve(), relireApres = false;
     function cache() { return lireCache(o.storage, o.compte()); }
     function relireMaintenant() {
+      var avantLecture = JSON.stringify(cache());
       return o.adaptateur.lire(o.jour()).then(function (r) {
+        // Écriture faite pendant la lecture : elle part d'abord (diff depuis l'ancien état), la relecture suit.
+        if (r.ok && JSON.stringify(cache()) !== avantLecture) { relireApres = true; return; }
         if (r.ok) { ecrireCache(o.storage, o.compte(), r.etat); base = r.etat; }
         o.signaler({ erreur: r.ok ? null : r.erreur });
       });
@@ -354,6 +357,7 @@
         }
         base = appliquerIds(cible, r.ids);
         if (Object.keys(r.ids).length) ecrireCache(o.storage, o.compte(), appliquerIds(cache(), r.ids));
+        if (relireApres) { relireApres = false; return relireMaintenant(); }
         o.signaler({ erreur: null });
       });
     }
