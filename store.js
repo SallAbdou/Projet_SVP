@@ -206,7 +206,7 @@
     });
     (Array.isArray(l.ignores) ? l.ignores : []).forEach(function (i) { if (i.jour === jour) e.ignores.refs.push(String(i.article_id)); });
     var pubs = (Array.isArray(l.publications) ? l.publications : []);
-    pubs.forEach(function (p) { if (p.statut === 'brouillon') e.brouillons[String(p.article_id)] = texte(p.brouillon); });
+    pubs.forEach(function (p) { if (p.statut === 'brouillon') e.brouillons[String(p.article_id)] = texte(p.texte); });
     pubs.filter(function (p) { return p.statut === 'publie'; }).sort(parDate('publie_le')).forEach(function (p) {
       var ch = (Array.isArray(p.publication_chiffres) ? p.publication_chiffres : []).slice().sort(parDate('saisi_le')).pop();
       var post = { id: String(p.id), ref: String(p.article_id), titre: estObjet(p.article) ? texte(p.article.title) : '', publieLe: p.publie_le, chiffres: null };
@@ -243,9 +243,9 @@
       case 'retirer': return envoi(config, jeton, 'DELETE', 'mises_de_cote?article_id=eq.' + op.article_id, undefined, minimal);
       case 'ignorer': return envoi(config, jeton, 'POST', 'ignores?on_conflict=user_id,jour,article_id', { jour: op.jour, article_id: op.article_id }, sansDoublon);
       case 'desIgnorer': return envoi(config, jeton, 'DELETE', 'ignores?jour=eq.' + encodeURIComponent(op.jour) + '&article_id=eq.' + op.article_id, undefined, minimal);
-      case 'brouillon': return envoi(config, jeton, 'PATCH', 'publications?article_id=eq.' + op.article_id + '&statut=eq.brouillon&select=id', { brouillon: op.texte, maj_le: maintenantIso }, 'return=representation');
-      case 'nouveauBrouillon': return envoi(config, jeton, 'POST', 'publications', { article_id: op.article_id, brouillon: op.texte }, minimal);
-      case 'publier': return envoi(config, jeton, 'POST', 'publications?select=id', { article_id: op.article_id, statut: 'publie', brouillon: op.texte, publie_le: op.publie_le, visibilite: op.visibilite, linkedin_urn: op.linkedin_urn, linkedin_url: op.linkedin_url }, 'return=representation');
+      case 'brouillon': return envoi(config, jeton, 'PATCH', 'publications?article_id=eq.' + op.article_id + '&statut=eq.brouillon&select=id', { texte: op.texte, maj_le: maintenantIso }, 'return=representation');
+      case 'nouveauBrouillon': return envoi(config, jeton, 'POST', 'publications', { article_id: op.article_id, texte: op.texte }, minimal);
+      case 'publier': return envoi(config, jeton, 'POST', 'publications?select=id', { article_id: op.article_id, statut: 'publie', texte: op.texte, publie_le: op.publie_le, visibilite: op.visibilite, linkedin_urn: op.linkedin_urn, linkedin_url: op.linkedin_url }, 'return=representation');
       case 'chiffres': {
         var pid = ids && ids[op.publication] ? ids[op.publication] : op.publication;
         var corps = { publication_id: Number(pid), origine: op.origine };
@@ -261,7 +261,7 @@
     return {
       mises: lire('mises_de_cote?select=article_id,mis_le,article(title,url,feu,source(name))&order=mis_le.asc'),
       ignores: lire('ignores?select=article_id,jour&jour=eq.' + encodeURIComponent(jour)),
-      publications: lire('publications?select=id,article_id,statut,brouillon,publie_le,linkedin_urn,linkedin_url,article(title),' +
+      publications: lire('publications?select=id,article_id,statut,texte,publie_le,linkedin_urn,linkedin_url,article(title),' +
         'publication_chiffres(saisi_le,origine,impressions,reactions,republications,commentaires,contacts)&statut=in.(brouillon,publie)&order=id.asc')
     };
   }

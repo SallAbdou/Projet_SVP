@@ -18,7 +18,7 @@ function stockage(init) {
 const th = (...slugs) => slugs.map(s => ({ theme: { slug: s } }));
 
 const LIGNES = {
-  progression: [{ actif: true, points: 185, points_jour: HIER, levain_jours: 4, levain_dernier: HIER, titre_affiche: 'automatisation' }],
+  progression: [{ actif: true, points: 185, points_le: HIER, levain_jours: 4, levain_dernier: HIER, titre_affiche: 'automatisation' }],
   cartes: [
     { article_id: 12, rarete: 'maillard', fraicheur: 'hot', vue_le: '2026-12-02', cuite_le: '2026-12-03', gain: 75,
       article: { title: 'Un agent IA', axis: 'Axe 2', source: { name: 'The Decoder' }, article_theme: th('automatisation', 'ia-entreprise') } },
@@ -97,7 +97,7 @@ test('réel : progression, cartes, découvertes, lectures et titres envoyés en 
   }
   assert.match(t.jeu_progression.url, /on_conflict=user_id$/);
   assert.match(t.jeu_progression.options.headers.Prefer, /resolution=merge-duplicates/);
-  assert.deepEqual(corps(t.jeu_progression), { actif: true, points: 260, points_jour: JOUR, levain_jours: 5, levain_dernier: JOUR, titre_affiche: null, maj_le: '2026-12-07T09:00:00.000Z' });
+  assert.deepEqual(corps(t.jeu_progression), { actif: true, points: 260, points_le: JOUR, levain_jours: 5, levain_dernier: JOUR, titre_affiche: null, maj_le: '2026-12-07T09:00:00.000Z' });
   assert.match(t.jeu_cartes.url, /on_conflict=user_id,article_id$/);
   assert.deepEqual(corps(t.jeu_cartes), [
     { article_id: 13, rarete: 'mie', fraicheur: null, vue_le: HIER, cuite_le: JOUR, gain: 15 },

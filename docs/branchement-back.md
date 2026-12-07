@@ -496,7 +496,7 @@ create table public.jeu_progression (
   user_id         uuid primary key default auth.uid() references auth.users (id) on delete cascade,
   actif           boolean not null default true,
   points          integer not null default 0 check (points >= 0),
-  points_jour     date,
+  points_le       date,                 -- dernier jour où le rituel a rapporté (lot 45 : ex-points_jour)
   levain_jours    integer not null default 0 check (levain_jours >= 0),
   levain_dernier  date,
   titre_affiche   text references public.theme (slug),  -- vide : le métier reste sous le prénom
