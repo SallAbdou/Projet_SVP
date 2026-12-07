@@ -332,9 +332,14 @@
     };
   }
 
+  // Lot 44, point 8 : en mode réel, un magasin branché (voir avecSupabase) remplace le stockage passé par la
+  // page. Non branché (démo, tests), le stockage de la page sert, exactement comme avant.
+  var magasin = null;
+  function sto(storage) { return magasin || storage; }
+
   function etat(storage) {
     try {
-      var raw = JSON.parse(storage.getItem(CLE));
+      var raw = JSON.parse(sto(storage).getItem(CLE));
       if (raw && raw.version === 1 && estObjet(raw.comptes)) return { version: 1, comptes: raw.comptes };
     } catch (err) {}
     return { version: 1, comptes: {} };
@@ -399,7 +404,7 @@
   function lireCompte(storage, cle, maintenant) {
     if (!cle) return normaliser({ actif: false });
     var c = etat(storage).comptes[cle];
-    if (!estObjet(c) && cle === COMPTE_DEMO) c = exempleLea(maintenant || new Date());
+    if (!estObjet(c) && cle === COMPTE_DEMO && !magasin) c = exempleLea(maintenant || new Date());
     return normaliser(c);
   }
 
@@ -407,7 +412,7 @@
     if (!cle) return false;
     var e = etat(storage);
     e.comptes[cle] = compte;
-    try { storage.setItem(CLE, JSON.stringify(e)); return true; } catch (err) { return false; }
+    try { sto(storage).setItem(CLE, JSON.stringify(e)); return true; } catch (err) { return false; }
   }
 
   function modifierCompte(storage, cle, champs, maintenant) {
@@ -838,6 +843,202 @@
     return remplir(t.cuisson, { gain: r.gain }) + (r.monte ? ' ' + remplir(t.nouveauNiveau, { niveau: t.niveaux[r.apres] }) : '') + messageTitres(r, lang);
   }
 
+  /* ---------- Mode réel (lot 44, point 8) : tables de D10 par l'API REST de Supabase ----------
+     Même principe que retours.js : jeton de l'abonné, RLS user_id = auth.uid(). La ref d'une carte vaut
+     String(article.id) ; titre, source, axe et thématiques se lisent sur l'article (D8, D10). Q5 : les points
+     sont écrits par le navigateur ; le plafond de lectures par jour est tenu par lire(), pas par la base. */
+  var CLE_CACHE = 'pq-jeu-reel';
+  var TABLES = { progression: 'jeu_progression', cartes: 'jeu_cartes', decouvertes: 'jeu_decouvertes', lectures: 'jeu_lectures', titres: 'jeu_titres' };
+
+  function racineRest(config) { return String(config.supabaseUrl || '').replace(/\/+$/, '') + '/rest/v1/'; }
+  function entetes(config, jeton) { return { apikey: config.supabaseCleAnon, Authorization: 'Bearer ' + jeton }; }
+  function estRefArticle(ref) { return /^\d+$/.test(ref); }
+  function ouNull(v) { return v ? v : null; }
+  function slugsVersLibelles(article) {
+    var l = (article && Array.isArray(article.article_theme)) ? article.article_theme : [];
+    return thematiquesValides(l.map(function (x) { return x && x.theme && x.theme.slug; }));
+  }
+
+  function requetesLecture(config, jeton, date) {
+    var b = racineRest(config);
+    var o = { method: 'GET', headers: entetes(config, jeton) };
+    return {
+      progression: { url: b + TABLES.progression + '?select=actif,points,points_jour,levain_jours,levain_dernier,titre_affiche', options: o },
+      cartes: { url: b + TABLES.cartes + '?select=article_id,rarete,fraicheur,vue_le,cuite_le,gain,article(title,axis,source(name),article_theme(theme(slug)))', options: o },
+      decouvertes: { url: b + TABLES.decouvertes + '?select=jour,article_id&jour=eq.' + date, options: o },
+      lectures: { url: b + TABLES.lectures + '?select=article_id,jour,article(article_theme(theme(slug)))', options: o },
+      titres: { url: b + TABLES.titres + '?select=thematique,palier,depuis', options: o }
+    };
+  }
+
+  // Lignes des 5 tables vers le compte au format de la démo (puis normaliser, comme un compte lu en local).
+  function compteDepuisLignes(lignes, date) {
+    var L = estObjet(lignes) ? lignes : {};
+    function liste(k) { return Array.isArray(L[k]) ? L[k] : []; }
+    var p = liste('progression')[0] || {};
+    var c = {
+      actif: p.actif !== false, points: p.points, pointsJour: chaine(p.points_jour),
+      levain: { jours: p.levain_jours, dernier: chaine(p.levain_dernier) },
+      decouvertes: { date: date, refs: liste('decouvertes').filter(function (d) { return d && d.jour === date; }).map(function (d) { return String(d.article_id); }) },
+      cartes: {}, lectures: {}, titres: {}, titreAffiche: chaine(p.titre_affiche)
+    };
+    liste('cartes').forEach(function (k) {
+      if (!k || k.article_id == null) return;
+      var a = estObjet(k.article) ? k.article : {};
+      c.cartes[String(k.article_id)] = {
+        titre: chaine(a.title), source: chaine(a.source && a.source.name), axe: chaine(a.axis),
+        rarete: k.rarete, fraicheur: chaine(k.fraicheur), vue: chaine(k.vue_le), cuite: chaine(k.cuite_le), gain: k.gain,
+        thematiques: slugsVersLibelles(a)
+      };
+    });
+    liste('lectures').forEach(function (l) {
+      if (l && l.article_id != null) c.lectures[String(l.article_id)] = { jour: chaine(l.jour), thematiques: slugsVersLibelles(l.article) };
+    });
+    liste('titres').forEach(function (t) { if (t) c.titres[t.thematique] = { palier: t.palier, depuis: chaine(t.depuis) }; });
+    return normaliser(c);
+  }
+
+  function upsert(config, jeton, table, conflit, corps, ignorer) {
+    var h = entetes(config, jeton);
+    h['Content-Type'] = 'application/json';
+    h.Prefer = (ignorer ? 'resolution=ignore-duplicates' : 'resolution=merge-duplicates') + ',return=minimal';
+    return { url: racineRest(config) + table + '?on_conflict=' + conflit, options: { method: 'POST', headers: h, body: JSON.stringify(corps) } };
+  }
+
+  // Écart entre le dernier compte envoyé (avant, null : rien encore) et le compte voulu (apres), en upserts
+  // PostgREST, dans un ordre fixe. Jamais de suppression : le jeu n'efface ni carte, ni lecture, ni titre.
+  function requetesEcriture(config, jeton, avant, apres, maintenantIso) {
+    var A = normaliser(avant || {});
+    var B = normaliser(apres);
+    var reqs = [];
+    if (A.actif !== B.actif || A.points !== B.points || A.pointsJour !== B.pointsJour || A.levain.jours !== B.levain.jours ||
+        A.levain.dernier !== B.levain.dernier || A.titreAffiche !== B.titreAffiche) {
+      reqs.push(upsert(config, jeton, TABLES.progression, 'user_id', {
+        actif: B.actif, points: B.points, points_jour: ouNull(B.pointsJour), levain_jours: B.levain.jours,
+        levain_dernier: ouNull(B.levain.dernier), titre_affiche: ouNull(B.titreAffiche), maj_le: maintenantIso
+      }));
+    }
+    var cartes = Object.keys(B.cartes).filter(estRefArticle).filter(function (ref) {
+      var x = A.cartes[ref], y = B.cartes[ref];
+      return !x || x.rarete !== y.rarete || x.fraicheur !== y.fraicheur || x.vue !== y.vue || x.cuite !== y.cuite || x.gain !== y.gain;
+    }).map(function (ref) {
+      var y = B.cartes[ref];
+      return { article_id: Number(ref), rarete: y.rarete, fraicheur: ouNull(y.fraicheur), vue_le: y.vue || B.decouvertes.date || null, cuite_le: ouNull(y.cuite), gain: y.gain };
+    });
+    if (cartes.length) reqs.push(upsert(config, jeton, TABLES.cartes, 'user_id,article_id', cartes));
+    var dejaVues = A.decouvertes.date === B.decouvertes.date ? A.decouvertes.refs : [];
+    var decouvertes = B.decouvertes.refs.filter(function (ref) { return estRefArticle(ref) && dejaVues.indexOf(ref) === -1; })
+      .map(function (ref) { return { jour: B.decouvertes.date, article_id: Number(ref) }; });
+    if (decouvertes.length) reqs.push(upsert(config, jeton, TABLES.decouvertes, 'user_id,jour,article_id', decouvertes, true));
+    var lectures = Object.keys(B.lectures).filter(function (ref) { return estRefArticle(ref) && !A.lectures[ref]; })
+      .map(function (ref) { return { article_id: Number(ref), jour: B.lectures[ref].jour }; });
+    if (lectures.length) reqs.push(upsert(config, jeton, TABLES.lectures, 'user_id,article_id', lectures, true));
+    var titresMaj = Object.keys(B.titres).filter(function (id) {
+      var x = A.titres[id], y = B.titres[id];
+      return !x || x.palier !== y.palier || x.depuis !== y.depuis;
+    }).map(function (id) { return { thematique: id, palier: B.titres[id].palier, depuis: B.titres[id].depuis || B.decouvertes.date || null }; });
+    if (titresMaj.length) reqs.push(upsert(config, jeton, TABLES.titres, 'user_id,thematique', titresMaj));
+    return reqs;
+  }
+
+  var Cfg = typeof module === 'object' && module.exports ? require('./config.js') : root.Config;
+
+  /* Magasin réel au format { getItem, setItem } que jeu.js utilise une fois branché (brancher).
+     deps = { fetch, jeton: () => Promise<string|null>, cle: () => clé du compte connecté, cache: stockage ou null,
+     maintenant: () => Date }. Avant charger(), il lit le cache du même compte et refuse toute écriture (on
+     n'écrase jamais la base avec un compte vide). Chaque écriture met le compte à jour en mémoire tout de
+     suite, puis envoie l'écart avec le dernier compte bien reçu par la base : après une panne, ce qui
+     manque repart au prochain envoi. etat() : { pret, erreur: null | 'session' | 'reseau' }. */
+  function avecSupabase(config, deps) {
+    var delai = config.delaiReseauMs || 8000;
+    var pret = false;
+    var erreur = null;
+    var courant = null;
+    var envoye = null;
+    var file = Promise.resolve();
+    function maintenant() { return deps.maintenant ? deps.maintenant() : new Date(); }
+    function cle() { try { return deps.cle(); } catch (err) { return null; } }
+    function appeler(req) {
+      return Cfg && Cfg.fetchAvecDelai ? Cfg.fetchAvecDelai(deps.fetch, req.url, req.options, delai) : deps.fetch(req.url, req.options);
+    }
+    function lireCache(k) {
+      try {
+        var c = JSON.parse(deps.cache.getItem(CLE_CACHE));
+        if (estObjet(c) && c.cle === k && estObjet(c.compte)) return c.compte;
+      } catch (err) {}
+      return null;
+    }
+    function ecrireCache(k, compte) { try { if (deps.cache) deps.cache.setItem(CLE_CACHE, JSON.stringify({ cle: k, compte: compte })); } catch (err) {} }
+    function codeErreur(rep) { return rep.status === 401 || rep.status === 403 ? 'session' : 'reseau'; }
+
+    function envoyer() {
+      var cible = courant;
+      return Promise.resolve().then(deps.jeton).then(function (jeton) {
+        if (!jeton) { erreur = 'session'; return; }
+        var reqs = requetesEcriture(config, jeton, envoye, cible, maintenant().toISOString());
+        return reqs.reduce(function (p, req) {
+          return p.then(function () {
+            return appeler(req).then(function (rep) { if (!rep.ok) { var e = new Error('HTTP ' + rep.status); e.code = codeErreur(rep); throw e; } });
+          });
+        }, Promise.resolve()).then(function () { envoye = cible; erreur = null; });
+      }).catch(function (err) { erreur = err && err.code === 'session' ? 'session' : 'reseau'; });
+    }
+
+    return {
+      getItem: function (k) {
+        if (k !== CLE) return null;
+        var c = cle();
+        var compte = pret ? courant : lireCache(c);
+        var comptes = {};
+        if (c && compte) comptes[c] = compte;
+        return JSON.stringify({ version: 1, comptes: comptes });
+      },
+      setItem: function (k, v) {
+        if (k !== CLE) return;
+        if (!pret) throw new Error('jeu non chargé');
+        var c = cle();
+        var e = JSON.parse(v);
+        if (!c || !estObjet(e) || !estObjet(e.comptes) || !estObjet(e.comptes[c])) throw new Error('compte inconnu');
+        courant = normaliser(e.comptes[c]);
+        ecrireCache(c, courant);
+        file = file.then(envoyer);
+      },
+      charger: function () {
+        var c = cle();
+        return Promise.resolve().then(deps.jeton).then(function (jeton) {
+          if (!jeton || !c) return { ok: false, erreur: 'session' };
+          var date = dateDuJour(maintenant());
+          var reqs = requetesLecture(config, jeton, date);
+          var noms = Object.keys(reqs);
+          return Promise.all(noms.map(function (n) {
+            return appeler(reqs[n]).then(function (rep) {
+              if (!rep.ok) { var e = new Error('HTTP ' + rep.status); e.code = codeErreur(rep); throw e; }
+              return rep.json();
+            });
+          })).then(function (res) {
+            var lignes = {};
+            noms.forEach(function (n, i) { lignes[n] = res[i]; });
+            courant = compteDepuisLignes(lignes, date);
+            envoye = courant;
+            pret = true;
+            erreur = null;
+            ecrireCache(c, courant);
+            return { ok: true, erreur: null };
+          });
+        }).catch(function (err) {
+          erreur = err && err.code === 'session' ? 'session' : 'reseau';
+          return { ok: false, erreur: erreur };
+        });
+      },
+      // Promesse résolue quand tous les envois en cours sont faits (réussis ou non).
+      attendre: function () { return file; },
+      etat: function () { return { pret: pret, erreur: erreur }; }
+    };
+  }
+
+  function brancher(m) { magasin = m || null; }
+  function debrancher() { magasin = null; }
+
   var Jeu = {
     CLE: CLE, RARETES: RARETES, TEXTES: TEXTES, PUCE: PUCE, FEU: FEU, theme: theme,
     POINTS: POINTS, NIVEAUX: NIVEAUX, LEVAIN: LEVAIN, COMPTE_DEMO: COMPTE_DEMO,
@@ -856,9 +1057,28 @@
     nomTitre: nomTitre, nomsThematiques: nomsThematiques, lire: lire, messageLecture: messageLecture,
     choisirTitre: choisirTitre, titreAffiche: titreAffiche,
     slugTitre: slugTitre, lireSlug: lireSlug, pagesTitres: pagesTitres, lienPartage: lienPartage,
-    sujetTitre: sujetTitre, annonceTitre: annonceTitre
+    sujetTitre: sujetTitre, annonceTitre: annonceTitre,
+    // Lot 44, point 8 : mode réel.
+    avecSupabase: avecSupabase, brancher: brancher, debrancher: debrancher,
+    reel: { CLE_CACHE: CLE_CACHE, TABLES: TABLES, compteDepuisLignes: compteDepuisLignes, requetesLecture: requetesLecture, requetesEcriture: requetesEcriture }
   };
 
   if (typeof module === 'object' && module.exports) module.exports = Jeu;
-  else root.Jeu = Jeu;
+  else {
+    root.Jeu = Jeu;
+    // Mode réel seulement (config.js complet et auth.js chargé) : la progression vient des tables de D10.
+    // Les pages appellent Jeu comme avant ; l'événement « pq-jeu-charge » signale la fin du chargement.
+    if (root.PQ_MODE === 'reel' && root.PQ_CONFIG && root.Auth) {
+      var m = avecSupabase(root.PQ_CONFIG, {
+        fetch: function (u, o) { return root.fetch(u, o); },
+        jeton: root.Auth.jetonValide,
+        cle: function () { return cleDuCompte(root.Auth.utilisateurCourant()); },
+        cache: (function () { try { return root.localStorage; } catch (err) { return null; } })()
+      });
+      brancher(m);
+      m.charger().then(function (r) {
+        try { root.dispatchEvent(new root.CustomEvent('pq-jeu-charge', { detail: r })); } catch (err) {}
+      });
+    }
+  }
 })(this);
