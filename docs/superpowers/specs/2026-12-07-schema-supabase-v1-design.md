@@ -289,7 +289,7 @@ create table public.profile_job_role (
 create table public.profile_article (
   profile_id    bigint not null references public.profile (id) on delete cascade,
   article_id    bigint not null references public.article (id) on delete cascade,
-  rank          integer check (rank >= 1),
+  rank          smallint check (rank >= 1),  -- lot 45 : ex-integer
   for_you       text,
   relevance     smallint check (relevance between 1 and 5),
   status        text not null default 'queued' check (status in ('queued', 'delivered', 'read', 'saved', 'dismissed')),
@@ -322,7 +322,7 @@ create table public.publications (
   id          bigint generated always as identity primary key,
   user_id     uuid not null default auth.uid() references auth.users (id) on delete cascade,
   article_id  bigint not null references public.article (id) on delete restrict,
-  brouillon   text not null default '' check (char_length(brouillon) <= 10000),
+  texte       text not null default '' check (char_length(texte) <= 10000),  -- lot 45 : ex-brouillon
   statut        text not null default 'brouillon' check (statut in ('brouillon', 'publie', 'supprime')),
   publie_le     timestamptz,
   visibilite    text check (visibilite in ('PUBLIC', 'CONNECTIONS')),
@@ -354,7 +354,7 @@ create table public.jeu_progression (
   user_id         uuid primary key default auth.uid() references auth.users (id) on delete cascade,
   actif           boolean not null default true,
   points          integer not null default 0 check (points >= 0),
-  points_jour     date,
+  points_le       date,  -- lot 45 : ex-points_jour
   levain_jours    integer not null default 0 check (levain_jours >= 0),
   levain_dernier  date,
   titre_affiche   text references public.theme (slug),  -- vide : le métier reste sous le prénom

@@ -101,13 +101,13 @@ test('versEtat : la base donne un état de même forme que la démo', () => {
     ],
     ignores: [{ article_id: 4, jour: '2026-12-07' }],
     publications: [
-      { id: 9, article_id: 5, statut: 'brouillon', brouillon: 'texte 5', publie_le: null, linkedin_urn: null, linkedin_url: null, article: { title: 'C' }, publication_chiffres: [] },
-      { id: 10, article_id: 6, statut: 'publie', brouillon: 'post 6', publie_le: T0, linkedin_urn: 'urn:li:share:1', linkedin_url: 'https://www.linkedin.com/x', article: { title: 'D' },
+      { id: 9, article_id: 5, statut: 'brouillon', texte: 'texte 5', publie_le: null, linkedin_urn: null, linkedin_url: null, article: { title: 'C' }, publication_chiffres: [] },
+      { id: 10, article_id: 6, statut: 'publie', texte: 'post 6', publie_le: T0, linkedin_urn: 'urn:li:share:1', linkedin_url: 'https://www.linkedin.com/x', article: { title: 'D' },
         publication_chiffres: [
           { saisi_le: T0, origine: 'saisie', impressions: 1, reactions: 1, republications: 1, commentaires: 1, contacts: 1 },
           { saisi_le: T1, origine: 'linkedin', impressions: 9, reactions: 8, republications: 7, commentaires: 6, contacts: 5 }
         ] },
-      { id: 11, article_id: 8, statut: 'publie', brouillon: '', publie_le: T1, linkedin_urn: null, linkedin_url: null, article: { title: 'E' }, publication_chiffres: [] }
+      { id: 11, article_id: 8, statut: 'publie', texte: '', publie_le: T1, linkedin_urn: null, linkedin_url: null, article: { title: 'E' }, publication_chiffres: [] }
     ]
   };
   assert.deepEqual(R.versEtat(lignes, '2026-12-07'), {
@@ -163,16 +163,16 @@ test('requete : chaque opération vise la bonne table', () => {
   r = q({ op: 'brouillon', article_id: 3, texte: 'abc' });
   assert.equal(r.url, 'https://abc.supabase.co/rest/v1/publications?article_id=eq.3&statut=eq.brouillon&select=id');
   assert.equal(r.options.method, 'PATCH');
-  assert.deepEqual(JSON.parse(r.options.body), { brouillon: 'abc', maj_le: T1 });
+  assert.deepEqual(JSON.parse(r.options.body), { texte: 'abc', maj_le: T1 });
 
   r = q({ op: 'nouveauBrouillon', article_id: 3, texte: 'abc' });
   assert.equal(r.url, 'https://abc.supabase.co/rest/v1/publications');
-  assert.deepEqual(JSON.parse(r.options.body), { article_id: 3, brouillon: 'abc' });
+  assert.deepEqual(JSON.parse(r.options.body), { article_id: 3, texte: 'abc' });
 
   r = q({ op: 'publier', local: 'x', article_id: 3, publie_le: T0, texte: 't', visibilite: 'PUBLIC', linkedin_urn: null, linkedin_url: null });
   assert.equal(r.url, 'https://abc.supabase.co/rest/v1/publications?select=id');
   assert.match(r.options.headers.Prefer, /return=representation/);
-  assert.deepEqual(JSON.parse(r.options.body), { article_id: 3, statut: 'publie', brouillon: 't', publie_le: T0, visibilite: 'PUBLIC', linkedin_urn: null, linkedin_url: null });
+  assert.deepEqual(JSON.parse(r.options.body), { article_id: 3, statut: 'publie', texte: 't', publie_le: T0, visibilite: 'PUBLIC', linkedin_urn: null, linkedin_url: null });
 
   r = q({ op: 'chiffres', publication: '44', origine: 'linkedin', impressions: 1, reactions: 2, republications: 3, commentaires: 4, contacts: 5 });
   assert.equal(r.url, 'https://abc.supabase.co/rest/v1/publication_chiffres');

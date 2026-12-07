@@ -863,7 +863,7 @@
     var b = racineRest(config);
     var o = { method: 'GET', headers: entetes(config, jeton) };
     return {
-      progression: { url: b + TABLES.progression + '?select=actif,points,points_jour,levain_jours,levain_dernier,titre_affiche', options: o },
+      progression: { url: b + TABLES.progression + '?select=actif,points,points_le,levain_jours,levain_dernier,titre_affiche', options: o },
       cartes: { url: b + TABLES.cartes + '?select=article_id,rarete,fraicheur,vue_le,cuite_le,gain,article(title,axis,source(name),article_theme(theme(slug)))', options: o },
       decouvertes: { url: b + TABLES.decouvertes + '?select=jour,article_id&jour=eq.' + date, options: o },
       lectures: { url: b + TABLES.lectures + '?select=article_id,jour,article(article_theme(theme(slug)))', options: o },
@@ -877,7 +877,7 @@
     function liste(k) { return Array.isArray(L[k]) ? L[k] : []; }
     var p = liste('progression')[0] || {};
     var c = {
-      actif: p.actif !== false, points: p.points, pointsJour: chaine(p.points_jour),
+      actif: p.actif !== false, points: p.points, pointsJour: chaine(p.points_le),
       levain: { jours: p.levain_jours, dernier: chaine(p.levain_dernier) },
       decouvertes: { date: date, refs: liste('decouvertes').filter(function (d) { return d && d.jour === date; }).map(function (d) { return String(d.article_id); }) },
       cartes: {}, lectures: {}, titres: {}, titreAffiche: chaine(p.titre_affiche)
@@ -914,7 +914,7 @@
     if (A.actif !== B.actif || A.points !== B.points || A.pointsJour !== B.pointsJour || A.levain.jours !== B.levain.jours ||
         A.levain.dernier !== B.levain.dernier || A.titreAffiche !== B.titreAffiche) {
       reqs.push(upsert(config, jeton, TABLES.progression, 'user_id', {
-        actif: B.actif, points: B.points, points_jour: ouNull(B.pointsJour), levain_jours: B.levain.jours,
+        actif: B.actif, points: B.points, points_le: ouNull(B.pointsJour), levain_jours: B.levain.jours,
         levain_dernier: ouNull(B.levain.dernier), titre_affiche: ouNull(B.titreAffiche), maj_le: maintenantIso
       }));
     }

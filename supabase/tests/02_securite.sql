@@ -51,8 +51,8 @@ insert into public.profile_article (profile_id, article_id, status, delivered_at
 insert into public.retours (user_id, texte) values ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', 'retour de B');
 insert into public.mises_de_cote (user_id, article_id) values ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', current_setting('test.art2')::bigint);
 insert into public.ignores (user_id, jour, article_id) values ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', current_date, current_setting('test.art2')::bigint);
-insert into public.publications (user_id, article_id, brouillon) values ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', current_setting('test.art2')::bigint, 'brouillon de B');
-select set_config('test.pub_b', (select id::text from public.publications where brouillon = 'brouillon de B'), true);
+insert into public.publications (user_id, article_id, texte) values ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', current_setting('test.art2')::bigint, 'brouillon de B');
+select set_config('test.pub_b', (select id::text from public.publications where texte = 'brouillon de B'), true);
 insert into public.publication_chiffres (publication_id, impressions) values (current_setting('test.pub_b')::bigint, 42);
 insert into public.jeu_progression (user_id, points) values ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', 100);
 insert into public.jeu_cartes (user_id, article_id, rarete, vue_le) values ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', current_setting('test.art2')::bigint, 'mie', current_date);
@@ -190,7 +190,7 @@ begin
   insert into public.retours (texte) values ('retour de A');
   insert into public.mises_de_cote (article_id) values (a1);
   insert into public.ignores (jour, article_id) values (current_date, a1);
-  insert into public.publications (article_id, brouillon) values (a1, 'brouillon de A') returning id into pub;
+  insert into public.publications (article_id, texte) values (a1, 'brouillon de A') returning id into pub;
   update public.publications set statut = 'publie', publie_le = now(), visibilite = 'PUBLIC' where id = pub;
   get diagnostics n = row_count;
   if n <> 1 then raise exception 'ÉCHEC: ecrire_ses_lignes (publication non passée en publie)'; end if;
@@ -293,7 +293,7 @@ begin
      or (select count(*) from public.publication_chiffres where publication_id = current_setting('test.pub_b')::bigint) <> 1 then
     raise exception 'ÉCHEC: controle_final (chiffres de B)';
   end if;
-  if (select brouillon from public.publications where id = current_setting('test.pub_b')::bigint) <> 'brouillon de B' then raise exception 'ÉCHEC: controle_final (publication de B)'; end if;
+  if (select texte from public.publications where id = current_setting('test.pub_b')::bigint) <> 'brouillon de B' then raise exception 'ÉCHEC: controle_final (publication de B)'; end if;
   if (select points from public.jeu_progression where user_id = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb') <> 100 then raise exception 'ÉCHEC: controle_final (points de B)'; end if;
   if (select count(*) from public.article where title = 'piraté') > 0 then raise exception 'ÉCHEC: controle_final (article modifié)'; end if;
   raise notice 'ok: controle_final';
