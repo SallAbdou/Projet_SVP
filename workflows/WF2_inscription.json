@@ -1,0 +1,1183 @@
+{
+  "name": "WF2 Inscription (Supabase v1)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "tally-inscription",
+        "authentication": "headerAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "3193f8cd-0674-8898-4552-d88dede00881",
+      "name": "Tally",
+      "webhookId": "a7d1c2e4-5b6f-4a8b-9c0d-1e2f3a4b5c6d",
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Tally webhook"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8282633b-256d-6588-e5f3-9002ced7ae1d",
+              "name": "supabaseUrl",
+              "value": "https://zrzclttzuejlefmcmuwe.supabase.co",
+              "type": "string"
+            },
+            {
+              "id": "97a189e5-91eb-669f-11ef-6f617f604625",
+              "name": "siteUrl",
+              "value": "https://team42svp.vercel.app",
+              "type": "string"
+            },
+            {
+              "id": "9adbdb31-8f18-0197-90b6-4b9f0abdd7a0",
+              "name": "maintenant",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "311bd11c-5e24-9b95-24bc-c1dc96104c48",
+              "name": "debutJourParis",
+              "value": "={{ $now.setZone('Europe/Paris').startOf('day').toUTC().toISO() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ],
+      "id": "5d29ef91-1727-88ac-ae05-94c5d47af574",
+      "name": "Configuration"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// WF2 · Lire les réponses : transforme la réponse Tally (webhook) en profil v1.\n// Tally envoie les choix sous forme d'identifiants : on les remplace par leur texte.\nconst data = $input.first().json.body.data;\nconst champs = data.fields || [];\n\nfunction champ(motCle, booleen) {\n  return champs.find(f => (f.label || '').toLowerCase().includes(motCle)\n    && (typeof f.value === 'boolean') === booleen);\n}\nfunction valeur(motCle) {\n  const c = champ(motCle, false);\n  if (!c) return null;\n  if (Array.isArray(c.value) && Array.isArray(c.options)) {\n    return c.value.map(id => (c.options.find(o => o.id === id) || {}).text).filter(Boolean);\n  }\n  return c.value;\n}\nconst unSeul = v => Array.isArray(v) ? (v[0] || '') : (v || '');\nconst liste = v => Array.isArray(v) ? v : (v ? [v] : []);\n\nconst email = String(unSeul(valeur('email'))).trim().toLowerCase();\nif (!email) throw new Error(\"Réponse Tally sans e-mail : profil impossible à créer\");\n\nconst metiers = liste(valeur('gagne'));\nconst thematiques = liste(valeur('matiques'));\nconst caseNewsletter = champ('newsletter', true);\n\nreturn [{\n  json: {\n    profile: {\n      legacy_id: data.submissionId || data.responseId,\n      email,\n      first_name: String(unSeul(valeur('prénom'))).trim(),\n      main_activity: metiers.join(', '),\n      ai_interest: thematiques.join(', '),\n      ai_relation: unSeul(valeur('relation')),\n      language: unSeul(valeur('langue')),\n      newsletter_opt_in: caseNewsletter ? caseNewsletter.value === true : false,\n      consent_at: data.createdAt || null,\n    },\n    metiers,\n    thematiques,\n  },\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ],
+      "id": "14150cef-c374-cfa3-a373-c928a95b430c",
+      "name": "Lire les réponses"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Configuration').first().json.supabaseUrl }}/rest/v1/profile?select=id,auth_user_id&email=eq.{{ encodeURIComponent($('Lire les réponses').first().json.profile.email) }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        0
+      ],
+      "id": "f51bf854-e172-9941-cfeb-3b3d3f0d2570",
+      "name": "Chercher le profil",
+      "retryOnFail": true,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "supabaseApi": {
+          "name": "Supabase service_role"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e1000000-0000-4000-8000-000000000001",
+              "leftValue": "={{ !!$json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        0
+      ],
+      "id": "07132678-a4be-d5c0-866b-fdb025323440",
+      "name": "Profil existe ?"
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "={{ $('Configuration').first().json.supabaseUrl }}/rest/v1/profile?id=eq.{{ $json.id }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "return=representation"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ ...$('Lire les réponses').first().json.profile, updated_at: $('Configuration').first().json.maintenant }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        -120
+      ],
+      "id": "c5a6d39a-1833-5a6e-4c1d-b7bc5ae80e5b",
+      "name": "Mettre à jour le profil",
+      "retryOnFail": true,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "supabaseApi": {
+          "name": "Supabase service_role"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Configuration').first().json.supabaseUrl }}/rest/v1/profile",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "return=representation"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($('Lire les réponses').first().json.profile) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        120
+      ],
+      "id": "c16f813d-d20a-24d6-b9a3-cf7835fd69da",
+      "name": "Créer le profil",
+      "retryOnFail": true,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "supabaseApi": {
+          "name": "Supabase service_role"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e2000000-0000-4000-8000-000000000001",
+              "name": "id",
+              "value": "={{ $json.id }}",
+              "type": "number"
+            },
+            {
+              "id": "e2000000-0000-4000-8000-000000000002",
+              "name": "auth_user_id",
+              "value": "={{ $json.auth_user_id || '' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1540,
+        0
+      ],
+      "id": "a80372d8-9ee4-a99f-7e07-e3e57b72adbe",
+      "name": "Profil"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Configuration').first().json.supabaseUrl }}/rest/v1/theme?select=id,name",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1760,
+        0
+      ],
+      "id": "dd4bfac6-ada4-3594-ba7e-bec1ee753157",
+      "name": "Thématiques",
+      "retryOnFail": true,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "supabaseApi": {
+          "name": "Supabase service_role"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Configuration').first().json.supabaseUrl }}/rest/v1/job_role?on_conflict=name",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "resolution=merge-duplicates,return=representation"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($('Lire les réponses').first().json.metiers.map(name => ({ name }))) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1980,
+        0
+      ],
+      "id": "80383384-d430-ca9b-3954-e7dd4638282d",
+      "name": "Métiers",
+      "retryOnFail": true,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "supabaseApi": {
+          "name": "Supabase service_role"
+        }
+      },
+      "alwaysOutputData": true,
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// WF2 · Préparer thématiques et métiers : lignes profile_theme et profile_job_role,\n// rangs 1, 2, 3 dans l'ordre déclaré dans le Tally. Un libellé inconnu est ignoré.\nconst profile_id = $('Profil').first().json.id;\nconst r = $('Lire les réponses').first().json;\nconst themeParNom = new Map($('Thématiques').all().map(i => [i.json.name, i.json.id]));\nconst metierParNom = new Map($input.all().map(i => [i.json.name, i.json.id]));\n\nconst themes = [...new Set(r.thematiques.filter(n => themeParNom.has(n)))];\nconst inconnues = r.thematiques.filter(n => !themeParNom.has(n));\nif (inconnues.length) console.log('Thématiques Tally inconnues, ignorées :', inconnues);\nconst metiers = [...new Set(r.metiers.filter(n => metierParNom.has(n)))];\n\nreturn [{\n  json: {\n    profile_theme: themes.map((n, i) => ({ profile_id, theme_id: themeParNom.get(n), rank: i + 1, origin: 'declared' })),\n    profile_job_role: metiers.map((n, i) => ({ profile_id, job_role_id: metierParNom.get(n), rank: i + 1 })),\n  },\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2200,
+        0
+      ],
+      "id": "1131acb8-94f0-1c1a-ccf2-94e75cc21725",
+      "name": "Préparer thématiques et métiers"
+    },
+    {
+      "parameters": {
+        "method": "DELETE",
+        "url": "={{ $('Configuration').first().json.supabaseUrl }}/rest/v1/profile_theme?profile_id=eq.{{ $('Profil').first().json.id }}&origin=eq.declared",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2420,
+        0
+      ],
+      "id": "a066ed1a-97c8-63ac-5667-775005b57eda",
+      "name": "Effacer les thématiques déclarées",
+      "retryOnFail": true,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "supabaseApi": {
+          "name": "Supabase service_role"
+        }
+      },
+      "alwaysOutputData": true,
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Configuration').first().json.supabaseUrl }}/rest/v1/profile_theme?on_conflict=profile_id,theme_id",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "resolution=merge-duplicates"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($('Préparer thématiques et métiers').first().json.profile_theme) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2640,
+        0
+      ],
+      "id": "71861ef5-53c3-9aff-f954-cea7ff1787f4",
+      "name": "Écrire les thématiques",
+      "retryOnFail": true,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "supabaseApi": {
+          "name": "Supabase service_role"
+        }
+      },
+      "alwaysOutputData": true,
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "method": "DELETE",
+        "url": "={{ $('Configuration').first().json.supabaseUrl }}/rest/v1/profile_job_role?profile_id=eq.{{ $('Profil').first().json.id }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2860,
+        0
+      ],
+      "id": "87e5b8ae-f35d-37b4-4d3f-ef4f55031304",
+      "name": "Effacer les métiers",
+      "retryOnFail": true,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "supabaseApi": {
+          "name": "Supabase service_role"
+        }
+      },
+      "alwaysOutputData": true,
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Configuration').first().json.supabaseUrl }}/rest/v1/profile_job_role",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($('Préparer thématiques et métiers').first().json.profile_job_role) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3080,
+        0
+      ],
+      "id": "4ca30f22-855b-0055-5078-dc641b1bbb8b",
+      "name": "Écrire les métiers",
+      "retryOnFail": true,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "supabaseApi": {
+          "name": "Supabase service_role"
+        }
+      },
+      "alwaysOutputData": true,
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e1000000-0000-4000-8000-000000000002",
+              "leftValue": "={{ !!$('Profil').first().json.auth_user_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3300,
+        0
+      ],
+      "id": "de95a50c-2805-2e88-949e-9c0b48a81973",
+      "name": "Déjà un compte ?"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Configuration').first().json.supabaseUrl }}/auth/v1/invite?redirect_to={{ encodeURIComponent($('Configuration').first().json.siteUrl + '/creer-mot-de-passe') }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ email: $('Lire les réponses').first().json.profile.email, data: { prenom: $('Lire les réponses').first().json.profile.first_name, abonne_id: String($('Profil').first().json.id), profil: { metiers: $('Lire les réponses').first().json.metiers, thematiques: $('Lire les réponses').first().json.thematiques.filter(n => $('Thématiques').all().some(i => i.json.name === n)), relation: $('Lire les réponses').first().json.profile.ai_relation, langue: $('Lire les réponses').first().json.profile.language } } }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3520,
+        160
+      ],
+      "id": "cff7e084-9bd4-e1de-83c5-740373282037",
+      "name": "Inviter dans Supabase",
+      "retryOnFail": true,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "supabaseApi": {
+          "name": "Supabase service_role"
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "={{ $('Configuration').first().json.supabaseUrl }}/auth/v1/admin/users/{{ $json.id }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ app_metadata: { abonne_id: String($('Profil').first().json.id) } }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3740,
+        160
+      ],
+      "id": "6f388905-33d2-3ab4-d83d-3ed5e313209a",
+      "name": "Fixer app_metadata",
+      "retryOnFail": true,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "supabaseApi": {
+          "name": "Supabase service_role"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "={{ $('Configuration').first().json.supabaseUrl }}/rest/v1/profile?id=eq.{{ $('Profil').first().json.id }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ auth_user_id: $('Inviter dans Supabase').first().json.id, status: 'active', updated_at: $('Configuration').first().json.maintenant }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3960,
+        160
+      ],
+      "id": "83a98422-ddd9-0fb0-d10c-fff49c5e3014",
+      "name": "Relier le profil",
+      "retryOnFail": true,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "supabaseApi": {
+          "name": "Supabase service_role"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Configuration').first().json.supabaseUrl }}/rest/v1/profile?select=id,auth_user_id,first_name,language,ai_relation,profile_theme(rank,theme(name)),profile_job_role(rank,job_role(name))&id=eq.{{ $('Profil').first().json.id }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4180,
+        0
+      ],
+      "id": "f20bd673-19ae-c774-913c-689c4f590964",
+      "name": "Abonnés",
+      "retryOnFail": true,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "supabaseApi": {
+          "name": "Supabase service_role"
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Configuration').first().json.supabaseUrl }}/rest/v1/article?select=id,title,summary,feu,language,published_at,level,subject,article_theme(theme(name)),article_job_role(job_role(name))&published_at=gte.{{ new Date(new Date($('Configuration').first().json.maintenant).getTime() - 7 * 86400000).toISOString() }}&feu=not.is.null&durability=not.is.null&propension=not.is.null&order=published_at.desc&limit=200",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4400,
+        0
+      ],
+      "id": "fbbb7e8c-d08a-a3d7-f34f-087e51b4e3e0",
+      "name": "Articles candidats",
+      "retryOnFail": true,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "supabaseApi": {
+          "name": "Supabase service_role"
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Configuration').first().json.supabaseUrl }}/rest/v1/profile_article?select=profile_id,article_id&profile_id=eq.{{ $('Profil').first().json.id }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4620,
+        0
+      ],
+      "id": "a7385f6f-cbd7-4399-8de7-efe51868c0df",
+      "name": "Déjà livrés",
+      "retryOnFail": true,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "supabaseApi": {
+          "name": "Supabase service_role"
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Configuration').first().json.supabaseUrl }}/rest/v1/retours?select=user_id,texte,cree_le&user_id=eq.{{ $('Abonnés').first().json.auth_user_id || '00000000-0000-0000-0000-000000000000' }}&cree_le=gte.{{ new Date(new Date($('Configuration').first().json.maintenant).getTime() - 30 * 86400000).toISOString() }}&order=cree_le.desc&limit=5",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4840,
+        0
+      ],
+      "id": "c21fa522-d202-c7d5-08f4-a32057085888",
+      "name": "Retours",
+      "retryOnFail": true,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "supabaseApi": {
+          "name": "Supabase service_role"
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Configuration').first().json.supabaseUrl }}/rest/v1/profile_article?select=profile_id&profile_id=eq.{{ $('Profil').first().json.id }}&delivered_at=gte.{{ $('Configuration').first().json.debutJourParis }}&limit=1",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        5060,
+        0
+      ],
+      "id": "e4a20611-5f46-ddc0-9f6b-fe8e245b08a4",
+      "name": "Servis aujourd'hui",
+      "retryOnFail": true,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "supabaseApi": {
+          "name": "Supabase service_role"
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Commun WF2 et WF4 · Constituer les dossiers : un item par abonné qui a au moins\r\n// un article candidat, déjà livrés exclus, avec ses 5 retours les plus récents.\r\n// Un abonné déjà servi aujourd'hui (par WF2 la nuit, ou par un Tally refait) est sauté.\r\nconst abonnes = $('Abonnés').all().map(i => i.json).filter(a => a.id);\r\nconst articles = $('Articles candidats').all().map(i => i.json).filter(a => a.id);\r\nconst livres = new Set($('Déjà livrés').all().map(i => i.json)\r\n  .filter(l => l.profile_id).map(l => l.profile_id + ':' + l.article_id));\r\nconst servis = new Set($(\"Servis aujourd'hui\").all().map(i => i.json.profile_id).filter(Boolean));\r\nconst retours = $('Retours').all().map(i => i.json).filter(r => r.user_id && r.texte);\r\n\r\nconst parRang = (liste, cle) => [...(liste || [])]\r\n  .sort((a, b) => (a.rank ?? 99) - (b.rank ?? 99))\r\n  .map(x => x[cle] && x[cle].name).filter(Boolean);\r\n\r\nconst candidat = a => ({\r\n  id: a.id,\r\n  titre: a.title,\r\n  resume: a.summary || '',\r\n  feu: a.feu,\r\n  langue: a.language || '',\r\n  date: a.published_at || '',\r\n  niveau: a.level || '',\r\n  sujet: a.subject || '',\r\n  thematiques: (a.article_theme || []).map(t => t.theme && t.theme.name).filter(Boolean),\r\n  metiers: (a.article_job_role || []).map(m => m.job_role && m.job_role.name).filter(Boolean),\r\n});\r\n\r\nconst sortie = [];\r\nfor (const p of abonnes) {\r\n  if (servis.has(p.id)) continue;\r\n  const siens = articles.filter(a => !livres.has(p.id + ':' + a.id)).map(candidat);\r\n  if (!siens.length) continue;\r\n  sortie.push({\r\n    json: {\r\n      abonne: {\r\n        id: p.id,\r\n        auth_user_id: p.auth_user_id || null,\r\n        first_name: p.first_name || '',\r\n        language: p.language || '',\r\n        ai_relation: p.ai_relation || '',\r\n        thematiques: parRang(p.profile_theme, 'theme'),\r\n        metiers: parRang(p.profile_job_role, 'job_role'),\r\n        retours: retours.filter(r => r.user_id === p.auth_user_id)\r\n          .sort((a, b) => (a.cree_le < b.cree_le ? 1 : -1))\r\n          .slice(0, 5).map(r => r.texte),\r\n      },\r\n      articles: siens,\r\n    },\r\n  });\r\n}\r\nreturn sortie;\r\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5280,
+        0
+      ],
+      "id": "7633f7f5-5e58-abca-f8cc-8289cf206938",
+      "name": "Constituer les dossiers"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Commun WF2 et WF4 · Présélection : garde les 10 articles les plus proches du profil\n// avant l'appel à Gemini (même calcul que l'ancien WF4, nœud « Noter »).\nconst sortie = [];\nfor (const { json: d } of $input.all()) {\n  const p = d.abonne || {};\n  const themes = p.thematiques || [];\n  const seulementFr = /françaises uniquement/i.test(p.language || '');\n  const prefereEn = /english/i.test(p.language || '');\n  const candidats = (d.articles || [])\n    .filter(a => !seulementFr || a.langue === 'fr')\n    .map(a => ({\n      ...a,\n      score: (a.thematiques || []).filter(t => themes.includes(t)).length * 3\n        + (a.feu === 'vert' ? 1 : 0)\n        + (prefereEn && a.langue === 'en' ? 1 : 0),\n    }))\n    .sort((x, y) => y.score - x.score || (y.date > x.date ? 1 : y.date < x.date ? -1 : 0))\n    .slice(0, 10)\n    .map((a, i) => ({ ...a, n: i + 1 }));\n  if (candidats.length) sortie.push({ json: { abonne: p, candidats } });\n}\nreturn sortie;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5500,
+        0
+      ],
+      "id": "c8d99324-74cc-ccab-56a3-0439575a5b96",
+      "name": "Présélection"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "Tu choisis les 5 articles du jour à montrer à un abonné de la newsletter\n\"Votre pAIn quotidien\". Tu reçois son profil (métier, thématiques préférées,\nrelation avec l'IA, langue) et une liste d'articles numérotés (n).\nChaque article indique aussi les métiers visés, son niveau et son sujet.\n\nRègles :\n- Choisis 5 articles maximum dans la liste, jamais en dehors. Reprends exactement leur numéro n.\n- Ne choisis jamais deux articles qui ont le même sujet.\n- rang 1 = le plus utile pour lui.\n- pour_toi : une phrase qui commence par \"Pour toi :\" et qui cite ce qui, dans son\n  profil, justifie le choix (une thématique ou son métier).\n- pertinence : une note entière de 1 à 5 qui dit à quel point l'article touche ses\n  métiers et ses thématiques (5 = au cœur de son métier et de ses thématiques, 1 = sans lien).\n- Adapte le ton à sa relation avec l'IA : \"Timide\" = mots simples, sans jargon ;\n  \"En couple\" = ton normal ; \"Marié\" = ton expert.\n- Si sa langue est \"English all the way\", écris pour_toi en anglais et commence par\n  \"For you:\". Sinon, en français.\n- N'invente rien sur l'article : appuie-toi uniquement sur le titre, le résumé et\n  les autres informations fournies.",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=Profil : {{ JSON.stringify({ metiers: $json.abonne.metiers, thematiques: $json.abonne.thematiques, relation: $json.abonne.ai_relation, langue: $json.abonne.language }) }}\n\nArticles : {{ JSON.stringify($json.candidats.map(c => ({ n: c.n, titre: c.titre, resume: c.resume, thematiques: c.thematiques, feu: c.feu, metiers: c.metiers, niveau: c.niveau, sujet: c.sujet }))) }}{{ ($json.abonne.retours || []).length ? \"\\n\\nRetours récents de l'abonné sur ses fournées (du plus récent au plus ancien) : \" + $json.abonne.retours.join(' | ') + \"\\nTiens-en compte pour choisir, sans jamais écarter un article majeur du jour.\" : '' }}"
+            }
+          ]
+        },
+        "batching": {
+          "batchSize": 1,
+          "delayBetweenBatches": 1000
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        5720,
+        0
+      ],
+      "id": "c44d839a-fcda-9f51-fcbd-79f82f1b178b",
+      "name": "Choisir pour l'abonné",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite",
+        "options": {
+          "maxOutputTokens": 8192,
+          "temperature": 0.3
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        5660,
+        220
+      ],
+      "id": "147eaea4-1786-8d5a-97a2-a073465a37c0",
+      "name": "Gemini",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "9UfTn6wl0HXELJ7a",
+          "name": "Gemini"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"selection\": {\n      \"type\": \"array\",\n      \"maxItems\": 5,\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"n\": {\n            \"type\": \"integer\",\n            \"minimum\": 1\n          },\n          \"rang\": {\n            \"type\": \"integer\",\n            \"minimum\": 1,\n            \"maximum\": 5\n          },\n          \"pour_toi\": {\n            \"type\": \"string\"\n          },\n          \"pertinence\": {\n            \"type\": \"integer\",\n            \"minimum\": 1,\n            \"maximum\": 5\n          }\n        },\n        \"required\": [\n          \"n\",\n          \"rang\",\n          \"pour_toi\",\n          \"pertinence\"\n        ]\n      }\n    }\n  },\n  \"required\": [\n    \"selection\"\n  ]\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        5880,
+        220
+      ],
+      "id": "4e2ddcab-d5d1-716f-889b-65f794f14c93",
+      "name": "Output Parser"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Commun WF2 et WF4 · Préparer la fournée : transforme le choix de Gemini en lignes\n// profile_article. Numéros inventés ou en double ignorés, rangs 1 à 5 sans trou,\n// complément avec les meilleurs candidats restants, pertinence toujours entière de 1 à 5.\nconst TAILLE = 5;\nconst dossiers = $('Présélection').all();\n\n// Aujourd'hui à 6 h, heure de Paris, avec le bon décalage (hiver +01:00, été +02:00).\nfunction sixHeuresParis(iso) {\n  const jour = new Intl.DateTimeFormat('en-CA', {\n    timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit',\n  }).format(new Date(iso));\n  for (const decalage of ['+01:00', '+02:00']) {\n    const t = new Date(`${jour}T06:00:00${decalage}`);\n    const heure = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Paris', hour: '2-digit', hourCycle: 'h23' }).format(t);\n    if (heure === '06') return `${jour}T06:00:00${decalage}`;\n  }\n  throw new Error('Heure de Paris introuvable pour ' + iso);\n}\nconst delivered_at = sixHeuresParis($('Configuration').first().json.maintenant);\n\nconst sortie = [];\n$input.all().forEach((item, k) => {\n  const d = dossiers[k] && dossiers[k].json;\n  if (!d) return;\n  const p = d.abonne;\n  const secours = c => Math.min(5, 1\n    + 2 * (c.thematiques || []).filter(t => (p.thematiques || []).includes(t)).length\n    + ((c.metiers || []).some(m => (p.metiers || []).includes(m)) ? 1 : 0));\n  const note = (v, c) => {\n    const n = Math.round(Number(v));\n    return v !== null && v !== undefined && v !== '' && n >= 1 && n <= 5 ? n : secours(c);\n  };\n\n  const selection = [...((item.json.output && item.json.output.selection) || [])]\n    .sort((a, b) => (a.rang || 9) - (b.rang || 9));\n  const vus = new Set();\n  const lignes = [];\n  const ajouter = (c, pourToi, pertinence) => {\n    vus.add(c.id);\n    lignes.push({\n      profile_id: p.id, article_id: c.id, rank: lignes.length + 1,\n      for_you: String(pourToi || '').slice(0, 300), relevance: pertinence,\n      status: 'delivered', delivered_at,\n    });\n  };\n  for (const s of selection) {\n    if (lignes.length >= TAILLE) break;\n    const c = d.candidats[Number(s.n) - 1];\n    if (!c || vus.has(c.id)) continue;\n    ajouter(c, s.pour_toi, note(s.pertinence, c));\n  }\n  for (const c of d.candidats) {\n    if (lignes.length >= TAILLE) break;\n    if (!vus.has(c.id)) ajouter(c, '', secours(c));\n  }\n  if (lignes.length) sortie.push({ json: { lignes } });\n});\nreturn sortie;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5940,
+        0
+      ],
+      "id": "17d1c643-cafc-f520-55d9-3e45d345f2a8",
+      "name": "Préparer la fournée"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Configuration').first().json.supabaseUrl }}/rest/v1/profile_article?on_conflict=profile_id,article_id",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "resolution=merge-duplicates"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.lignes) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        6160,
+        0
+      ],
+      "id": "958faf73-2cf8-984b-a26c-b15ad2f98e65",
+      "name": "Livrer la fournée",
+      "retryOnFail": true,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "supabaseApi": {
+          "name": "Supabase service_role"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Tally": {
+      "main": [
+        [
+          {
+            "node": "Configuration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configuration": {
+      "main": [
+        [
+          {
+            "node": "Lire les réponses",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lire les réponses": {
+      "main": [
+        [
+          {
+            "node": "Chercher le profil",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chercher le profil": {
+      "main": [
+        [
+          {
+            "node": "Profil existe ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Profil existe ?": {
+      "main": [
+        [
+          {
+            "node": "Mettre à jour le profil",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Créer le profil",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mettre à jour le profil": {
+      "main": [
+        [
+          {
+            "node": "Profil",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Créer le profil": {
+      "main": [
+        [
+          {
+            "node": "Profil",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Profil": {
+      "main": [
+        [
+          {
+            "node": "Thématiques",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Thématiques": {
+      "main": [
+        [
+          {
+            "node": "Métiers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Métiers": {
+      "main": [
+        [
+          {
+            "node": "Préparer thématiques et métiers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Préparer thématiques et métiers": {
+      "main": [
+        [
+          {
+            "node": "Effacer les thématiques déclarées",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Effacer les thématiques déclarées": {
+      "main": [
+        [
+          {
+            "node": "Écrire les thématiques",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Écrire les thématiques": {
+      "main": [
+        [
+          {
+            "node": "Effacer les métiers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Effacer les métiers": {
+      "main": [
+        [
+          {
+            "node": "Écrire les métiers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Écrire les métiers": {
+      "main": [
+        [
+          {
+            "node": "Déjà un compte ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Déjà un compte ?": {
+      "main": [
+        [
+          {
+            "node": "Abonnés",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Inviter dans Supabase",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Inviter dans Supabase": {
+      "main": [
+        [
+          {
+            "node": "Fixer app_metadata",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fixer app_metadata": {
+      "main": [
+        [
+          {
+            "node": "Relier le profil",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Relier le profil": {
+      "main": [
+        [
+          {
+            "node": "Abonnés",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Abonnés": {
+      "main": [
+        [
+          {
+            "node": "Articles candidats",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Articles candidats": {
+      "main": [
+        [
+          {
+            "node": "Déjà livrés",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Déjà livrés": {
+      "main": [
+        [
+          {
+            "node": "Retours",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retours": {
+      "main": [
+        [
+          {
+            "node": "Servis aujourd'hui",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Servis aujourd'hui": {
+      "main": [
+        [
+          {
+            "node": "Constituer les dossiers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Choisir pour l'abonné",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Choisir pour l'abonné",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Constituer les dossiers": {
+      "main": [
+        [
+          {
+            "node": "Présélection",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Présélection": {
+      "main": [
+        [
+          {
+            "node": "Choisir pour l'abonné",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Choisir pour l'abonné": {
+      "main": [
+        [
+          {
+            "node": "Préparer la fournée",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Préparer la fournée": {
+      "main": [
+        [
+          {
+            "node": "Livrer la fournée",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "errorWorkflow": "EEPr2OtE9ZIlSU8f",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "staticData": null,
+  "pinData": {},
+  "meta": null
+}
