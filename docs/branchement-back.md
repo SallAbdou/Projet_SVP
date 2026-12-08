@@ -121,6 +121,8 @@ Lire la table une fois (`GET /rest/v1/theme?select=id,slug,name`) et retrouver l
 
 ## 2 ter. WF1 : collecter et noter les articles
 
+> Les workflows prêts à importer sont dans `workflows/` (voir `workflows/README.md`, lot 46). Cette section décrit ce qu'ils font.
+
 WF1 écrivait dans Airtable (copie dans `test_source` et `test_articles`). Il écrit maintenant dans `source`, `article`, `article_theme`, `job_role` et `article_job_role`.
 
 ### Lire les sources
@@ -161,12 +163,12 @@ Un article peut être inséré d'abord, puis noté par Gemini dans un second tem
 | `Tier` | (rien) | se lit sur `source.tier` |
 | `Publié le` | `published_at` | date ISO avec fuseau |
 | `Résumé` | `summary` | en français |
-| `Axe` | `axis` | voir 7 quater, « Thème de la news » |
+| `Axe` | `axis` | nom de la 1re thématique de l'article ; l'axe éditorial (« Axe 1 », « Axe 2 ») va dans `raw_payload.axe_editorial` (7 quater) |
 | `Feu` | `feu` | `vert`, `orange` ou `rouge` |
 | `Raison feu` | `feu_reason` | |
 | `Durabilité` | `durability` | entier de 1 à 5 |
 | `Propension` | `propension` | entier de 1 à 5 |
-| `Lien offre` | voir 4 bis, « Pertinence » | ce n'est pas une URL mais la note de pertinence ; sa place dépend de la question Q3 |
+| `Lien offre` | (rien) | n'est plus calculé par WF1 : la pertinence est notée par abonné dans `profile_article.relevance` (4 bis, « Pertinence ») |
 | `Thématiques` | `article_theme` | une ligne par thématique, au lieu d'une liste séparée par des virgules |
 | `Métiers` | `job_role` + `article_job_role` | idem |
 | `Langue` | `language` | |
@@ -184,6 +186,8 @@ Un article peut être inséré d'abord, puis noté par Gemini dans un second tem
 Si WF1 relit le score ou le nombre de commentaires d'un article déjà collecté : `POST /rest/v1/article_metric_snapshot` avec `{ "article_id": …, "score": …, "comment_count": … }` (`measured_at` est rempli par la base), et recopier la dernière valeur dans `article.source_score` et `article.comment_count`.
 
 ## 3. WF2 : inscription Tally, profil, puis invitation
+
+> Fichier : `workflows/WF2_inscription.json`. Les métiers de l'abonné viennent de la question Tally dont le libellé contient « gagne ».
 
 WF2 reçoit toujours le webhook Tally. Il écrit maintenant le profil dans Supabase **avant** d'inviter l'abonné, puis relie le profil au compte créé par l'invitation. Cet ordre permet de rejouer WF2 sans dégât si l'invitation échoue.
 
@@ -361,6 +365,8 @@ La `ref` vaut l'`id` de l'article : c'est elle que le front enverra dans `articl
 
 ## 4 bis. WF4 : la sélection du matin
 
+> Fichier : `workflows/WF4_selection_du_matin.json`.
+
 Chaque matin à 6 h, WF4 choisit les articles du jour de chaque abonné et les livre (section 3 bis).
 
 ### Ce que WF4 lit
@@ -382,7 +388,9 @@ Les tables du front sont rattachées au **compte** (`user_id`, uuid), pas au pro
 - Facultatif : des thématiques **déduites** du comportement, dans `profile_theme` avec `origin: "inferred"`, `rank` vide et un `weight` entre 0 et 1. Ne jamais toucher aux lignes `declared` (elles viennent du Tally).
 - Rien d'autre : WF4 ne modifie jamais les tables du front.
 
-### Pertinence (`relevance`) : question ouverte Q3
+### Pertinence (`relevance`) : Q3 tranchée le 8 décembre 2026, cas A
+
+**Décision** : cas A. WF2 et WF4 demandent à Gemini une `pertinence` de 1 à 5 pour chaque article choisi, dans le même appel que la phrase « Pour toi », et l'écrivent dans `profile_article.relevance`. WF1 ne calcule plus `Lien offre`. Si Gemini ne renvoie rien d'exploitable, une note de secours est calculée : 1 + 2 par thématique commune + 1 si un métier est commun, plafonnée à 5. Le texte ci-dessous garde la trace des deux cas étudiés.
 
 Depuis le lot 35, le front affiche `lienOffre` comme la **pertinence** : « le sujet est-il lié à ton ou tes métiers et à ta ou tes thématiques ? ». Le schéma v1 la range donc **par abonné**, dans `profile_article.relevance`. Mais aujourd'hui n8n la calcule **une fois par article** (`Lien offre`, dans WF1). Question pour l'équipe n8n : **WF4 peut-il calculer la pertinence par abonné ?** Elle n'est pas tranchée ; voici les deux cas. Dans les deux, le contrat de WF3 ne change pas (`lienOffre` = `profile_article.relevance`) et la colonne doit être remplie à la livraison.
 
@@ -541,6 +549,8 @@ La fournée montre le thème de chaque article dans une puce en haut de la tuile
 
 **Convention retenue** : le front accepte les deux. « Axe N » est lu comme la N-ième thématique du profil de l'abonné connecté (`profil.thematiques`, dans l'ordre où elles sont enregistrées, dans leur langue d'origine) ; pour Léa, « Axe 2 » donne « IA en entreprise ». Tout autre texte est pris comme le nom de la thématique. Sans profil, ou si N dépasse le nombre de thématiques, la puce n'est pas affichée (jamais « Axe N », qui ne veut rien dire pour l'abonné) et la carte est rangée sous « Autres » dans la collection. Le plus sûr côté n8n reste d'envoyer le nom de la thématique, ou de garantir que N suit bien l'ordre de `profil.thematiques`.
 
+**Depuis le lot 46**, WF1 écrit dans `article.axis` le nom de la première thématique de l'article (par exemple « LLMs »), affiché tel quel. L'axe éditorial de Gemini (« Axe 1 » avancées technologiques, « Axe 2 » impacts) n'avait pas le sens « N-ième thématique de l'abonné » : il est gardé dans `article.raw_payload.axe_editorial`. Les 841 articles repris gardent « Axe 1 » ou « Axe 2 » dans `axis`.
+
 La fonction est `Jeu.theme(axe, thematiques)` dans `jeu.js`.
 
 ## 7 quinquies. Supprimer le compte (lot 41)
@@ -614,9 +624,9 @@ Thème de couleur (« Mon profil », section « Apparence ») : dans les deux mo
 
 ## 10. À confirmer par l'équipe n8n
 
-1. **Q3, pertinence** : WF4 peut-il calculer `profile_article.relevance` par abonné (cas A) ? Sinon, cas B : B1 (`article.raw_payload`) ou B2 (nouvelle colonne `article.relevance`, à demander à Delio) ? Voir 4 bis.
+1. **Q3, pertinence** : tranchée le 8 décembre 2026, cas A (voir 4 bis).
 2. **Rôle de chaque workflow** : ce guide suit le dépôt (WF1 collecte et note, WF2 traite l'inscription et la première fournée, WF3 sert le front, WF4 sélectionne chaque matin). Une autre description a circulé (« WF2 collecte, WF4 note ») : si c'est elle qui est juste, les sections 2 ter à 4 bis restent valables, seuls les noms des workflows changent.
-3. **Métiers de l'abonné** : quel champ du Tally donne les métiers (`profile_job_role`) ? `test_form_tally` n'a que `Activité principale`.
+3. **Métiers de l'abonné** : réglé. La question Tally dont le libellé contient « gagne » donne les métiers (c'est elle que lisait l'ancien WF2) ; WF2 les écrit dans `profile_job_role` et, joints par des virgules, dans `profile.main_activity`.
 4. **Format de `Interêt thème IA`** : une liste séparée par des virgules, dans l'ordre de préférence ? Les libellés sont-ils exactement les `name` de `theme` ?
 5. **Statut du profil** : proposition, `pending` à l'inscription, `active` à l'invitation. D'accord ? Qui passe un abonné en `suspended` ou `deleted`, et WF4 doit-il les ignorer (oui dans ce guide) ?
 6. **E-mail déjà présent dans Auth** sans `auth_user_id` dans le profil (invitation réussie mais `PATCH` raté) : traitement à la main pour l'instant. Faut-il automatiser (recherche de l'utilisateur par l'API d'administration) ?
