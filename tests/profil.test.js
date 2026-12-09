@@ -75,3 +75,29 @@ test('profil.html (lot 15) : plus d’intro sous Apparence, nouvelle intro des r
   assert.match(h, /retourIntro: 'Si jamais ce que tu vois ne te convient pas, dis-nous comment l’améliorer !'/);
   assert.match(h, /retourIntro: 'If what you see doesn’t suit you, tell us how to make it better!'/);
 });
+
+test('choixThematiques : les 12 du Tally dans l’ordre, cochées selon le profil, libellés traduits', () => {
+  const fr = P.choixThematiques(['LLMs', 'Hardware'], 'fr');
+  assert.deepEqual(fr.map(c => c.valeur), Q.CHOIX.thematiques);
+  assert.deepEqual(fr.filter(c => c.coche).map(c => c.valeur), ['LLMs', 'Hardware']);
+  assert.equal(new Set(fr.map(c => c.id)).size, 12);
+  const en = P.choixThematiques([], 'en');
+  assert.equal(en.find(c => c.valeur === 'IA en entreprise').label, 'AI at work');
+  assert.ok(en.every(c => c.coche === ''));
+  assert.ok(P.choixThematiques(null, 'fr').every(c => c.coche === ''));
+});
+
+test('basculerThematique : coche puis décoche, liste rangée dans l’ordre du Tally', () => {
+  let c = P.basculerThematique([], 'Hardware');
+  c = P.basculerThematique(c, 'LLMs');
+  assert.deepEqual(c, ['LLMs', 'Hardware']);
+  assert.deepEqual(P.basculerThematique(c, 'Hardware'), ['LLMs']);
+  assert.deepEqual(P.basculerThematique(['Robots', 'LLMs'], 'Vidéo'), ['LLMs', 'Vidéo']);
+});
+
+test('erreurThematiques : au moins une, et seulement des choix du Tally', () => {
+  assert.equal(P.erreurThematiques(['LLMs']), null);
+  assert.equal(P.erreurThematiques([]), 'requis');
+  assert.equal(P.erreurThematiques(null), 'requis');
+  assert.equal(P.erreurThematiques(['LLMs', 'Robots']), 'inconnu');
+});

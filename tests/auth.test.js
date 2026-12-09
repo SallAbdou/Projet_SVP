@@ -201,3 +201,23 @@ test('enveloppe : les six méthodes chargent, appliquent et enregistrent', () =>
   assert.deepEqual(env.motDePasseOublie('inconnu@x.fr'), { ok: true, erreur: null });
   assert.ok(!JSON.stringify(mem).includes('Croissant8'));
 });
+
+test('modifierThematiques (démo) : seules les thématiques du compte connecté changent', () => {
+  const e = P.seConnecter(actif(), 'sam@exemple.fr', 'Croissant8', T0).etat;
+  const r = P.modifierThematiques(e, ['Vidéo', 'Hardware']);
+  assert.equal(r.erreur, null);
+  const u = P.utilisateurCourant(r.etat);
+  assert.deepEqual(u.profil, { metiers: ['Formateur'], thematiques: ['Vidéo', 'Hardware'], relation: 'Timide', langue: 'English all the way' });
+  assert.deepEqual(P.utilisateurCourant(e).profil.thematiques, ['LLMs'], 'état d’origine non modifié');
+  assert.equal(P.modifierThematiques(e, []).erreur, 'thematiques-invalides');
+  assert.equal(P.modifierThematiques(A.etatInitial(), ['LLMs']).erreur, 'session');
+});
+
+test('enregistrerThematiques (démo) : promesse de { ok, erreur }, enregistré dans le stockage', async () => {
+  const m = {};
+  const st = { getItem: k => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); }, removeItem: k => { delete m[k]; } };
+  st.setItem(A.CLE, JSON.stringify(P.seConnecter(actif(), 'sam@exemple.fr', 'Croissant8', T0).etat));
+  const a = A.avecStockage(st, fixe);
+  assert.deepEqual(await a.enregistrerThematiques(['Image']), { ok: true, erreur: null });
+  assert.deepEqual(a.utilisateurCourant().profil.thematiques, ['Image']);
+});

@@ -50,6 +50,12 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--braise);outline-off
 .pf-retour-texte{margin:0;white-space:pre-line;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .pf-retour-date{margin:2px 0 0;font-size:13px;color:var(--doux)}
 .pf-themes{border:0;margin:0;padding:0;min-width:0}
+.pf-choix{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin:8px 0 4px}
+.pf-choix label{display:flex;align-items:flex-start;gap:10px;min-height:48px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--bord);background:var(--creme);cursor:pointer;font-weight:600}
+.pf-choix label:has(input:checked){border-color:var(--brun);box-shadow:0 0 0 1px var(--brun)}
+.pf-choix input{margin:3px 0 0;width:18px;height:18px;accent-color:var(--brun);flex:none}
+.pf-choix input:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.pf-actions{display:flex;flex-wrap:wrap;gap:10px}
 .pf-anim{display:flex;align-items:center;gap:10px;min-height:24px}
 .pf-anim input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--brun);cursor:pointer}
 .pf-anim input:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
@@ -97,7 +103,16 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--braise);outline-off
 <sc-for list="{{prefsApres}}" as="l" hint-placeholder-count="2"><div class="pf-ligne"><dt>{{l.label}}</dt><dd>{{l.valeur}}</dd></div></sc-for>
 </dl>
 <p class="pf-note">{{t.source}}</p>
-<a href="/questionnaire" class="pf-btn" data-focus="profil-modifier">{{t.redo}}</a>
+<button type="button" class="pf-btn" data-focus="profil-modifier" aria-controls="pf-edition-th" style="{{boutonModifierStyle}}" onClick="{{ouvrirEdition}}">{{t.redo}}</button>
+<form id="pf-edition-th" class="pf-form" novalidate style="{{editionStyle}}" onSubmit="{{enregistrerThematiques}}">
+<fieldset class="pf-themes" aria-describedby="{{thDecrit}}"><legend class="pf-label">{{t.thLegende}}</legend>
+<p id="pf-th-aide" class="pf-note">{{t.thAide}}</p>
+<div class="pf-choix"><sc-for list="{{choixTh}}" as="c" hint-placeholder-count="12"><label for="{{c.id}}"><input id="{{c.id}}" type="checkbox" data-valeur="{{c.valeur}}" onChange="{{basculerTh}}" {{c.coche}}><span>{{c.label}}</span></label></sc-for></div>
+<p id="pf-th-erreur" class="pf-erreur" style="{{thErreurStyle}}">{{thErreur}}</p>
+</fieldset>
+<div class="pf-actions"><button type="submit" class="pf-btn pf-envoyer" data-focus="th-enregistrer" aria-disabled="{{thEnCours}}">{{thBouton}}</button><button type="button" class="pf-btn" data-focus="th-annuler" onClick="{{annulerEdition}}">{{t.annuler}}</button></div>
+</form>
+<p role="status" aria-live="polite" class="pf-succes">{{thSucces}}</p>
 </section>
 <section aria-labelledby="apparence-t" class="pf-carte" data-visite="apparence">
 <h2 id="apparence-t" class="pf-titre">{{t.apparenceT}}</h2>
@@ -147,7 +162,16 @@ fr: {
 navLabel: 'Navigation principale', eyebrow: 'Ton compte', title: 'Mon profil',
 subtitle: 'Ce que ta fournée sait de toi pour choisir tes sujets chaque matin.',
 infos: 'Informations', prefs: 'Préférences',
-source: 'Tes préférences viennent du questionnaire d’inscription.', redo: 'Modifier mes préférences', logout: 'Se déconnecter',
+source: 'Tes préférences viennent du questionnaire d’inscription. Tes thématiques, elles, se changent ici quand tu veux.', redo: 'Modifier mes thématiques', logout: 'Se déconnecter',
+thLegende: 'Tes thématiques', thAide: 'Coche au moins une thématique. Ta prochaine fournée en tiendra compte.',
+thEnregistrer: 'Enregistrer mes thématiques', thEnCours: 'Enregistrement…', annuler: 'Annuler',
+thSucces: 'C’est noté : ta prochaine fournée suivra tes nouvelles thématiques.',
+thErreurs: {
+requis: 'Choisis au moins une thématique.', inconnu: 'Ce choix n’existe pas.', 'thematiques-invalides': 'Ce choix n’existe pas.',
+session: 'Ta session a expiré : reconnecte-toi pour changer tes thématiques.',
+'profil-introuvable': 'Ton profil est introuvable : écris-nous dans « Affine ta fournée ».',
+reseau: 'Enregistrement impossible pour l’instant (connexion ou serveur). Tes choix sont gardés : réessaie dans un moment.'
+},
 retourT: 'Affine ta fournée',
 retourIntro: 'Si jamais ce que tu vois ne te convient pas, dis-nous comment l’améliorer !',
 retourLabel: 'Ton retour', retourAide: 'Ex. : plus de sujets sur l’IA en PME, moins sur le hardware',
@@ -173,7 +197,16 @@ en: {
 navLabel: 'Main navigation', eyebrow: 'Your account', title: 'My profile',
 subtitle: 'What your batch knows about you to pick your topics every morning.',
 infos: 'Details', prefs: 'Preferences',
-source: 'Your preferences come from the sign-up questionnaire.', redo: 'Edit my preferences', logout: 'Log out',
+source: 'Your preferences come from the sign-up questionnaire. Your topics can be changed here at any time.', redo: 'Edit my topics', logout: 'Log out',
+thLegende: 'Your topics', thAide: 'Tick at least one topic. Your next batch will take it into account.',
+thEnregistrer: 'Save my topics', thEnCours: 'Saving…', annuler: 'Cancel',
+thSucces: 'Got it: your next batch will follow your new topics.',
+thErreurs: {
+requis: 'Pick at least one topic.', inconnu: 'This choice does not exist.', 'thematiques-invalides': 'This choice does not exist.',
+session: 'Your session has expired: log in again to change your topics.',
+'profil-introuvable': 'Your profile cannot be found: write to us in “Fine-tune your batch”.',
+reseau: 'Could not save right now (connection or server). Your choices are kept: try again in a moment.'
+},
 retourT: 'Fine-tune your batch',
 retourIntro: 'If what you see doesn’t suit you, tell us how to make it better!',
 retourLabel: 'Your feedback', retourAide: 'E.g. more topics on AI in small businesses, less on hardware',
@@ -204,7 +237,7 @@ class Component extends DCLogic {
 constructor(props) {
 super(props);
 // retour : saisie en cours ; succes : booléen (texte traduit au rendu) ; derniers : null tant que la liste charge.
-this.state = { lang: 'fr', retour: '', retourErreur: null, succes: false, envoi: false, derniers: null, derniersErreur: false, theme: Theme.lire(stockageTheme(), cleTheme()), themeAnnonce: null, animations: document.documentElement.getAttribute('data-animations') === 'off' ? 'off' : 'on', animAnnonce: null, jeuActif: jeuActifDuCompte(), jeuAnnonce: null };
+this.state = { lang: 'fr', retour: '', retourErreur: null, succes: false, envoi: false, derniers: null, derniersErreur: false, theme: Theme.lire(stockageTheme(), cleTheme()), themeAnnonce: null, animations: document.documentElement.getAttribute('data-animations') === 'off' ? 'off' : 'on', animAnnonce: null, jeuActif: jeuActifDuCompte(), jeuAnnonce: null, edition: false, coches: [], thErreur: null, thEnCours: false, thSucces: false };
 this.chargerDerniers();
 }
 chargerDerniers() {
@@ -214,6 +247,11 @@ function () { self.setState({ derniers: [], derniersErreur: true }); });
 }
 // Erreur : le focus va (une fois) sur le champ, curseur à la fin. Succès : il reste sur le bouton, la zone live parle.
 afterRender(root) {
+if (this.focusTh) {
+var cible = root.querySelector(this.focusTh);
+this.focusTh = null;
+if (cible) cible.focus();
+}
 if (!this.focusRetour) return;
 this.focusRetour = false;
 var el = root.querySelector('#retour-texte');
@@ -288,7 +326,37 @@ self.setState({ theme: v, themeAnnonce: v, animAnnonce: null, jeuAnnonce: null }
 },
 deconnexion: function () { try { Auth.seDeconnecter(); } catch (e) {} window.location.href = '/'; },
 // Lot 41 : dialogue de confirmation (compte.js), focus rendu à ce bouton à la fermeture.
-supprimerCompte: function () { Compte.ouvrir({ lang: lang, retour: '[data-focus="supprimer-compte"]' }); }
+supprimerCompte: function () { Compte.ouvrir({ lang: lang, retour: '[data-focus="supprimer-compte"]' }); },
+// Thématiques modifiées sur place (Profil.*, Auth.enregistrerThematiques) : plus de retour au questionnaire.
+boutonModifierStyle: s.edition ? CACHE : '', editionStyle: s.edition ? '' : CACHE,
+choixTh: Profil.choixThematiques(s.coches, lang),
+thErreur: s.thErreur ? t.thErreurs[s.thErreur] || t.thErreurs.reseau : '', thErreurStyle: s.thErreur ? '' : CACHE,
+thDecrit: 'pf-th-aide' + (s.thErreur ? ' pf-th-erreur' : ''),
+thEnCours: s.thEnCours ? 'true' : 'false', thBouton: s.thEnCours ? t.thEnCours : t.thEnregistrer,
+thSucces: s.thSucces ? t.thSucces : '',
+ouvrirEdition: function () {
+var actuelles = (u && u.profil && u.profil.thematiques) || [];
+self.focusTh = '#pf-thematique-0';
+self.setState({ edition: true, coches: actuelles.slice(), thErreur: null, thSucces: false });
+},
+annulerEdition: function () {
+self.focusTh = '[data-focus="profil-modifier"]';
+self.setState({ edition: false, thErreur: null });
+},
+basculerTh: function (e) {
+self.setState({ coches: Profil.basculerThematique(self.state.coches, e.target.getAttribute('data-valeur')), thErreur: null });
+},
+enregistrerThematiques: function () {
+if (self.state.thEnCours) return;
+var coches = self.state.coches;
+var err = Profil.erreurThematiques(coches);
+if (err) { self.focusTh = '#pf-thematique-0'; self.setState({ thErreur: err }); return; }
+self.setState({ thEnCours: true, thErreur: null });
+Promise.resolve().then(function () { return Auth.enregistrerThematiques(coches); }).then(function (r) {
+if (r && r.ok) { self.focusTh = '[data-focus="profil-modifier"]'; self.setState({ thEnCours: false, edition: false, thSucces: true }); return; }
+self.setState({ thEnCours: false, thErreur: (r && r.erreur) || 'reseau' });
+}, function () { self.setState({ thEnCours: false, thErreur: 'reseau' }); });
+}
 };
 }
 }
