@@ -1,0 +1,832 @@
+{
+  "name": "WF1 Collecte (Supabase v1)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 3
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "5f486625-0568-92b0-644b-63695d566185",
+      "name": "Toutes les 3 h"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "583adb8f-3f00-5903-b060-2d83b3cd9052",
+              "name": "supabaseUrl",
+              "value": "https://zrzclttzuejlefmcmuwe.supabase.co",
+              "type": "string"
+            },
+            {
+              "id": "a94ce208-40cc-bc1e-7b38-bea60f3e3f18",
+              "name": "maintenant",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ],
+      "id": "34333b35-5dbd-9ee5-a516-09062df1e8a1",
+      "name": "Configuration"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Configuration').first().json.supabaseUrl }}/rest/v1/theme?select=id,name",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ],
+      "id": "5760445d-2836-861e-6919-a8e88d343ec5",
+      "name": "Thématiques",
+      "retryOnFail": true,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "supabaseApi": {
+          "name": "Supabase service_role"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Configuration').first().json.supabaseUrl }}/rest/v1/job_role?select=id,name",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        0
+      ],
+      "id": "2952f496-a266-b601-54d3-cccb73e2829f",
+      "name": "Métiers",
+      "retryOnFail": true,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "supabaseApi": {
+          "name": "Supabase service_role"
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// WF1 · Référentiels : les thématiques et les métiers en un seul item.\nconst themes = $('Thématiques').all().map(i => i.json).filter(t => t.id);\nconst job_roles = $('Métiers').all().map(i => i.json).filter(m => m.id);\nreturn [{ json: { themes, job_roles } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        0
+      ],
+      "id": "99c3c197-62ce-fd67-63f1-989cb38e1e21",
+      "name": "Référentiels"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Configuration').first().json.supabaseUrl }}/rest/v1/article?select=url,subject&published_at=gte.{{ new Date(new Date($('Configuration').first().json.maintenant).getTime() - 4 * 86400000).toISOString() }}&limit=1000",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        0
+      ],
+      "id": "40258cae-d81c-e56c-2a0d-33b43d92a10a",
+      "name": "Articles connus",
+      "retryOnFail": true,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "supabaseApi": {
+          "name": "Supabase service_role"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Configuration').first().json.supabaseUrl }}/rest/v1/source?select=id,name,url,tier&is_active=eq.true&access_type=eq.rss",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1320,
+        0
+      ],
+      "id": "f4b04921-a3dd-ead4-3060-320c63b86ebd",
+      "name": "Sources",
+      "retryOnFail": true,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "supabaseApi": {
+          "name": "Supabase service_role"
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1540,
+        0
+      ],
+      "id": "98aca57b-f9ae-6e06-3207-e4db27393d03",
+      "name": "Une source à la fois"
+    },
+    {
+      "parameters": {
+        "amount": 1
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1760,
+        220
+      ],
+      "id": "14a9fe42-9297-9cdb-6be1-a7bf99644dd7",
+      "name": "Pause 1 s",
+      "webhookId": "c1000000-0000-4000-8000-000000000001"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        1980,
+        220
+      ],
+      "id": "e338b3dd-ead4-85ba-e175-54bf8df21f0b",
+      "name": "Lire le flux",
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b1000000-0000-4000-8000-000000000006",
+              "name": "title",
+              "value": "={{ $json.title ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "b1000000-0000-4000-8000-000000000007",
+              "name": "link",
+              "value": "={{ $json.link ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "b1000000-0000-4000-8000-000000000008",
+              "name": "isoDate",
+              "value": "={{ $json.isoDate ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "b1000000-0000-4000-8000-000000000009",
+              "name": "extrait",
+              "value": "={{ String($json.contentSnippet ?? '').startsWith('Article URL:') ? '(aucun : titre seul)' : String($json.contentSnippet ?? '').slice(0, 600) }}",
+              "type": "string"
+            },
+            {
+              "id": "b1000000-0000-4000-8000-000000000020",
+              "name": "source_id",
+              "value": "={{ $('Pause 1 s').item.json.id }}",
+              "type": "number"
+            },
+            {
+              "id": "b1000000-0000-4000-8000-000000000010",
+              "name": "source",
+              "value": "={{ $('Pause 1 s').item.json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "b1000000-0000-4000-8000-000000000011",
+              "name": "tier",
+              "value": "={{ $('Pause 1 s').item.json.tier }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2200,
+        220
+      ],
+      "id": "522827d5-6893-b40c-1161-79f814f5cc4e",
+      "name": "Garder l'essentiel"
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "={{ $('Configuration').first().json.supabaseUrl }}/rest/v1/source?id=eq.{{ $json.id }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ last_fetched_at: $('Configuration').first().json.maintenant }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1980,
+        440
+      ],
+      "id": "24a8bb9c-c1ae-d4b4-47dc-3cbcbffb5864",
+      "name": "Source lue",
+      "retryOnFail": true,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "supabaseApi": {
+          "name": "Supabase service_role"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// WF1 · Filtrer les nouveaux : garde les articles de moins de 48 h, avec un lien,\n// absents de la base (articles connus) et sans doublon dans cette exécution.\n// Rien n'est mémorisé ici : un article dont l'analyse échoue revient au passage suivant.\nconst maintenant = new Date($('Configuration').first().json.maintenant).getTime();\nconst limite = maintenant - 48 * 3600 * 1000;\nconst connus = new Set($('Articles connus').all().map(i => i.json.url).filter(Boolean));\nconst vus = new Set();\nconst sortie = [];\nfor (const { json: a } of $input.all()) {\n  const lien = String(a.link || '');\n  const date = a.isoDate ? new Date(a.isoDate).getTime() : NaN;\n  if (!lien || !(date > limite) || connus.has(lien) || vus.has(lien)) continue;\n  vus.add(lien);\n  sortie.push({ json: a });\n}\nreturn sortie;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1980,
+        0
+      ],
+      "id": "dfb65797-80ab-78b6-1de9-89115e3aacda",
+      "name": "Filtrer les nouveaux"
+    },
+    {
+      "parameters": {
+        "batchSize": 20,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        2200,
+        0
+      ],
+      "id": "47759d04-e036-9ed8-672e-25ff7b2178f8",
+      "name": "Paquets de 20"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "destinationFieldName": "articles",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        2420,
+        220
+      ],
+      "id": "879cedf8-7b63-b949-6a80-7e6e63b8422e",
+      "name": "Regrouper le paquet"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b1000000-0000-4000-8000-000000000012",
+              "name": "taille",
+              "value": "={{ $json.articles.length }}",
+              "type": "number"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2420,
+        0
+      ],
+      "id": "b35444a4-fe08-d31d-896c-9626ca14b82a",
+      "name": "Paquet prêt"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "Tu es l'analyste éditorial du Trending Content Engine. Tu reçois une liste\nd'articles tech/IA numérotés (n), pour des solopreneurs qui publient du\ncontenu (LinkedIn, newsletter). Analyse chaque article séparément.\n\nRenvoie exactement un élément par article de la liste, sans en oublier et\nsans en ajouter, en reprenant exactement son numéro n.\n\nLes deux axes éditoriaux :\n- Axe 1 : avancées technologiques fondamentales et structurantes sur l'IA\n- Axe 2 : impacts sociétaux et professionnels de l'IA\nSi l'article ne relève d'aucun axe, axe vaut \"Hors axes\".\nUn article sans lien direct avec l'IA est \"Hors axes\", même si le site a un\nnom de domaine en .ai.\n\nChaque article indique son tier de source :\n- tier 1 : signal très précoce (Hacker News, Reddit, annonces des laboratoires)\n- tier 2 : médias spécialisés\n- tier 3 : grands médias\nUn sujet déjà traité par un grand média (tier 3) est en phase de\nsaturation : tiens-en compte pour le feu.\n\nFeu tricolore :\n- vert : sujet récent et encore peu traité, il faut publier vite\n- orange : sujet déjà couvert, mais des angles restent libres\n- rouge : sujet repris partout, angles saturés\nExplique ton choix en une phrase dans raison_feu. Si tu manques\nd'éléments pour juger, écris-le dans raison_feu au lieu d'inventer.\n\nMonétisation, chaque note de 1 à 5 :\n- durabilite : le sujet sera-t-il encore utile dans 3 mois ?\n- propension : la cible est-elle prête à payer pour être aidée sur ce sujet ?\n\nThématiques : choisis 1 à 3 thématiques dans cette liste exacte, sans en inventer :\nLLMs, Vidéo, Image, Automatisation et agents, Cybersécurité,\nActualité des grandes firmes, Monétisation, Finance et spéculation, Hardware,\nIA en entreprise, Ecosystèmes, Ingénierie R&D.\n\nMétiers : choisis 1 à 3 métiers à qui l'article est le plus utile, dans cette\nliste exacte : Entrepreneur, Consultant, Influenceur, Formateur, Étudiant.\nSi l'article est utile à tous de la même façon, renvoie uniquement \"Tous\".\n\nNiveau : le niveau de connaissance nécessaire pour comprendre l'article.\n- accessible : compréhensible sans connaissance technique\n- intermédiaire : demande de connaître les notions courantes de l'IA\n- technique : s'adresse à des praticiens (code, recherche, architecture)\n\nSujet : le nom de l'actualité dont parle l'article, en 3 à 6 mots, en français,\nsans ponctuation finale (exemple : \"Sortie de GPT-5\"). Deux articles qui\nparlent de la même actualité doivent avoir exactement le même sujet.\nTu reçois la liste des sujets déjà utilisés ces derniers jours : si l'article\nparle de l'une de ces actualités, recopie ce sujet à l'identique, caractère\npour caractère. Sinon, crée un nouveau sujet.\n\nLangue : la langue de l'article d'origine, \"fr\", \"en\" ou \"autre\".\n\nRésumé : 2 phrases maximum, en français. Si l'extrait vaut \"(aucun : titre seul)\",\nrésume à partir du titre seul et commence par \"D'après le titre :\".\nN'ajoute aucun fait absent du titre ou de l'extrait.\n\nFormat de réponse :\n- axe vaut exactement \"Axe 1\", \"Axe 2\" ou \"Hors axes\".\n- durabilite et propension sont des nombres entiers de 1 à 5.\n- niveau vaut exactement \"accessible\", \"intermédiaire\" ou \"technique\".",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=Sujets déjà utilisés ces derniers jours : {{ Array.from(new Set($('Articles connus').all().map(i => i.json.subject).filter(s => s))).slice(0, 150).join(' | ') || '(aucun)' }}\n\nArticles à analyser : {{ JSON.stringify($json.articles.map((a, i) => ({ n: i + 1, source: a.source, tier: a.tier, titre: a.title, extrait: a.extrait }))) }}"
+            }
+          ]
+        },
+        "batching": {
+          "batchSize": 1,
+          "delayBetweenBatches": 1000
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        2640,
+        0
+      ],
+      "id": "509fa073-e7be-ab3e-5c64-6ea4a62724c2",
+      "name": "Analyser les articles",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite",
+        "options": {
+          "maxOutputTokens": 16384,
+          "temperature": 0.2
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        2580,
+        220
+      ],
+      "id": "7f7d837b-57ff-e053-e9a4-85651a6f3e59",
+      "name": "Gemini",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "9UfTn6wl0HXELJ7a",
+          "name": "Gemini"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"analyses\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"n\": {\n            \"type\": \"integer\",\n            \"minimum\": 1\n          },\n          \"resume\": {\n            \"type\": \"string\"\n          },\n          \"axe\": {\n            \"type\": \"string\",\n            \"enum\": [\n              \"Axe 1\",\n              \"Axe 2\",\n              \"Hors axes\"\n            ]\n          },\n          \"feu\": {\n            \"type\": \"string\",\n            \"enum\": [\n              \"vert\",\n              \"orange\",\n              \"rouge\"\n            ]\n          },\n          \"raison_feu\": {\n            \"type\": \"string\"\n          },\n          \"durabilite\": {\n            \"type\": \"integer\",\n            \"minimum\": 1,\n            \"maximum\": 5\n          },\n          \"propension\": {\n            \"type\": \"integer\",\n            \"minimum\": 1,\n            \"maximum\": 5\n          },\n          \"thematiques\": {\n            \"type\": \"array\",\n            \"items\": {\n              \"type\": \"string\",\n              \"enum\": [\n                \"LLMs\",\n                \"Vidéo\",\n                \"Image\",\n                \"Automatisation et agents\",\n                \"Cybersécurité\",\n                \"Actualité des grandes firmes\",\n                \"Monétisation\",\n                \"Finance et spéculation\",\n                \"Hardware\",\n                \"IA en entreprise\",\n                \"Ecosystèmes\",\n                \"Ingénierie R&D\"\n              ]\n            }\n          },\n          \"metiers\": {\n            \"type\": \"array\",\n            \"items\": {\n              \"type\": \"string\",\n              \"enum\": [\n                \"Entrepreneur\",\n                \"Consultant\",\n                \"Influenceur\",\n                \"Formateur\",\n                \"Étudiant\",\n                \"Tous\"\n              ]\n            }\n          },\n          \"niveau\": {\n            \"type\": \"string\",\n            \"enum\": [\n              \"accessible\",\n              \"intermédiaire\",\n              \"technique\"\n            ]\n          },\n          \"sujet\": {\n            \"type\": \"string\"\n          },\n          \"langue\": {\n            \"type\": \"string\",\n            \"enum\": [\n              \"fr\",\n              \"en\",\n              \"autre\"\n            ]\n          }\n        },\n        \"required\": [\n          \"n\",\n          \"resume\",\n          \"axe\",\n          \"feu\",\n          \"raison_feu\",\n          \"durabilite\",\n          \"propension\",\n          \"thematiques\",\n          \"metiers\",\n          \"niveau\",\n          \"sujet\",\n          \"langue\"\n        ]\n      }\n    }\n  },\n  \"required\": [\n    \"analyses\"\n  ]\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        2800,
+        220
+      ],
+      "id": "3b367be1-1a5b-bc37-5af0-132e39ff67b9",
+      "name": "Output Parser"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// WF1 · Préparer l'article : rattache chaque analyse de Gemini à son article d'origine.\r\n// Le lien, le titre, la date et la source viennent du flux, jamais de l'IA.\r\n// Un numéro inventé ou en double est ignoré. Un article « Hors axes » ou mal noté est écrit\r\n// sans notes (feu vide) : il devient « connu » et n'est plus renvoyé à Gemini, mais n'est jamais livré.\r\nconst FEUX = ['vert', 'orange', 'rouge'];\r\nconst NIVEAUX = ['accessible', 'intermédiaire', 'technique'];\r\nconst LANGUES = ['fr', 'en', 'autre'];\r\nconst note = v => Number.isInteger(v) && v >= 1 && v <= 5;\r\n\r\nconst ref = $('Référentiels').first().json;\r\nconst themeParNom = new Map(ref.themes.map(t => [t.name, t.id]));\r\nconst metierParNom = new Map(ref.job_roles.map(m => [m.name, m.id]));\r\nconst tousLesMetiers = ref.job_roles.map(m => m.id);\r\nconst paquets = $('Paquet prêt').all();\r\n\r\nconst sortie = [];\r\n$input.all().forEach((item, p) => {\r\n  const articles = (paquets[p] && paquets[p].json.articles) || [];\r\n  const vus = new Set();\r\n  for (const a of (item.json.output && item.json.output.analyses) || []) {\r\n    const i = Number(a.n) - 1;\r\n    const art = articles[i];\r\n    if (!art || vus.has(i)) continue;\r\n    vus.add(i);\r\n    const rejet = a.axe === 'Hors axes' ? 'hors axes'\r\n      : (!FEUX.includes(a.feu) || !note(a.durabilite) || !note(a.propension)) ? 'notes invalides' : null;\r\n    if (rejet) {\r\n      sortie.push({\r\n        json: {\r\n          article: {\r\n            source_id: art.source_id, title: art.title, url: art.link, published_at: art.isoDate || null,\r\n            raw_payload: { axe_editorial: a.axe, tier: art.tier ?? null, extrait: art.extrait || '', rejete: rejet },\r\n          },\r\n          theme_ids: [],\r\n          job_role_ids: [],\r\n        },\r\n      });\r\n      continue;\r\n    }\r\n\r\n    const themes = (Array.isArray(a.thematiques) ? a.thematiques : []).filter(n => themeParNom.has(n));\r\n    const metiers = Array.isArray(a.metiers) ? a.metiers : [];\r\n    const job_role_ids = metiers.includes('Tous')\r\n      ? tousLesMetiers\r\n      : [...new Set(metiers.filter(m => metierParNom.has(m)).map(m => metierParNom.get(m)))];\r\n\r\n    sortie.push({\r\n      json: {\r\n        article: {\r\n          source_id: art.source_id,\r\n          title: art.title,\r\n          url: art.link,\r\n          published_at: art.isoDate || null,\r\n          summary: a.resume || null,\r\n          axis: themes[0] || null, // le front affiche ce nom tel quel (guide, 7 quater)\r\n          feu: a.feu,\r\n          feu_reason: a.raison_feu || null,\r\n          durability: a.durabilite,\r\n          propension: a.propension,\r\n          level: NIVEAUX.includes(a.niveau) ? a.niveau : null,\r\n          subject: a.sujet || null,\r\n          language: LANGUES.includes(a.langue) ? a.langue : null,\r\n          raw_payload: { axe_editorial: a.axe, tier: art.tier ?? null, extrait: art.extrait || '' },\r\n        },\r\n        theme_ids: [...new Set(themes.map(n => themeParNom.get(n)))],\r\n        job_role_ids,\r\n      },\r\n    });\r\n  }\r\n});\r\nreturn sortie;\r\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2860,
+        0
+      ],
+      "id": "78aaa4c5-dc4a-7706-9088-0da6d41ef8f6",
+      "name": "Préparer l'article"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Configuration').first().json.supabaseUrl }}/rest/v1/article",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "return=representation"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.article) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3080,
+        0
+      ],
+      "id": "fcc719fd-48ba-e7a7-949e-7ab624495862",
+      "name": "Écrire l'article",
+      "retryOnFail": true,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "supabaseApi": {
+          "name": "Supabase service_role"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// WF1 · Préparer les liens : associe chaque article écrit (id rendu par la base)\n// à ses thématiques et métiers, en un seul item pour deux écritures groupées.\nconst prepares = $(\"Préparer l'article\").all();\nconst article_theme = [];\nconst article_job_role = [];\n$input.all().forEach((item, i) => {\n  const id = item.json.id;\n  const p = prepares[i] && prepares[i].json;\n  if (!id || !p) return;\n  for (const theme_id of p.theme_ids) article_theme.push({ article_id: id, theme_id, origin: 'ai' });\n  for (const job_role_id of p.job_role_ids) article_job_role.push({ article_id: id, job_role_id });\n});\nreturn [{ json: { article_theme, article_job_role } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3300,
+        0
+      ],
+      "id": "fbe5232e-ddaf-26f7-cdb4-f6cb409ad5be",
+      "name": "Préparer les liens"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Configuration').first().json.supabaseUrl }}/rest/v1/article_theme?on_conflict=article_id,theme_id",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "resolution=merge-duplicates"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.article_theme) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3520,
+        -120
+      ],
+      "id": "d55f35b3-f880-0dd9-4afd-a348ec127c6e",
+      "name": "Écrire les thématiques",
+      "retryOnFail": true,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "supabaseApi": {
+          "name": "Supabase service_role"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Configuration').first().json.supabaseUrl }}/rest/v1/article_job_role?on_conflict=article_id,job_role_id",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "resolution=merge-duplicates"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.article_job_role) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3520,
+        120
+      ],
+      "id": "14fcc3f9-3da9-ae54-d361-e03a85713392",
+      "name": "Écrire les métiers",
+      "retryOnFail": true,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "supabaseApi": {
+          "name": "Supabase service_role"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Toutes les 3 h": {
+      "main": [
+        [
+          {
+            "node": "Configuration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configuration": {
+      "main": [
+        [
+          {
+            "node": "Thématiques",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Thématiques": {
+      "main": [
+        [
+          {
+            "node": "Métiers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Métiers": {
+      "main": [
+        [
+          {
+            "node": "Référentiels",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Référentiels": {
+      "main": [
+        [
+          {
+            "node": "Articles connus",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Articles connus": {
+      "main": [
+        [
+          {
+            "node": "Sources",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sources": {
+      "main": [
+        [
+          {
+            "node": "Une source à la fois",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Une source à la fois": {
+      "main": [
+        [
+          {
+            "node": "Filtrer les nouveaux",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Pause 1 s",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pause 1 s": {
+      "main": [
+        [
+          {
+            "node": "Lire le flux",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Source lue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lire le flux": {
+      "main": [
+        [
+          {
+            "node": "Garder l'essentiel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Garder l'essentiel": {
+      "main": [
+        [
+          {
+            "node": "Une source à la fois",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filtrer les nouveaux": {
+      "main": [
+        [
+          {
+            "node": "Paquets de 20",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Paquets de 20": {
+      "main": [
+        [
+          {
+            "node": "Paquet prêt",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Regrouper le paquet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Regrouper le paquet": {
+      "main": [
+        [
+          {
+            "node": "Paquets de 20",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Analyser les articles",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Analyser les articles",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Paquet prêt": {
+      "main": [
+        [
+          {
+            "node": "Analyser les articles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyser les articles": {
+      "main": [
+        [
+          {
+            "node": "Préparer l'article",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Préparer l'article": {
+      "main": [
+        [
+          {
+            "node": "Écrire l'article",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Écrire l'article": {
+      "main": [
+        [
+          {
+            "node": "Préparer les liens",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Préparer les liens": {
+      "main": [
+        [
+          {
+            "node": "Écrire les thématiques",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Écrire les métiers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "errorWorkflow": "EEPr2OtE9ZIlSU8f",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "staticData": null,
+  "pinData": {},
+  "meta": null
+}

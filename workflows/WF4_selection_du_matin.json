@@ -1,0 +1,488 @@
+{
+  "name": "WF4 Sélection du matin (Supabase v1)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 6
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "1571eb3c-b663-b5bf-2c61-d13a4322cd70",
+      "name": "Chaque matin à 6 h"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ed6f6055-dd97-b57e-4ac1-113ec429444e",
+              "name": "supabaseUrl",
+              "value": "https://zrzclttzuejlefmcmuwe.supabase.co",
+              "type": "string"
+            },
+            {
+              "id": "7e74144c-0323-cb83-916a-3cbe948b6338",
+              "name": "maintenant",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "a99924cf-d873-56dc-e92e-e63db1fdc451",
+              "name": "debutJourParis",
+              "value": "={{ $now.setZone('Europe/Paris').startOf('day').toUTC().toISO() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ],
+      "id": "1c10f8be-99d5-63ea-e31f-98f0b430db57",
+      "name": "Configuration"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Configuration').first().json.supabaseUrl }}/rest/v1/profile?select=id,auth_user_id,first_name,language,ai_relation,profile_theme(rank,theme(name)),profile_job_role(rank,job_role(name))&status=eq.active",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ],
+      "id": "1018a668-2dcb-670a-f60f-a8a79c1a7f3d",
+      "name": "Abonnés",
+      "retryOnFail": true,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "supabaseApi": {
+          "name": "Supabase service_role"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Configuration').first().json.supabaseUrl }}/rest/v1/article?select=id,title,summary,feu,language,published_at,level,subject,article_theme(theme(name)),article_job_role(job_role(name))&published_at=gte.{{ new Date(new Date($('Configuration').first().json.maintenant).getTime() - 1 * 86400000).toISOString() }}&feu=not.is.null&durability=not.is.null&propension=not.is.null&order=published_at.desc&limit=200",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        0
+      ],
+      "id": "980c6800-875d-2f6a-d095-ca9f3d611f5f",
+      "name": "Articles candidats",
+      "retryOnFail": true,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "supabaseApi": {
+          "name": "Supabase service_role"
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Configuration').first().json.supabaseUrl }}/rest/v1/profile_article?select=profile_id,article_id,article!inner(published_at)&article.published_at=gte.{{ new Date(new Date($('Configuration').first().json.maintenant).getTime() - 1 * 86400000).toISOString() }}&limit=1000",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        0
+      ],
+      "id": "321d28fb-2928-7b4c-9cd5-c580b7da68f9",
+      "name": "Déjà livrés",
+      "retryOnFail": true,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "supabaseApi": {
+          "name": "Supabase service_role"
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Configuration').first().json.supabaseUrl }}/rest/v1/retours?select=user_id,texte,cree_le&cree_le=gte.{{ new Date(new Date($('Configuration').first().json.maintenant).getTime() - 30 * 86400000).toISOString() }}&order=cree_le.desc&limit=1000",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        0
+      ],
+      "id": "3b0bd953-61e1-7d6e-6603-7707886e5103",
+      "name": "Retours",
+      "retryOnFail": true,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "supabaseApi": {
+          "name": "Supabase service_role"
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Configuration').first().json.supabaseUrl }}/rest/v1/profile_article?select=profile_id&delivered_at=gte.{{ $('Configuration').first().json.debutJourParis }}&limit=1000",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1320,
+        0
+      ],
+      "id": "4a30c7f2-59d6-8603-6aa0-27391a5b26f4",
+      "name": "Servis aujourd'hui",
+      "retryOnFail": true,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "supabaseApi": {
+          "name": "Supabase service_role"
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Commun WF2 et WF4 · Constituer les dossiers : un item par abonné qui a au moins\r\n// un article candidat, déjà livrés exclus, avec ses 5 retours les plus récents.\r\n// Un abonné déjà servi aujourd'hui (par WF2 la nuit, ou par un Tally refait) est sauté.\r\nconst abonnes = $('Abonnés').all().map(i => i.json).filter(a => a.id);\r\nconst articles = $('Articles candidats').all().map(i => i.json).filter(a => a.id);\r\nconst livres = new Set($('Déjà livrés').all().map(i => i.json)\r\n  .filter(l => l.profile_id).map(l => l.profile_id + ':' + l.article_id));\r\nconst servis = new Set($(\"Servis aujourd'hui\").all().map(i => i.json.profile_id).filter(Boolean));\r\nconst retours = $('Retours').all().map(i => i.json).filter(r => r.user_id && r.texte);\r\n\r\nconst parRang = (liste, cle) => [...(liste || [])]\r\n  .sort((a, b) => (a.rank ?? 99) - (b.rank ?? 99))\r\n  .map(x => x[cle] && x[cle].name).filter(Boolean);\r\n\r\nconst candidat = a => ({\r\n  id: a.id,\r\n  titre: a.title,\r\n  resume: a.summary || '',\r\n  feu: a.feu,\r\n  langue: a.language || '',\r\n  date: a.published_at || '',\r\n  niveau: a.level || '',\r\n  sujet: a.subject || '',\r\n  thematiques: (a.article_theme || []).map(t => t.theme && t.theme.name).filter(Boolean),\r\n  metiers: (a.article_job_role || []).map(m => m.job_role && m.job_role.name).filter(Boolean),\r\n});\r\n\r\nconst sortie = [];\r\nfor (const p of abonnes) {\r\n  if (servis.has(p.id)) continue;\r\n  const siens = articles.filter(a => !livres.has(p.id + ':' + a.id)).map(candidat);\r\n  if (!siens.length) continue;\r\n  sortie.push({\r\n    json: {\r\n      abonne: {\r\n        id: p.id,\r\n        auth_user_id: p.auth_user_id || null,\r\n        first_name: p.first_name || '',\r\n        language: p.language || '',\r\n        ai_relation: p.ai_relation || '',\r\n        thematiques: parRang(p.profile_theme, 'theme'),\r\n        metiers: parRang(p.profile_job_role, 'job_role'),\r\n        retours: retours.filter(r => r.user_id === p.auth_user_id)\r\n          .sort((a, b) => (a.cree_le < b.cree_le ? 1 : -1))\r\n          .slice(0, 5).map(r => r.texte),\r\n      },\r\n      articles: siens,\r\n    },\r\n  });\r\n}\r\nreturn sortie;\r\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        0
+      ],
+      "id": "fed84016-7cf1-66bc-9ab6-bdd1ae4742c4",
+      "name": "Constituer les dossiers"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Commun WF2 et WF4 · Présélection : garde les 10 articles les plus proches du profil\n// avant l'appel à Gemini (même calcul que l'ancien WF4, nœud « Noter »).\nconst sortie = [];\nfor (const { json: d } of $input.all()) {\n  const p = d.abonne || {};\n  const themes = p.thematiques || [];\n  const seulementFr = /françaises uniquement/i.test(p.language || '');\n  const prefereEn = /english/i.test(p.language || '');\n  const candidats = (d.articles || [])\n    .filter(a => !seulementFr || a.langue === 'fr')\n    .map(a => ({\n      ...a,\n      score: (a.thematiques || []).filter(t => themes.includes(t)).length * 3\n        + (a.feu === 'vert' ? 1 : 0)\n        + (prefereEn && a.langue === 'en' ? 1 : 0),\n    }))\n    .sort((x, y) => y.score - x.score || (y.date > x.date ? 1 : y.date < x.date ? -1 : 0))\n    .slice(0, 10)\n    .map((a, i) => ({ ...a, n: i + 1 }));\n  if (candidats.length) sortie.push({ json: { abonne: p, candidats } });\n}\nreturn sortie;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        0
+      ],
+      "id": "096d72df-58c8-a314-4586-2d6b853a3d65",
+      "name": "Présélection"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "Tu choisis les 5 articles du jour à montrer à un abonné de la newsletter\n\"Votre pAIn quotidien\". Tu reçois son profil (métier, thématiques préférées,\nrelation avec l'IA, langue) et une liste d'articles numérotés (n).\nChaque article indique aussi les métiers visés, son niveau et son sujet.\n\nRègles :\n- Choisis 5 articles maximum dans la liste, jamais en dehors. Reprends exactement leur numéro n.\n- Ne choisis jamais deux articles qui ont le même sujet.\n- rang 1 = le plus utile pour lui.\n- pour_toi : une phrase qui commence par \"Pour toi :\" et qui cite ce qui, dans son\n  profil, justifie le choix (une thématique ou son métier).\n- pertinence : une note entière de 1 à 5 qui dit à quel point l'article touche ses\n  métiers et ses thématiques (5 = au cœur de son métier et de ses thématiques, 1 = sans lien).\n- Adapte le ton à sa relation avec l'IA : \"Timide\" = mots simples, sans jargon ;\n  \"En couple\" = ton normal ; \"Marié\" = ton expert.\n- Si sa langue est \"English all the way\", écris pour_toi en anglais et commence par\n  \"For you:\". Sinon, en français.\n- N'invente rien sur l'article : appuie-toi uniquement sur le titre, le résumé et\n  les autres informations fournies.",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=Profil : {{ JSON.stringify({ metiers: $json.abonne.metiers, thematiques: $json.abonne.thematiques, relation: $json.abonne.ai_relation, langue: $json.abonne.language }) }}\n\nArticles : {{ JSON.stringify($json.candidats.map(c => ({ n: c.n, titre: c.titre, resume: c.resume, thematiques: c.thematiques, feu: c.feu, metiers: c.metiers, niveau: c.niveau, sujet: c.sujet }))) }}{{ ($json.abonne.retours || []).length ? \"\\n\\nRetours récents de l'abonné sur ses fournées (du plus récent au plus ancien) : \" + $json.abonne.retours.join(' | ') + \"\\nTiens-en compte pour choisir, sans jamais écarter un article majeur du jour.\" : '' }}"
+            }
+          ]
+        },
+        "batching": {
+          "batchSize": 1,
+          "delayBetweenBatches": 1000
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        1980,
+        0
+      ],
+      "id": "5e0dfde1-9da8-c93e-863b-8bbd450da7fa",
+      "name": "Choisir pour l'abonné",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite",
+        "options": {
+          "maxOutputTokens": 8192,
+          "temperature": 0.3
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        1920,
+        220
+      ],
+      "id": "18716d73-b3d1-6265-0135-49513a09a345",
+      "name": "Gemini",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "9UfTn6wl0HXELJ7a",
+          "name": "Gemini"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"selection\": {\n      \"type\": \"array\",\n      \"maxItems\": 5,\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"n\": {\n            \"type\": \"integer\",\n            \"minimum\": 1\n          },\n          \"rang\": {\n            \"type\": \"integer\",\n            \"minimum\": 1,\n            \"maximum\": 5\n          },\n          \"pour_toi\": {\n            \"type\": \"string\"\n          },\n          \"pertinence\": {\n            \"type\": \"integer\",\n            \"minimum\": 1,\n            \"maximum\": 5\n          }\n        },\n        \"required\": [\n          \"n\",\n          \"rang\",\n          \"pour_toi\",\n          \"pertinence\"\n        ]\n      }\n    }\n  },\n  \"required\": [\n    \"selection\"\n  ]\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        2140,
+        220
+      ],
+      "id": "3fc82edf-b9fc-46f2-a309-a38c58ab8ea2",
+      "name": "Output Parser"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Commun WF2 et WF4 · Préparer la fournée : transforme le choix de Gemini en lignes\n// profile_article. Numéros inventés ou en double ignorés, rangs 1 à 5 sans trou,\n// complément avec les meilleurs candidats restants, pertinence toujours entière de 1 à 5.\nconst TAILLE = 5;\nconst dossiers = $('Présélection').all();\n\n// Aujourd'hui à 6 h, heure de Paris, avec le bon décalage (hiver +01:00, été +02:00).\nfunction sixHeuresParis(iso) {\n  const jour = new Intl.DateTimeFormat('en-CA', {\n    timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit',\n  }).format(new Date(iso));\n  for (const decalage of ['+01:00', '+02:00']) {\n    const t = new Date(`${jour}T06:00:00${decalage}`);\n    const heure = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Paris', hour: '2-digit', hourCycle: 'h23' }).format(t);\n    if (heure === '06') return `${jour}T06:00:00${decalage}`;\n  }\n  throw new Error('Heure de Paris introuvable pour ' + iso);\n}\nconst delivered_at = sixHeuresParis($('Configuration').first().json.maintenant);\n\nconst sortie = [];\n$input.all().forEach((item, k) => {\n  const d = dossiers[k] && dossiers[k].json;\n  if (!d) return;\n  const p = d.abonne;\n  const secours = c => Math.min(5, 1\n    + 2 * (c.thematiques || []).filter(t => (p.thematiques || []).includes(t)).length\n    + ((c.metiers || []).some(m => (p.metiers || []).includes(m)) ? 1 : 0));\n  const note = (v, c) => {\n    const n = Math.round(Number(v));\n    return v !== null && v !== undefined && v !== '' && n >= 1 && n <= 5 ? n : secours(c);\n  };\n\n  const selection = [...((item.json.output && item.json.output.selection) || [])]\n    .sort((a, b) => (a.rang || 9) - (b.rang || 9));\n  const vus = new Set();\n  const lignes = [];\n  const ajouter = (c, pourToi, pertinence) => {\n    vus.add(c.id);\n    lignes.push({\n      profile_id: p.id, article_id: c.id, rank: lignes.length + 1,\n      for_you: String(pourToi || '').slice(0, 300), relevance: pertinence,\n      status: 'delivered', delivered_at,\n    });\n  };\n  for (const s of selection) {\n    if (lignes.length >= TAILLE) break;\n    const c = d.candidats[Number(s.n) - 1];\n    if (!c || vus.has(c.id)) continue;\n    ajouter(c, s.pour_toi, note(s.pertinence, c));\n  }\n  for (const c of d.candidats) {\n    if (lignes.length >= TAILLE) break;\n    if (!vus.has(c.id)) ajouter(c, '', secours(c));\n  }\n  if (lignes.length) sortie.push({ json: { lignes } });\n});\nreturn sortie;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2200,
+        0
+      ],
+      "id": "869b2c77-c432-1fa3-01ae-607f9ce70d1e",
+      "name": "Préparer la fournée"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Configuration').first().json.supabaseUrl }}/rest/v1/profile_article?on_conflict=profile_id,article_id",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "resolution=merge-duplicates"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.lignes) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2420,
+        0
+      ],
+      "id": "9b8cc5ca-3032-b4ba-5346-82e5c417342f",
+      "name": "Livrer la fournée",
+      "retryOnFail": true,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "supabaseApi": {
+          "name": "Supabase service_role"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Chaque matin à 6 h": {
+      "main": [
+        [
+          {
+            "node": "Configuration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configuration": {
+      "main": [
+        [
+          {
+            "node": "Abonnés",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Abonnés": {
+      "main": [
+        [
+          {
+            "node": "Articles candidats",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Articles candidats": {
+      "main": [
+        [
+          {
+            "node": "Déjà livrés",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Déjà livrés": {
+      "main": [
+        [
+          {
+            "node": "Retours",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retours": {
+      "main": [
+        [
+          {
+            "node": "Servis aujourd'hui",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Servis aujourd'hui": {
+      "main": [
+        [
+          {
+            "node": "Constituer les dossiers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Choisir pour l'abonné",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Choisir pour l'abonné",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Constituer les dossiers": {
+      "main": [
+        [
+          {
+            "node": "Présélection",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Présélection": {
+      "main": [
+        [
+          {
+            "node": "Choisir pour l'abonné",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Choisir pour l'abonné": {
+      "main": [
+        [
+          {
+            "node": "Préparer la fournée",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Préparer la fournée": {
+      "main": [
+        [
+          {
+            "node": "Livrer la fournée",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "errorWorkflow": "EEPr2OtE9ZIlSU8f",
+    "callerPolicy": "workflowsFromSameOwner",
+    "timezone": "Europe/Paris"
+  },
+  "staticData": null,
+  "pinData": {},
+  "meta": null
+}
