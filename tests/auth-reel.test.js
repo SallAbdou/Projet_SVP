@@ -228,3 +228,52 @@ test('démo : jetonValide vaut null, demandeEnCours ne renvoie que e-mail et mot
   assert.equal(await A.jetonValide(), null);
   assert.deepEqual(A.demandeEnCours({ demande: { email: 'a@b.fr', motif: 'inscription', jetons: { access_token: 'x' } } }), { email: 'a@b.fr', motif: 'inscription' });
 });
+
+async function connecte(...suite) {
+  const f = faux(reponse(200, SESSION_OK), ...suite);
+  const x = adaptateur(f);
+  await x.a.seConnecter('lea@exemple.fr', 'Croissant8');
+  return { ...x, f };
+}
+
+test('enregistrerThematiques : RPC avec le jeton, puis user_metadata.profil complété, session à jour', async () => {
+  const userMaj = { ...USER, user_metadata: { ...META, profil: { ...META.profil, thematiques: ['Vidéo', 'Hardware'] } } };
+  const { a, f } = await connecte(reponse(200, { thematiques: ['Vidéo', 'Hardware'] }), reponse(200, userMaj));
+  assert.deepEqual(await a.enregistrerThematiques(['Vidéo', 'Hardware']), { ok: true, erreur: null });
+  const rpc = f.appels[1];
+  assert.equal(rpc.url, 'https://abc.supabase.co/rest/v1/rpc/modifier_mes_thematiques');
+  assert.equal(rpc.options.method, 'POST');
+  assert.equal(rpc.options.headers.apikey, 'cle-pub');
+  assert.equal(rpc.options.headers.Authorization, 'Bearer ' + JETON_A);
+  assert.deepEqual(rpc.corps, { thematiques: ['Vidéo', 'Hardware'] });
+  const put = f.appels[2];
+  assert.equal(put.url, 'https://abc.supabase.co/auth/v1/user');
+  assert.equal(put.options.method, 'PUT');
+  assert.deepEqual(put.corps, { data: { profil: { ...META.profil, thematiques: ['Vidéo', 'Hardware'] } } });
+  assert.deepEqual(a.utilisateurCourant().profil.thematiques, ['Vidéo', 'Hardware']);
+  assert.equal(a.utilisateurCourant().profil.relation, 'En couple');
+});
+
+test('enregistrerThematiques : base à jour mais user_metadata en échec ⇒ ok, affichage local suivi', async () => {
+  const { a } = await connecte(reponse(200, { thematiques: ['Image'] }), reponse(500, {}));
+  assert.deepEqual(await a.enregistrerThematiques(['Image']), { ok: true, erreur: null });
+  assert.deepEqual(a.utilisateurCourant().profil.thematiques, ['Image']);
+  assert.deepEqual(a.utilisateurCourant().profil.metiers, ['Consultant']);
+});
+
+test('enregistrerThematiques : refus de la base, jeton refusé, panne, sans session', async () => {
+  let x = await connecte(reponse(400, { code: '22023', message: 'thematiques-invalides' }));
+  assert.deepEqual(await x.a.enregistrerThematiques(['Robots']), { ok: false, erreur: 'thematiques-invalides' });
+  assert.deepEqual(x.a.utilisateurCourant().profil.thematiques, ['LLMs'], 'rien ne change en local');
+  assert.equal(x.f.appels.length, 2, 'pas de PUT après un refus');
+  x = await connecte(reponse(404, { code: 'P0002', message: 'profil-introuvable' }));
+  assert.deepEqual(await x.a.enregistrerThematiques(['LLMs']), { ok: false, erreur: 'profil-introuvable' });
+  x = await connecte(reponse(401, {}));
+  assert.deepEqual(await x.a.enregistrerThematiques(['LLMs']), { ok: false, erreur: 'session' });
+  x = await connecte(reponse(500, {}));
+  assert.deepEqual(await x.a.enregistrerThematiques(['LLMs']), { ok: false, erreur: 'reseau' });
+  x = await connecte(new Error('hors ligne'));
+  assert.deepEqual(await x.a.enregistrerThematiques(['LLMs']), { ok: false, erreur: 'reseau' });
+  const seul = adaptateur(faux());
+  assert.deepEqual(await seul.a.enregistrerThematiques(['LLMs']), { ok: false, erreur: 'session' });
+});

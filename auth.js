@@ -143,6 +143,18 @@
   }
 
   // Lot 41 : suppression du compte (démo). Session et demande de ce compte fermées.
+  // Thématiques modifiées depuis la page profil (démo) : seul profil.thematiques change.
+  function modifierThematiques(etat, thematiques) {
+    var e = copie(etat);
+    var s = utilisateurCourant(e);
+    var c = s && compteParEmail(e, s.email);
+    if (!c) return res(e, 'session');
+    var t = chaines(thematiques);
+    if (!t.length) return res(e, 'thematiques-invalides');
+    c.profil.thematiques = t;
+    return res(e);
+  }
+
   function supprimerCompte(etat, email) {
     var e = copie(etat);
     var cle = cleEmail(email);
@@ -234,6 +246,8 @@
       motDePasseOublie: function (email) { return appliquer(motDePasseOublie(charger(storage), email)); },
       seDeconnecter: function () { return appliquer(seDeconnecter(charger(storage))); },
       ouvrirFour: function () { return appliquer(ouvrirFour(charger(storage), maintenant())); },
+      // Promesse, comme en mode réel, pour que la page profil traite les deux pareil.
+      enregistrerThematiques: function (t) { return Promise.resolve(appliquer(modifierThematiques(charger(storage), t))); },
       utilisateurCourant: function () { return utilisateurCourant(charger(storage)); }
     };
   }
@@ -484,7 +498,51 @@
       }, reseau);
     }
 
+    // Thématiques : RPC modifier_mes_thematiques (n'écrit que les lignes profile_theme 'declared' de l'abonné,
+    // relues par WF4 chaque matin), puis user_metadata.profil.thematiques pour que la page profil suive.
+    // Erreurs : 'session' (plus de session ou jeton refusé), 'thematiques-invalides', 'profil-introuvable', 'reseau'.
+    function majProfilLocal(t, u) {
+      var e = lire();
+      if (!e.session) return;
+      if (estObjet(u) && estObjet(u.user_metadata)) e.session.user = u;
+      else {
+        var user = estObjet(e.session.user) ? e.session.user : {};
+        var md = estObjet(user.user_metadata) ? user.user_metadata : {};
+        md.profil = Object.assign({}, estObjet(md.profil) ? md.profil : {}, { thematiques: t });
+        user.user_metadata = md;
+        e.session.user = user;
+      }
+      enregistrerReel(e, st);
+    }
+
+    function enregistrerThematiques(thematiques) {
+      var t = chaines(thematiques);
+      return jetonValide().then(function (jeton) {
+        if (!jeton) return ko('session');
+        var url = String(config.supabaseUrl || '').replace(/\/+$/, '') + '/rest/v1/rpc/modifier_mes_thematiques';
+        var options = { method: 'POST', headers: { apikey: config.supabaseCleAnon, Authorization: 'Bearer ' + jeton, 'Content-Type': 'application/json' }, body: JSON.stringify({ thematiques: t }) };
+        return Cfg.fetchAvecDelai(deps.fetch, url, options, config.delaiReseauMs || 8000).then(function (rep) {
+          if (rep.status === 401 || rep.status === 403) return ko('session');
+          if (!rep.ok) {
+            return json(rep).then(function (j) {
+              var m = estObjet(j) ? j.message : '';
+              return ko(m === 'thematiques-invalides' || m === 'profil-introuvable' ? m : 'reseau');
+            });
+          }
+          // La base est à jour. user_metadata ne sert qu'à l'affichage : en cas d'échec, la session locale suit quand même.
+          var user = lire().session && lire().session.user;
+          var md = estObjet(user) && estObjet(user.user_metadata) ? user.user_metadata : {};
+          var profil = Object.assign({}, estObjet(md.profil) ? md.profil : {}, { thematiques: t });
+          return envoyer('/user', 'PUT', { data: { profil: profil } }, jeton).then(function (r2) {
+            if (!r2.ok) { majProfilLocal(t, null); return ok(); }
+            return json(r2).then(function (u) { majProfilLocal(t, u); return ok(); });
+          }, function () { majProfilLocal(t, null); return ok(); });
+        }, reseau);
+      }, reseau);
+    }
+
     return {
+      enregistrerThematiques: enregistrerThematiques,
       profilLinkedIn: profilLinkedIn,
       enregistrerProfilLinkedIn: enregistrerProfilLinkedIn,
       inscrireDepuisQuestionnaire: function () { return ko('questionnaire-tally'); },
@@ -518,7 +576,7 @@
     pur: {
       inscrire: inscrire, definirMotDePasse: definirMotDePasse, seConnecter: seConnecter,
       motDePasseOublie: motDePasseOublie, seDeconnecter: seDeconnecter, utilisateurCourant: utilisateurCourant, ouvrirFour: ouvrirFour,
-      supprimerCompte: supprimerCompte
+      supprimerCompte: supprimerCompte, modifierThematiques: modifierThematiques
     },
     reel: {
       CLE: CLE_REEL, base: base, requete: requete, lireFragment: lireFragment, decoderJwt: decoderJwt,
@@ -533,6 +591,7 @@
     seDeconnecter: actif.seDeconnecter,
     ouvrirFour: actif.ouvrirFour,
     utilisateurCourant: actif.utilisateurCourant,
+    enregistrerThematiques: actif.enregistrerThematiques,
     jetonValide: reelActif ? actif.jetonValide : function () { return Promise.resolve(null); },
     // Démo : pas de compte Supabase, le fournil garde le lien dans ce navigateur.
     profilLinkedIn: reelActif ? actif.profilLinkedIn : function () { return ''; },

@@ -49,7 +49,35 @@
     });
   }
 
-  var Profil = { lignes: lignes, puces: puces };
+  // Modification des thématiques depuis le profil (sans relancer le questionnaire).
+  // Choix et validation : ceux de l'étape 3 du questionnaire (textes du Tally = theme.name en base).
+  function Q() { return root.Questionnaire || (typeof require === 'function' ? require('./questionnaire.js') : null); }
+
+  // Cases à cocher des 12 thématiques, dans l'ordre du Tally ; coches : valeurs déjà retenues.
+  function choixThematiques(coches, lang) {
+    var l = lang === 'en' ? 'en' : 'fr';
+    var c = liste(coches);
+    return Q().CHOIX.thematiques.map(function (v, i) {
+      return { id: 'pf-thematique-' + i, valeur: v, label: Q().libelle(v, l), coche: c.indexOf(v) !== -1 ? 'checked' : '' };
+    });
+  }
+
+  // Coche ou décoche une valeur ; la liste rendue suit l'ordre du Tally (rangs stables en base).
+  function basculerThematique(coches, valeur) {
+    var c = liste(coches);
+    var i = c.indexOf(valeur);
+    var suite = i === -1 ? c.concat([valeur]) : c.filter(function (x) { return x !== valeur; });
+    var ordre = Q().CHOIX.thematiques;
+    return ordre.filter(function (v) { return suite.indexOf(v) !== -1; });
+  }
+
+  // null si la liste est enregistrable, sinon 'requis' (aucune) ou 'inconnu' (hors Tally).
+  function erreurThematiques(coches) {
+    var v = Q().etapeValide(3, { thematiques: liste(coches) });
+    return v.ok ? null : v.erreurs.thematiques;
+  }
+
+  var Profil = { lignes: lignes, puces: puces, choixThematiques: choixThematiques, basculerThematique: basculerThematique, erreurThematiques: erreurThematiques };
   if (typeof module === 'object' && module.exports) module.exports = Profil;
   else root.Profil = Profil;
 })(this);
