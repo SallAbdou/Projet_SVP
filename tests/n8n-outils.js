@@ -39,6 +39,29 @@ function executerCode(wf, nomNoeud, { input = [], noeuds = {} } = {}) {
   return (sortie || []).map((i) => (i && i.json !== undefined ? i.json : i));
 }
 
+// Rejoue la lecture paginée d'un nœud HTTP Request sur une table simulée. Comme Supabase,
+// rend au plus 1000 lignes par requête. Comme n8n, $pageCount vaut 0 à la première page.
+function lireTout(wf, nomNoeud, lignes) {
+  const p = noeud(wf, nomNoeud).parameters;
+  const limite = Math.min(1000, Number((/[?&]limit=(\d+)/.exec(p.url) || [])[1] || 1000));
+  const page = (debut) => lignes.slice(debut, debut + limite);
+  const reglage = p.options && p.options.pagination && p.options.pagination.pagination;
+  if (!reglage || reglage.paginationMode === 'off') return page(0);
+  if (reglage.paginationMode !== 'updateAParameterInEachRequest' || reglage.paginationCompleteWhen !== 'responseIsEmpty') {
+    throw new Error('Pagination non simulée : ' + nomNoeud);
+  }
+  const decalage = reglage.parameters.parameters.find((x) => x.type === 'qs' && x.name === 'offset');
+  const calcul = new Function('$pageCount', 'return ' + /^=\{\{(.+)\}\}$/.exec(decalage.value)[1]);
+  const max = reglage.limitPagesFetched ? reglage.maxRequests : 100;
+  const sortie = [];
+  for (let n = 0; n < max; n++) {
+    const recu = page(calcul(n));
+    if (!recu.length) break;
+    sortie.push(...recu);
+  }
+  return sortie;
+}
+
 const DECLENCHEUR = /trigger|webhook/i;
 const INTERDITS = [/airtable/i, /appFK1/, /test_/, /eyJ/, /sb_secret_/];
 
@@ -83,4 +106,4 @@ function problemesStructure(wf) {
   return pbs;
 }
 
-module.exports = { chargerWorkflow, noeud, executerCode, problemesStructure };
+module.exports = { chargerWorkflow, noeud, executerCode, lireTout, problemesStructure };
