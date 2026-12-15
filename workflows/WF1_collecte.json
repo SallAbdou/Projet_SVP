@@ -116,10 +116,27 @@
     {
       "parameters": {
         "method": "GET",
-        "url": "={{ $('Configuration').first().json.supabaseUrl }}/rest/v1/article?select=url,subject&published_at=gte.{{ new Date(new Date($('Configuration').first().json.maintenant).getTime() - 4 * 86400000).toISOString() }}&limit=1000",
+        "url": "={{ $('Configuration').first().json.supabaseUrl }}/rest/v1/article?select=url,subject&published_at=gte.{{ new Date(new Date($('Configuration').first().json.maintenant).getTime() - 4 * 86400000).toISOString() }}&order=id.desc&limit=1000",
         "authentication": "predefinedCredentialType",
         "nodeCredentialType": "supabaseApi",
-        "options": {}
+        "options": {
+          "pagination": {
+            "pagination": {
+              "paginationMode": "updateAParameterInEachRequest",
+              "parameters": {
+                "parameters": [
+                  {
+                    "type": "qs",
+                    "name": "offset",
+                    "value": "={{ $pageCount * 1000 }}"
+                  }
+                ]
+              },
+              "paginationCompleteWhen": "responseIsEmpty",
+              "limitPagesFetched": false
+            }
+          }
+        }
       },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -468,8 +485,7 @@
       ],
       "id": "fcc719fd-48ba-e7a7-949e-7ab624495862",
       "name": "Écrire l'article",
-      "retryOnFail": true,
-      "waitBetweenTries": 3000,
+      "onError": "continueRegularOutput",
       "credentials": {
         "supabaseApi": {
           "name": "Supabase service_role"

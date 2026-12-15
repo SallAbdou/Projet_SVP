@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { chargerWorkflow, noeud, executerCode, problemesStructure } = require('./n8n-outils.js');
+const { chargerWorkflow, noeud, executerCode, lireTout, problemesStructure } = require('./n8n-outils.js');
 
 const REFERENTIELS = [{
   themes: [{ id: 1, name: 'LLMs' }, { id: 4, name: 'Automatisation et agents' }],
@@ -43,6 +43,39 @@ test.describe('WF1', () => {
       },
     });
     assert.deepEqual(sortie.map((a) => a.link), ['https://a/2']);
+  });
+
+  test('articles-connus-au-dela-de-1000', () => {
+    const enBase = Array.from({ length: 2500 }, (_, i) => ({ url: 'https://a/' + i, subject: 'S' }));
+    const connus = lireTout(wf1, 'Articles connus', enBase);
+    assert.equal(connus.length, 2500);
+    const sortie = executerCode(wf1, 'Filtrer les nouveaux', {
+      input: [...enBase, { url: 'https://a/nouveau' }].map((a) => ({ link: a.url, isoDate: '2026-12-08T08:00:00Z' })),
+      noeuds: { Configuration: [{ maintenant: '2026-12-08T09:00:00.000Z' }], 'Articles connus': connus },
+    });
+    assert.deepEqual(sortie.map((a) => a.link), ['https://a/nouveau']);
+  });
+
+  test('articles-connus-tri-stable', () => {
+    // sans tri, deux pages peuvent se chevaucher ou laisser un trou
+    assert.match(noeud(wf1, 'Articles connus').parameters.url, /[?&]order=id\.desc(&|$)/);
+  });
+
+  test('ecrire-article-sans-reessai', () => {
+    // un réessai rejoue toute la série, donc réécrit les articles déjà enregistrés
+    const n = noeud(wf1, "Écrire l'article");
+    assert.notEqual(n.retryOnFail, true);
+    assert.equal(n.onError, 'continueRegularOutput');
+  });
+
+  test('preparer-liens-article-en-echec', () => {
+    const sortie = executerCode(wf1, 'Préparer les liens', {
+      input: [{ id: 1 }, { error: { statusCode: 504 } }, { id: 3 }],
+      noeuds: {
+        "Préparer l'article": [4, 5, 6].map((t) => ({ article: {}, theme_ids: [t], job_role_ids: [] })),
+      },
+    });
+    assert.deepEqual(sortie[0].article_theme.map((l) => [l.article_id, l.theme_id]), [[1, 4], [3, 6]]);
   });
 
   test('preparer-article', () => {

@@ -92,7 +92,7 @@ Les anciens exports restent hors du dépôt.
 Ossature de `WF1 - Collecte articles ttes les 3h v2`, dans cet ordre :
 
 1. Configuration ; lire `theme` (`id,slug,name`) et `job_role` (`id,name`).
-2. Articles connus : `GET article?select=url,subject&published_at=gte.<il y a 4 jours>&limit=1000`. Fournit la liste des adresses (doublons) et celle des sujets déjà utilisés (prompt).
+2. Articles connus : `GET article?select=url,subject&published_at=gte.<il y a 4 jours>&order=id.desc&limit=1000`, page par page (`offset`) jusqu'à une page vide. Fournit la liste des adresses (doublons) et celle des sujets déjà utilisés (prompt), les plus récents d'abord. Corrigé le 15/12/2026 : sans pagination, les doublons apparaissaient dès 1000 articles en 4 jours.
 3. Sources : `GET source?select=id,name,url,tier&is_active=eq.true&access_type=eq.rss`.
 4. Une source à la fois, pause 1 s, lecture du flux (erreur tolérée), garder l'essentiel (titre, lien, date, extrait, `source_id`, nom, tier), puis `PATCH source?id=eq.<id>` avec `last_fetched_at`.
 5. Moins de 48 h, lien non vide, absent des articles connus, sans doublon dans l'exécution.
@@ -101,7 +101,7 @@ Ossature de `WF1 - Collecte articles ttes les 3h v2`, dans cet ordre :
    - la ligne `article` : `source_id`, `title`, `url`, `published_at`, `summary`, `axis` (nom de la 1re thématique reconnue, sinon `null`), `feu`, `feu_reason`, `durability`, `propension`, `level`, `subject`, `language`, `raw_payload: { axe_editorial, tier, extrait }` ;
    - les `theme_id` (par `name` exact, inconnus ignorés) ;
    - les `job_role_id` (« Tous » donne les 5 métiers).
-8. `POST article` (`Prefer: return=representation`), puis `POST article_theme?on_conflict=article_id,theme_id` (`origin: "ai"`) et `POST article_job_role?on_conflict=article_id,job_role_id`, en `merge-duplicates`.
+8. `POST article` (`Prefer: return=representation`), sans réessai et en tolérant l'échec d'un article (un réessai réécrirait toute la série), puis `POST article_theme?on_conflict=article_id,theme_id` (`origin: "ai"`) et `POST article_job_role?on_conflict=article_id,job_role_id`, en `merge-duplicates`.
 
 ### 6.4 WF2 : inscription (webhook Tally)
 

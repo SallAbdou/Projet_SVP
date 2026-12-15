@@ -56,7 +56,8 @@ Dès que plus rien n'écrit dans Airtable ni dans les tables `test_*`, prévenir
 
 ## À savoir
 
-- **Doublons** : WF1 compare chaque lien aux articles des 4 derniers jours déjà en base. Si l'appel à Gemini échoue pour un paquet, rien n'est écrit : ces articles reviennent au passage suivant.
+- **Doublons** : WF1 compare chaque lien aux articles des 4 derniers jours déjà en base, lus par pages de 1000 (Supabase n'en rend jamais plus par requête). Si l'appel à Gemini échoue pour un paquet, rien n'est écrit : ces articles reviennent au passage suivant.
+- **Écriture d'un article en échec** : « Écrire l'article » ne réessaie pas, car n8n rejouerait toute la série et créerait des doublons. Les autres articles sont écrits normalement. Celui en échec revient au passage suivant ; s'il a quand même été enregistré (réponse 504), il reste sans thématique ni métier. Cet échec n'envoie pas d'alerte : il se voit dans l'exécution.
 - **Articles écartés** : un article « Hors axes » ou mal noté par Gemini est écrit sans notes (`feu` vide, motif dans `raw_payload.rejete`). Il n'est donc plus renvoyé à Gemini, et il n'est jamais livré (WF2 et WF4 ne lisent que les articles notés).
 - **Une fournée par jour** : WF2 et WF4 sautent un abonné déjà servi aujourd'hui. Une inscription faite la nuit n'est donc pas suivie d'une seconde fournée à 6 h, et un Tally refait le même jour ne relivre rien.
 - **Gemini en échec pour un abonné** : sa fournée est quand même livrée, avec les 5 meilleurs candidats, sans phrase « Pour toi » et avec la pertinence de secours. Les autres abonnés ne sont pas touchés.
