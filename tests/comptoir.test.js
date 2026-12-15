@@ -126,3 +126,34 @@ test('phraseAnalyse EN, et null si les sujets chauds ne gagnent pas', () => {
   });
   for (const v of [false, null, undefined, 1.8]) assert.equal(C.phraseAnalyse(v, 'fr'), null, String(v));
 });
+
+// Démo soutenance : pas d'impressions sur le comptoir (ni Apify ni les droits LinkedIn de la démo ne les donnent).
+test('graphique et analyse sur un autre chiffre que les impressions (réactions du comptoir)', () => {
+  const avec = (r, feu) => ({ impressions: 0, reactions: r, republications: 0, commentaires: 0, contacts: 0 });
+  const posts = [post('a', 1, avec(10), 'vert'), post('b', 2, avec(5))];
+  const g = C.graphique(posts, 6, 'reactions');
+  assert.deepEqual(Object.keys(g[0]).sort(), ['feu', 'hauteur', 'id', 'label', 'reactions']);
+  assert.deepEqual(g.map(b => [b.reactions, b.hauteur]), [[5, 50], [10, 100]]);
+  assert.deepEqual(C.analyse(posts, 'reactions'), { chaudGagne: true });
+  assert.deepEqual(C.analyse(posts), { chaudGagne: false }, 'sans champ : toujours les impressions');
+});
+
+test('comptoir de la démo : ni tuile ni barres d’impressions', () => {
+  const h = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'comptoir.html'), 'utf8');
+  assert.match(h, /var champs = \['posts', 'reactions', 'republications'\];/);
+  assert.match(h, /kpis: \['Posts publiés', 'Réactions', 'Republications'\]/);
+  assert.match(h, /kpis: \['Posts published', 'Reactions', 'Reposts'\]/);
+  assert.match(h, /Comptoir\.graphique\(posts, 6, 'reactions'\)/);
+  assert.match(h, /Comptoir\.analyse\(posts, 'reactions'\)/);
+  assert.match(h, /\.kpis\{display:grid;grid-template-columns:repeat\(3, minmax\(0, 1fr\)\)/);
+  assert.doesNotMatch(h, /b\.impressions|'Impressions'|Impressions de tes|Impressions of your/);
+});
+
+test('fournée de la démo : graphique « réactions par post », plus d’impressions', () => {
+  const h = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'fournee.html'), 'utf8');
+  assert.match(h, /graphSub: 'réactions par post'/);
+  assert.match(h, /graphSub: 'reactions per post'/);
+  assert.match(h, /store\.sauves\)\), 6, 'reactions'\);/);
+  assert.match(h, /value: num\(b\.reactions\)/);
+  assert.doesNotMatch(h.replace(/^\/\/.*$/gm, ''), /impression/i, 'ni texte ni code, hors commentaires');
+});

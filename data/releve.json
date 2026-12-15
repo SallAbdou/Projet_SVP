@@ -1,0 +1,213 @@
+{
+  "articles": [
+    {
+      "ref": "recDemo08",
+      "rang": 8,
+      "titre": "Les générateurs vidéo produisent une minute de film en une seule requête",
+      "url": "https://www.theverge.com/",
+      "source": "The Verge",
+      "feu": "vert",
+      "raisonFeu": "Annonce de la semaine, démos encore rares en français.",
+      "axe": "Axe 1",
+      "thematiques": [
+        "Vidéo",
+        "Image"
+      ],
+      "resume": "Les nouveaux modèles vidéo tiennent un plan d’une minute avec des personnages stables. Les agences testent déjà des spots produits sans tournage.",
+      "pourToi": "Pour toi : un avant/après visuel qui capte l’attention dans le fil.",
+      "durabilite": 4,
+      "propension": 4,
+      "lienOffre": 4
+    },
+    {
+      "ref": "recDemo09",
+      "rang": 9,
+      "titre": "Les géants du cloud intègrent leurs assistants IA dans les suites bureautiques",
+      "url": "https://www.lesechos.fr/",
+      "source": "Les Echos",
+      "feu": "vert",
+      "raisonFeu": "Tes clients vont le voir arriver dans leurs outils ce mois-ci.",
+      "axe": "Axe 2",
+      "thematiques": [
+        "Actualité des grandes firmes",
+        "LLMs"
+      ],
+      "resume": "Les assistants passent de l’option payante à la fonction incluse. Les entreprises doivent décider quoi activer et pour qui.",
+      "pourToi": "Pour toi : explique ce qui change concrètement pour une équipe de 10 personnes.",
+      "durabilite": 4,
+      "propension": 4,
+      "lienOffre": 3
+    },
+    {
+      "ref": "recDemo10",
+      "rang": 10,
+      "titre": "Des freelances revendent des agents prêts à l’emploi sur des places de marché",
+      "url": "https://www.maddyness.com/",
+      "source": "Maddyness",
+      "feu": "vert",
+      "raisonFeu": "Tendance qui démarre, peu de retours d’expérience publiés.",
+      "axe": "Axe 2",
+      "thematiques": [
+        "Automatisation et agents",
+        "Monétisation"
+      ],
+      "resume": "Relances clients, tri des devis, prise de rendez-vous : des agents se vendent à l’unité comme des modèles de site.",
+      "pourToi": "Pour toi : une piste d’offre productisée à tester auprès de ton réseau.",
+      "durabilite": 3,
+      "propension": 5,
+      "lienOffre": 3
+    },
+    {
+      "ref": "recDemo11",
+      "rang": 11,
+      "titre": "Un salarié sur deux utilise un assistant IA non validé par son entreprise",
+      "url": "https://www.usine-digitale.fr/",
+      "source": "L’Usine Digitale",
+      "feu": "orange",
+      "raisonFeu": "Chiffre parlant, mais l’angle « shadow AI » commence à tourner.",
+      "axe": "Axe 2",
+      "thematiques": [
+        "IA en entreprise",
+        "Cybersécurité"
+      ],
+      "resume": "Une enquête montre l’écart entre les règles internes et les usages réels. Les DSI cherchent à encadrer plutôt qu’interdire.",
+      "pourToi": "Pour toi : propose une charte d’usage simple en trois règles.",
+      "durabilite": 3,
+      "propension": 4,
+      "lienOffre": 3
+    },
+    {
+      "ref": "recDemo12",
+      "rang": 12,
+      "titre": "Les agents connectés aux boîtes mail deviennent une cible d’injection de prompt",
+      "url": "https://www.lemondeinformatique.fr/",
+      "source": "Le Monde Informatique",
+      "feu": "orange",
+      "raisonFeu": "Sujet technique : à vulgariser avant de le poster.",
+      "axe": "Axe 1",
+      "thematiques": [
+        "Cybersécurité",
+        "Automatisation et agents"
+      ],
+      "resume": "Un simple e-mail piégé peut détourner un agent qui lit et répond seul. Les éditeurs ajoutent des garde-fous et des validations humaines.",
+      "pourToi": "Pour toi : rappelle pourquoi garder un humain dans la boucle.",
+      "durabilite": 4,
+      "propension": 3,
+      "lienOffre": 2
+    },
+    {
+      "ref": "recDemo13",
+      "rang": 13,
+      "titre": "Facturer l’IA au résultat plutôt qu’à l’utilisateur : les éditeurs testent",
+      "url": "https://www.wired.com/",
+      "source": "Wired",
+      "feu": "orange",
+      "raisonFeu": "Débat intéressant, encore peu d’exemples chiffrés.",
+      "axe": "Axe 2",
+      "thematiques": [
+        "Monétisation",
+        "IA en entreprise"
+      ],
+      "resume": "Paiement à la tâche accomplie, au ticket résolu, au document traité : les grilles tarifaires changent de logique.",
+      "pourToi": "Pour toi : de quoi revoir la façon dont tu présentes tes propres tarifs.",
+      "durabilite": 3,
+      "propension": 4,
+      "lienOffre": 3
+    },
+    {
+      "ref": "recDemo14",
+      "rang": 14,
+      "titre": "Des modèles compacts tournent sur un ordinateur portable sans carte graphique",
+      "url": "https://arstechnica.com/",
+      "source": "Ars Technica",
+      "feu": "orange",
+      "raisonFeu": "Bon sujet, mais très orienté développeurs.",
+      "axe": "Axe 1",
+      "thematiques": [
+        "Ingénierie R&D",
+        "Hardware"
+      ],
+      "resume": "Les petits modèles gagnent en qualité et fonctionnent hors ligne. Utile pour les données sensibles qui ne doivent pas quitter l’entreprise.",
+      "pourToi": "Pour toi : un argument confidentialité pour tes clients prudents.",
+      "durabilite": 4,
+      "propension": 2,
+      "lienOffre": 3
+    },
+    {
+      "ref": "recDemo15",
+      "rang": 15,
+      "titre": "Doublage automatique : les créateurs traduisent leurs vidéos en dix langues",
+      "url": "https://www.numerama.com/",
+      "source": "Numerama",
+      "feu": "rouge",
+      "raisonFeu": "Sujet déjà très couvert depuis plusieurs semaines.",
+      "axe": "Axe 1",
+      "thematiques": [
+        "Vidéo",
+        "Monétisation"
+      ],
+      "resume": "Voix clonée et synchronisation des lèvres permettent de publier une même vidéo dans plusieurs langues.",
+      "pourToi": "Pour toi : à garder pour un angle original, sinon passe ton tour.",
+      "durabilite": 2,
+      "propension": 2,
+      "lienOffre": 2
+    },
+    {
+      "ref": "recDemo16",
+      "rang": 16,
+      "titre": "Nouvelle levée de fonds record pour un laboratoire d’IA américain",
+      "url": "https://www.bloomberg.com/",
+      "source": "Bloomberg",
+      "feu": "rouge",
+      "raisonFeu": "Annonce financière reprise partout, peu de lien avec ton métier.",
+      "axe": "Axe 2",
+      "thematiques": [
+        "Actualité des grandes firmes",
+        "Finance et spéculation"
+      ],
+      "resume": "Le montant relance le débat sur la concentration du secteur entre quelques acteurs.",
+      "pourToi": "Pour toi : peu d’intérêt pour ton audience, sauf à parler de dépendance aux fournisseurs.",
+      "durabilite": 1,
+      "propension": 2,
+      "lienOffre": 2
+    },
+    {
+      "ref": "recDemo17",
+      "rang": 17,
+      "titre": "Les valorisations des start-up d’IA inquiètent les analystes",
+      "url": "https://www.ft.com/",
+      "source": "Financial Times",
+      "feu": "rouge",
+      "raisonFeu": "Sujet de marché, loin des préoccupations de tes clients.",
+      "axe": "Axe 2",
+      "thematiques": [
+        "Finance et spéculation",
+        "Hardware"
+      ],
+      "resume": "Plusieurs notes d’analystes comparent la période actuelle aux bulles passées, sans consensus.",
+      "pourToi": "Pour toi : à éviter, sauf si tu conseilles des investisseurs.",
+      "durabilite": 2,
+      "propension": 2,
+      "lienOffre": 1
+    },
+    {
+      "ref": "recDemo18",
+      "rang": 18,
+      "titre": "Les communautés open source s’organisent autour des modèles européens",
+      "url": "https://huggingface.co/blog",
+      "source": "Hugging Face Blog",
+      "feu": "orange",
+      "raisonFeu": "Sujet de fond, à relier à un usage concret.",
+      "axe": "Axe 1",
+      "thematiques": [
+        "Ecosystèmes",
+        "LLMs"
+      ],
+      "resume": "Jeux de données en français, évaluations partagées, versions spécialisées : l’écosystème européen se structure.",
+      "pourToi": "Pour toi : un angle souveraineté qui parle aux PME françaises.",
+      "durabilite": 3,
+      "propension": 3,
+      "lienOffre": 2
+    }
+  ]
+}

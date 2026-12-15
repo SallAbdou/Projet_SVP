@@ -40,7 +40,7 @@
       etapes: {
         accueil: { titre: 'Salut, moi c’est Miette', texte: 'Je te fais découvrir l’application ?' },
         menu: { titre: 'Au menu', texte: 'Tous les outils de ta boulangerie réunis : du comptoir à ton profil.' },
-        comptoir: { titre: 'Tes chiffres du matin', texte: 'Impressions, réactions, contacts : un coup d’œil suffit pour savoir si ta pâte lève. En dessous : ton graphique montre tes posts qui ont le mieux levé.' },
+        comptoir: { titre: 'Tes chiffres du matin', texte: 'Posts, réactions, republications : un coup d’œil suffit pour savoir si ta pâte lève. En dessous : ton graphique montre tes posts qui ont le mieux levé.' },
         four: { titre: 'Le four', texte: 'La news n°1 du jour t’attend au chaud. Ouvre le four avec « Suivant » ou d’un clic sur « Voir ma fournée ».' },
         fournee: { titre: 'La fournée du jour', texte: 'Chaque matin, tes articles arrivent face cachée : clique sur une carte pour découvrir s’il est « Tout chaud », « À pétrir » ou « Rassis ». Je t’ai retourné le n°1, tout doré avec ses jauges.' },
         petrir: { titre: 'À toi de pétrir', texte: 'Sur chaque news, tu peux lire la source, la mettre de côté ou l’écarter. Avec « Suivant » ou d’un clic sur « Pétrir un post », l’IA te prépare un brouillon au fournil.' },
@@ -57,7 +57,7 @@
       etapes: {
         accueil: { titre: 'Hi, I’m Miette', texte: 'Shall I show you around the app?' },
         menu: { titre: 'On the menu', texte: 'All your bakery tools in one place: from the counter to your profile.' },
-        comptoir: { titre: 'Your morning numbers', texte: 'Impressions, reactions, contacts: one glance tells you whether your dough is rising. Below: your chart shows the posts that rose the best.' },
+        comptoir: { titre: 'Your morning numbers', texte: 'Posts, reactions, reposts: one glance tells you whether your dough is rising. Below: your chart shows the posts that rose the best.' },
         four: { titre: 'The oven', texte: 'Today’s top story is waiting, still warm. Open the oven with “Next” or a click on “See my batch”.' },
         fournee: { titre: 'Today’s batch', texte: 'Every morning, your articles arrive face down: click a card to find out if it is “Piping hot”, “Needs kneading” or “Gone stale”. I turned number 1 over for you, golden with its gauges.' },
         petrir: { titre: 'Your turn to knead', texte: 'On every story, you can read the source, save it for later or skip it. With “Next” or a click on “Knead a post”, the AI prepares a draft in the kitchen.' },

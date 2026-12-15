@@ -87,12 +87,10 @@ test('icône flamme pour la fournée du jour, même taille que les autres', () =
   assert.match(lien, /<svg width="18" height="18"[^>]*data-icone="flamme"[^>]*stroke-width="2"/);
 });
 
-test('bloc marque (logo image, accroche) centré dans la colonne, à gauche dans la barre mobile', () => {
+test('bloc marque (logo, accroche) centré dans la colonne, à gauche dans la barre mobile', () => {
   const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'nav.js'), 'utf8');
-  // Lot 41 : le titre texte devient le logo image fourni, l'accroche reste dessous.
-  assert.match(html({}), /<div class="pq-nav-marque"[^>]*>\s*<span class="pq-nav-logo"><img src="\/assets\/logo-votre-pain-quotidien\.webp" width="1774" height="887" alt="Votre pAIn quotidien"><\/span>\s*<span class="pq-nav-tagline"/);
-  assert.match(html({ lang: 'en' }), /<span class="pq-nav-logo"><img [^>]*alt="Votre pAIn quotidien">/);
   assert.doesNotMatch(html({}), /pq-nav-nom/);
+  // Le logo image reste en secours si parcours.js manque (recadrage conservé).
   assert.match(src, /'\.pq-nav-tete\{[^}]*justify-content:center/);
   assert.match(src, /'\.pq-nav-marque\{[^}]*align-items:center[^}]*text-align:center/);
   // Recadrage CSS sur la carte crème, comme dans l'en-tête public (parcours.css).
@@ -100,4 +98,18 @@ test('bloc marque (logo image, accroche) centré dans la colonne, à gauche dans
   assert.match(src, /'\.pq-nav-logo img\{[^}]*width:calc\(100% \* 1774 \/ 1658\)[^}]*margin:calc\(-100% \* 82 \/ 1658\) 0 0 calc\(-100% \* 57 \/ 1658\)/);
   assert.match(src, /@media \(max-width:899\.98px\)\{'[\s\S]*'\.pq-nav-tete\{justify-content:flex-start\}'[\s\S]*'\.pq-nav-marque\{align-items:flex-start;text-align:left\}'/);
   assert.match(src, /@media \(max-width:899\.98px\)\{'[\s\S]*'\.pq-nav-logo\{width:auto;height:36px/);
+});
+test('toutes les pages : logo de l’accueil (Miette + « Ton pAIn quotidien »), sans lien, au-dessus de l’accroche', () => {
+  const fs = require('node:fs'), path = require('node:path');
+  const P = require('../parcours.js');
+  for (const page of ['comptoir', 'fournee', 'fournil', 'garde-manger', 'profil', 'vitrine']) {
+    for (const lang of ['fr', 'en']) {
+      const h = html({ page, lang });
+      assert.ok(h.includes('<div class="pq-nav-marque" style="display:flex;flex-direction:column;gap:6px;min-width:0"><span class="logo pq-nav-logo-pop" role="img" aria-label="Ton pAIn quotidien">' + P.logoHtml() + '</span><span class="pq-nav-tagline"'), page + ' ' + lang);
+      assert.ok(!h.includes('logo-votre-pain-quotidien.webp'), page + ' ' + lang);
+    }
+    // parcours.js (qui porte le logo) est chargé avant nav.js.
+    const fichier = fs.readFileSync(path.join(__dirname, '..', page + '.html'), 'utf8');
+    assert.ok(fichier.indexOf('<script src="/parcours.js">') > -1 && fichier.indexOf('<script src="/parcours.js">') < fichier.indexOf('<script src="/nav.js">'), page);
+  }
 });

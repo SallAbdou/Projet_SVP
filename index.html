@@ -1,11 +1,15 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script src="/config.js"></script>
+<html lang="fr" class="accueil-pop"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script src="/config.js"></script>
 <title>Votre pAIn quotidien · l'actu IA qui compte pour ton métier</title>
 <meta name="pq-titre-en" content="Votre pAIn quotidien · the AI news that matters for your job">
-<meta name="description" content="L'actu IA qui compte pour ton métier, prête à pétrir en post LinkedIn tout chaud.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,800&amp;family=DM+Sans:wght@400;500;600;700&amp;family=DM+Mono:wght@500&amp;display=swap">
+<meta name="description" content="L'actu IA, prête à pétrir en post LinkedIn tout chaud.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,800&amp;family=Sniglet:wght@400;800&amp;family=Nunito:wght@400;600;700;800;900&amp;display=swap">
 <link rel="stylesheet" href="/charte.css">
-<link rel="stylesheet" href="/parcours.css">
+<link rel="stylesheet" href="/accueil.css">
+<link rel="stylesheet" href="/logo.css">
+<link rel="stylesheet" href="/pop.css">
+<script>/* Accueil : à partir de 1360 px, la page garde la composition réglée à 1350 px et s'agrandit pour remplir toute la largeur. */
+(function(){var h=document.documentElement;function echelle(){if(innerWidth>=1360){h.style.zoom=innerWidth/1350;h.classList.add('accueil-1350')}else{h.style.zoom='';h.classList.remove('accueil-1350')}}echelle();addEventListener('resize',echelle)})();</script>
 </head><body><a class="pq-evitement" href="#contenu">Aller au contenu</a><div id="root"></div>
 <script type="text/plain" id="tpl">
 <div class="parcours">
@@ -14,15 +18,17 @@
 <section class="heros" aria-labelledby="heros-t">
 <div class="heros-texte">
 <p class="sur-titre">{{t.eyebrow}}</p>
-<h1 id="heros-t">{{t.promesse}}</h1>
+<h1 id="heros-t">{{titre.debut}} <span class="mot-chaud">{{titre.mot}}</span></h1>
 <p class="chapo">{{t.chapo}}<br>{{t.chapoSuite}}</p>
 <div class="actions">
 <a class="bouton" href="{{ctaHref}}" data-focus="cta">{{ctaLabel}}</a>
 <a class="lien" href="/connexion">{{t.dejaCompte}}</a>
 </div>
+<ul class="garanties"><sc-for list="{{garanties}}" as="g"><li>{{g.texte}}</li></sc-for></ul>
 </div>
 <figure class="apercu">
 <div class="apercu-scene">
+<span class="apercu-etoile" aria-hidden="true">✦</span><span class="apercu-etoile apercu-etoile-titre" aria-hidden="true">✦</span>
 <div class="miette-accueil">
 <p class="miette-bulle">{{t.mietteBulle}}</p>
 <svg class="miette miette-grande" viewBox="0 0 120 120" role="img" aria-label="{{t.mietteAlt}}" focusable="false">
@@ -30,21 +36,26 @@
 <path class="miette-membre miette-bras miette-bras-g" d="M14 76c-9-3-13-12-9-20"></path><path class="miette-membre miette-bras miette-bras-d" d="M106 82c6 3 9 8 8 13"></path><path class="miette-membre" d="M44 100v8M76 100v8"></path>
 <path class="miette-mie" d="M14 78c0-30 20-52 46-52s46 22 46 52c0 14-10 22-24 22H38c-14 0-24-8-24-22z"></path>
 <path class="miette-grigne" d="M40 42l8 12M58 36l8 12M76 42l8 12"></path>
-<circle class="miette-trait" cx="48" cy="74" r="4.5"></circle><circle class="miette-trait" cx="72" cy="74" r="4.5"></circle>
+<g class="miette-yeux"><g class="miette-oeil"><circle class="miette-trait" cx="48" cy="74" r="4.5"></circle><circle class="miette-reflet" cx="49.6" cy="72.3" r="1.4"></circle></g><g class="miette-oeil"><circle class="miette-trait" cx="72" cy="74" r="4.5"></circle><circle class="miette-reflet" cx="73.6" cy="72.3" r="1.4"></circle></g></g>
 <path class="miette-sourire" d="M52 84q8 7 16 0"></path>
 <circle class="miette-joue" cx="39" cy="84" r="5"></circle><circle class="miette-joue" cx="81" cy="84" r="5"></circle>
 </svg>
 </div>
 <div class="ticket">
-<p class="ticket-tete"><span>{{t.ticketTitre}}</span><span>{{t.ticketCompte}}</span></p>
-<ol class="ticket-liste">
+<ol class="ticket-liste" aria-label="{{t.ticketTitre}}">
 <sc-for list="{{apercu}}" as="a"><li class="ticket-ligne"><span class="ticket-rang" aria-hidden="true">{{a.rang}}</span><span class="ticket-corps"><span class="ticket-titre">{{a.titre}}</span><span class="ticket-meta"><span class="{{a.puce}}">{{a.etat}}</span><span>{{a.source}} · {{a.score}}</span></span></span></li></sc-for>
 </ol>
-<p class="ticket-pied">{{t.ticketPied}}</p>
 </div>
 </div>
 <figcaption class="apercu-legende">{{t.apercuLegende}}</figcaption>
 </figure>
+</section>
+<section class="sources" aria-labelledby="sources-t">
+<h2 id="sources-t" class="sources-titre">{{t.sourcesTitre}}</h2>
+<div class="sources-piste">
+<ul class="sources-liste"><sc-for list="{{sources}}" as="x"><li>{{x.nom}}</li></sc-for></ul>
+<ul class="sources-liste" aria-hidden="true"><sc-for list="{{sources}}" as="x"><li>{{x.nom}}</li></sc-for></ul>
+</div>
 </section>
 <section aria-labelledby="etapes-t">
 <h2 id="etapes-t" class="section-titre">{{t.commentTitre}}</h2>
@@ -113,26 +124,6 @@
 </div>
 <span>{{t.demo}}</span>
 </footer>
-<button type="button" class="chat-lanceur" onClick="{{ouvrirChat}}" aria-haspopup="dialog" aria-controls="chat" aria-expanded="{{chatOuvert}}" data-focus="chat-lanceur" style="{{lanceurStyle}}">
-<span class="chat-tete"><svg class="miette" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><path class="miette-mie" d="M14 78c0-30 20-52 46-52s46 22 46 52c0 14-10 22-24 22H38c-14 0-24-8-24-22z"></path><path class="miette-grigne" d="M40 42l8 12M58 36l8 12M76 42l8 12"></path><circle class="miette-trait" cx="48" cy="74" r="6"></circle><circle class="miette-trait" cx="72" cy="74" r="6"></circle><path class="miette-sourire" d="M52 86q8 7 16 0"></path></svg></span>
-<span class="chat-lanceur-texte">{{t.chatLanceur}}</span>
-</button>
-<section id="chat" class="chat" role="dialog" aria-labelledby="chat-t" aria-describedby="chat-d" style="{{chatStyle}}" onKeydown="{{clavierChat}}">
-<div class="chat-barre">
-<span class="chat-tete"><svg class="miette" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><path class="miette-mie" d="M14 78c0-30 20-52 46-52s46 22 46 52c0 14-10 22-24 22H38c-14 0-24-8-24-22z"></path><path class="miette-grigne" d="M40 42l8 12M58 36l8 12M76 42l8 12"></path><circle class="miette-trait" cx="48" cy="74" r="6"></circle><circle class="miette-trait" cx="72" cy="74" r="6"></circle><path class="miette-sourire" d="M52 86q8 7 16 0"></path></svg></span>
-<div class="chat-nom"><h2 id="chat-t">Miette</h2><p>{{t.chatSousTitre}}</p></div>
-<button type="button" class="chat-fermer" onClick="{{fermerChat}}" aria-label="{{t.chatFermer}}" data-focus="chat-fermer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
-</div>
-<div class="chat-fil" tabindex="0" role="region" aria-label="{{t.chatFilNom}}">
-<sc-for list="{{messages}}" as="m"><p class="{{m.classe}}"><span class="pq-sr">{{m.qui}}</span>{{m.texte}}</p></sc-for>
-</div>
-<p class="pq-sr" data-annonce>{{chatAnnonce}}</p>
-<div class="chat-suggestions" role="group" aria-label="{{t.chatSuggestions}}">
-<sc-for list="{{suggestions}}" as="s"><button type="button" class="chat-suggestion" data-id="{{s.id}}" data-focus="sugg-{{s.id}}" onClick="{{poser}}">{{s.q}}</button></sc-for>
-<a class="lien" href="#faq" onClick="{{versFaq}}">{{t.chatToutes}}</a>
-</div>
-<p id="chat-d" class="chat-note">{{t.chatNote}}</p>
-</section>
 <div class="voile" style="{{voileStyle}}" onClick="{{clicVoile}}">
 <div class="boite qr-boite" role="dialog" aria-modal="true" aria-labelledby="qr-t" aria-describedby="qr-d" onKeydown="{{clavierModale}}">
 <div class="boite-barre"><h2 id="qr-t">{{t.qrTitre}}</h2><button type="button" class="bouton-secondaire" style="min-height:44px;padding:0 16px" onClick="{{fermerQr}}" data-focus="qr-fermer">{{t.fermer}}</button></div>
@@ -147,16 +138,20 @@
 </div>
 </script>
 <script src="/dc.js"></script><script>
+// Sources de la fournée de démo (data/fournee.json), mêmes noms en FR et en EN.
+var SOURCES = ['The Decoder', 'MIT Technology Review', 'Hugging Face Blog', 'Mistral AI', 'TechCrunch AI', 'The Verge'];
 var T = {
 fr: {
 eyebrow: 'Veille IA pour solopreneurs',
-promesse: 'L’actu IA qui compte pour ton métier, prête à pétrir en post LinkedIn tout\u00a0chaud.',
+garanties: ['Actu IA collectée toutes les 3 heures', 'Chaque news notée sur 15', 'Rien ne quitte ton navigateur'],
+sourcesTitre: 'Ta fournée puise dans des dizaines de sources fiables',
+promesse: 'L’actu IA, prête à pétrir en post LinkedIn tout\u00a0chaud.',
 chapo: 'Tu choisis tes thèmes et ton niveau avec l’IA.',
 chapoSuite: 'On sélectionne, on note et on résume pour toi les meilleures news IA du jour, avec l’angle le plus pertinent pour faire réagir tes clients.',
 cta: 'Goûter ma fournée', ctaConnecte: 'Voir ma fournée du jour', dejaCompte: 'J’ai déjà un compte',
 mietteBulle: 'Ta fournée de ce matin est prête !',
 mietteAlt: 'Miette, la mascotte : une petite miche de pain qui salue',
-ticketTitre: 'Fournée du jour', ticketCompte: '3 sur 7', ticketPied: 'Données d’exemple',
+ticketTitre: 'Fournée du jour',
 apercuLegende: 'Ta fournée du jour : les news classées de la mieux notée à la moins bien notée, avec leur état et leur score sur 15.',
 apercu: [
 ['Les agents IA gèrent désormais la facturation des petites entreprises', 'The Decoder', 'chaud', 13],
@@ -167,7 +162,7 @@ etats: { chaud: 'Tout chaud', petrir: 'À pétrir', rassis: 'Rassis' }, sur15: '
 commentTitre: 'Comment ça marche',
 etapes: [
 ['On collecte', 'Toutes les 3 heures, on réunit l’actu IA depuis des dizaines de sources fiables.'],
-['On trie pour toi', 'Chaque news est notée et résumée, puis affinée selon tes choix métier, tes thématiques et ton niveau.'],
+['On trie', 'Chaque news est notée et résumée, puis affinée selon tes choix métier, tes thématiques et ton niveau IA.'],
 ['Tu publies', 'Tu pétris la news en post LinkedIn (quelques minutes seulement), tu choisis le ton donné à ton texte et ton style d’écriture. Valide la publication et suis les réactions.']
 ],
 faqTitre: 'Questions fréquentes',
@@ -184,16 +179,6 @@ faq: [
 ],
 // Réponse « données » rendue à part dans le gabarit, avec un vrai lien vers la page Confidentialité.
 donneesAvant: 'Tout est expliqué sur la page ', donneesApres: '. En démo, aucune donnée ne quitte ton navigateur.',
-chatLanceur: 'Une question ? Demande à Miette',
-chatSousTitre: 'Guide de la démo',
-chatFermer: 'Fermer le chat',
-chatSuggestions: 'Questions proposées',
-chatToutes: 'Voir toutes les questions',
-chatBonjour: 'Salut ! Je suis Miette. Choisis une question, je te réponds.',
-chatFilNom: 'Conversation avec Miette',
-chatFini: 'Tu as fait le tour ! Le reste est dans la FAQ, juste au-dessus.',
-chatToi: 'Toi :', chatMiette: 'Miette :',
-chatNote: 'Démo : Miette répond avec les réponses de la FAQ. Elle ne comprend pas encore les questions libres.',
 finTitre: 'Ta première fournée est à 2 minutes',
 qrTitre: 'Scanne pour la démo', qrAlt: 'QR code vers https://team42svp.vercel.app/', qrImprimer: 'Version à imprimer',
 qrAide: 'Ouvre l’appareil photo de ton téléphone et vise le code pour suivre la démo.', fermer: 'Fermer',
@@ -201,13 +186,15 @@ confidentialite: 'Confidentialité', accessibilite: 'Accessibilité', demo: 'Dé
 },
 en: {
 eyebrow: 'AI news watch for solopreneurs',
-promesse: 'The AI news that matters for your job, ready to knead into a piping hot LinkedIn\u00a0post.',
+garanties: ['AI news gathered every 3 hours', 'Every story scored out of 15', 'Nothing leaves your browser'],
+sourcesTitre: 'Your batch draws on dozens of trusted sources',
+promesse: 'AI news, ready to knead into a piping hot LinkedIn\u00a0post.',
 chapo: 'Pick your topics and your level with AI.',
 chapoSuite: 'We select, rate and sum up the best AI news of the day for you, with the most relevant angle to get your clients reacting.',
 cta: 'Taste my batch', ctaConnecte: 'See today’s batch', dejaCompte: 'I already have an account',
 mietteBulle: 'Your morning batch is ready!',
 mietteAlt: 'Miette, the mascot: a small loaf of bread waving hello',
-ticketTitre: 'Today’s batch', ticketCompte: '3 of 7', ticketPied: 'Sample data',
+ticketTitre: 'Today’s batch',
 apercuLegende: 'Your daily batch: stories ranked from best rated down, with their status and their score out of 15.',
 apercu: [
 ['AI agents now handle invoicing for small businesses', 'The Decoder', 'chaud', 13],
@@ -218,7 +205,7 @@ etats: { chaud: 'Piping hot', petrir: 'Needs kneading', rassis: 'Gone stale' }, 
 commentTitre: 'How it works',
 etapes: [
 ['We gather', 'Every 3 hours, we bring together AI news from dozens of reliable sources.'],
-['We sort it for you', 'Each story is rated and summed up, then fine-tuned to your job choices, your topics and your level.'],
+['We sort it', 'Each story is rated and summed up, then fine-tuned to your job choices, your topics and your AI level.'],
 ['You publish', 'Knead the story into a LinkedIn post (just a few minutes), pick the tone of your text and your writing style. Approve the post and follow the reactions.']
 ],
 faqTitre: 'Frequently asked questions',
@@ -234,16 +221,6 @@ faq: [
 ['donnees', 'What happens to my data?', 'Everything is explained on the Privacy page. In the demo, no data leaves your browser.']
 ],
 donneesAvant: 'Everything is explained on the ', donneesApres: ' page. In the demo, no data leaves your browser.',
-chatLanceur: 'A question? Ask Miette',
-chatSousTitre: 'Demo guide',
-chatFermer: 'Close the chat',
-chatSuggestions: 'Suggested questions',
-chatToutes: 'See all questions',
-chatBonjour: 'Hi! I’m Miette. Pick a question and I’ll answer.',
-chatFilNom: 'Conversation with Miette',
-chatFini: 'That’s everything! The rest is in the FAQ, just above.',
-chatToi: 'You:', chatMiette: 'Miette:',
-chatNote: 'Demo: Miette answers with the FAQ answers. She can’t understand free-form questions yet.',
 finTitre: 'Your first batch is 2 minutes away',
 qrTitre: 'Scan for the demo', qrAlt: 'QR code to https://team42svp.vercel.app/', qrImprimer: 'Printable version',
 qrAide: 'Open your phone camera and point it at the code to follow the demo.', fermer: 'Close',
@@ -251,35 +228,17 @@ confidentialite: 'Privacy', accessibilite: 'Accessibility', demo: 'Demo: no data
 }
 };
 class Component extends DCLogic {
-constructor(props) { super(props); this.state = { lang: 'fr', qrOuvert: false, chatOuvert: false, posees: [], faqOuvertes: {} }; }
+constructor(props) { super(props); this.state = { lang: 'fr', qrOuvert: false, faqOuvertes: {} }; }
 // Appelée par le bouton QR de l'en-tête (parcours.js).
 ouvrirQr() { this.pendingFocus = 'qr-fermer'; this.setState({ qrOuvert: true }); }
 fermerQr() { this.pendingFocus = 'entete-qr'; this.setState({ qrOuvert: false }); }
-ouvrirChat() { this.pendingFocus = 'chat-fermer'; this.setState({ chatOuvert: true }); }
-fermerChat() { this.pendingFocus = 'chat-lanceur'; this.setState({ chatOuvert: false }); }
-// Question choisie dans le chat : ajoutée au fil, le focus passe à la question suivante.
-poser(id) {
-var posees = this.state.posees.concat([id]);
-var reste = this.restantes(posees);
-this.pendingFocus = reste.length ? 'sugg-' + reste[0] : 'chat-fermer';
-this.setState({ posees: posees });
-}
-restantes(posees) {
-var t = T[this.state.lang || 'fr'];
-return t.faq.map(function (f) { return f[0]; }).filter(function (id) { return posees.indexOf(id) === -1; });
-}
+// « Demander à Miette » (section FAQ) : ouvre la bulle de miette-chat.js, qui répond avec la FAQ.
+ouvrirChat() { if (window.MietteChat && window.MietteChat.ouvrir) window.MietteChat.ouvrir(); }
 afterRender(root) {
 var f = this.pendingFocus;
 this.pendingFocus = null;
 var el = f && root.querySelector('[data-focus="' + f + '"]');
 if (el) el.focus();
-// « Voir toutes les questions » : après le rendu (boot.js restaure le défilement), on descend à la FAQ.
-if (this.allerFaq) {
-this.allerFaq = false;
-setTimeout(function () { var titre = root.querySelector('#faq-t'); if (titre) { titre.scrollIntoView({ block: 'start' }); titre.focus({ preventScroll: true }); } }, 0);
-}
-var fil = root.querySelector('.chat-fil');
-if (fil) fil.scrollTop = fil.scrollHeight;
 brancherCoucou(root);
 }
 renderVals() {
@@ -291,24 +250,17 @@ var connecte = false;
 try { connecte = !!Auth.utilisateurCourant(); } catch (e) {}
 var parId = {};
 t.faq.forEach(function (f) { parId[f[0]] = f; });
-var posees = (s.posees || []).filter(function (id) { return parId[id]; });
-var messages = [{ classe: 'chat-msg chat-msg-miette', qui: t.chatMiette, texte: t.chatBonjour }];
-posees.forEach(function (id) {
-messages.push({ classe: 'chat-msg chat-msg-toi', qui: t.chatToi, texte: parId[id][1] });
-messages.push({ classe: 'chat-msg chat-msg-miette', qui: t.chatMiette, texte: reponseTexte(parId[id][2]) });
-});
-var reste = this.restantes(posees);
-if (!reste.length) messages.push({ classe: 'chat-msg chat-msg-miette', qui: t.chatMiette, texte: t.chatFini });
-// Dernière réponse de Miette, relayée par la zone d'annonce de boot.js (lot 24).
-var chatAnnonce = posees.length ? messages[messages.length - 1].texte : '';
 var ouvertes = s.faqOuvertes || {};
 return {
 t: t,
-chatAnnonce: chatAnnonce,
 voileStyle: s.qrOuvert ? '' : 'display: none',
 fermerQr: function () { self.fermerQr(); },
 clicVoile: function (e) { if (e.target === e.currentTarget) self.fermerQr(); },
 clavierModale: function (e) { Parcours.clavierModale(e, function () { self.fermerQr(); }); },
+// Fournée pop : la fin du titre (groupe insécable) devient le mot glacé du titre.
+titre: { debut: t.promesse.slice(0, t.promesse.lastIndexOf(' ')), mot: t.promesse.slice(t.promesse.lastIndexOf(' ') + 1) },
+garanties: t.garanties.map(function (g) { return { texte: g }; }),
+sources: SOURCES.map(function (n) { return { nom: n }; }),
 ctaHref: connecte ? '/fournee' : '/decouvrir',
 ctaLabel: connecte ? t.ctaConnecte : t.cta,
 apercu: t.apercu.map(function (a, i) {
@@ -323,22 +275,33 @@ return { id: f[0], q: f[1], r: r[0], suite: r[1] || '', cacheSuite: r[1] ? '' : 
 donnees: { q: parId.donnees[1], ouvert: ouvertes.donnees ? 'open' : '' },
 // Ouverture d'une question gardée sans nouveau rendu, pour la retrouver après un changement de langue.
 noterFaq: function (e) { s.faqOuvertes = s.faqOuvertes || {}; s.faqOuvertes[e.currentTarget.getAttribute('data-id')] = e.currentTarget.open; },
-chatOuvert: String(!!s.chatOuvert),
-chatStyle: s.chatOuvert ? '' : 'display: none',
-lanceurStyle: s.chatOuvert ? 'display: none' : '',
-ouvrirChat: function () { self.ouvrirChat(); },
-fermerChat: function () { self.fermerChat(); },
-clavierChat: function (e) { if (e.key === 'Escape') { e.preventDefault(); self.fermerChat(); } },
-versFaq: function (e) { e.preventDefault(); self.allerFaq = true; self.setState({ chatOuvert: false }); },
-messages: messages,
-// Quatre questions proposées à la fois, pour garder le chat lisible sur téléphone.
-suggestions: reste.slice(0, 4).map(function (id) { return { id: id, q: parId[id][1] }; }),
-poser: function (e) { self.poser(e.currentTarget.getAttribute('data-id')); }
+ouvrirChat: function () { self.ouvrirChat(); }
 };
 }
 }
-// Une réponse de FAQ est une chaîne ou une liste de paragraphes ; le chat les met bout à bout.
-function reponseTexte(r) { return [].concat(r).join(' '); }
+// Les yeux de Miette suivent le pointeur (souris ou doigt), d'au plus 3 unités, et reviennent au centre quand il
+// quitte la fenêtre. Rien ne bouge si les animations sont coupées. Le clignement, lui, est en CSS (pop.css).
+if (typeof window !== 'undefined') {
+(function () {
+var vise = null, attente = 0;
+function regarder() {
+attente = 0;
+var yeux = document.querySelector('.miette-grande .miette-yeux');
+if (!yeux) return;
+var dx = 0, dy = 0;
+if (vise && document.documentElement.getAttribute('data-animations') !== 'off') {
+var r = yeux.ownerSVGElement.getBoundingClientRect(), u = r.width / 120;
+var x = vise.x - (r.left + 60 * u), y = vise.y - (r.top + 74 * u), l = Math.hypot(x, y) || 1, k = Math.min(3, l / (40 * u));
+dx = x / l * k; dy = y / l * k;
+}
+yeux.style.transform = 'translate(' + dx.toFixed(2) + 'px,' + dy.toFixed(2) + 'px)';
+}
+function suivre(e) { vise = { x: e.clientX, y: e.clientY }; if (!attente) attente = requestAnimationFrame(regarder); }
+window.addEventListener('pointermove', suivre, { passive: true });
+window.addEventListener('pointerdown', suivre, { passive: true });
+document.addEventListener('mouseout', function (e) { if (!e.relatedTarget) { vise = null; regarder(); } });
+})();
+}
 // Lot 39 : coucou de Miette. Le survol l'anime en CSS ; un appui (écran tactile, sans survol) pose la classe miette-coucou,
 // qui garde aussi le geste jusqu'au bout si la souris part en cours de route. Retirée à la fin du bras droit (le plus long).
 // Aucun gestionnaire touch ou pointer : le défilement n'est pas gêné. Miette reste une image décorative, pas un bouton.
@@ -350,4 +313,4 @@ m.addEventListener('click', saluer);
 m.addEventListener('mouseenter', saluer);
 m.addEventListener('animationend', function (e) { if (e.animationName === 'miette-coucou-d') m.classList.remove('miette-coucou'); });
 }
-</script><script src="/store.js"></script><script src="/demo.js"></script><script src="/auth.js"></script><script src="/parcours.js"></script><script src="/animations.js"></script><script src="/boot.js"></script></body></html>
+</script><script src="/store.js"></script><script src="/demo.js"></script><script src="/auth.js"></script><script src="/parcours.js"></script><script src="/animations.js"></script><script src="/dictee.js"></script><script src="/miette-chat.js"></script><script src="/boot.js"></script></body></html>

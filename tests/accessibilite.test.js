@@ -181,7 +181,7 @@ test('404 : titre explicite, barre de cuisson décorative', () => {
 
 // Lot 24 (m6, 2.4.11) : le lanceur fixe du chat ne recouvre pas l'élément qui reçoit le focus.
 test('accueil : marge de défilement sous le lanceur du chat', () => {
-  assert.match(lire('parcours.css'), /html:has\(\.chat-lanceur\)\{scroll-padding-bottom:\d+px\}/);
+  assert.match(lire('miette-chat.js'), /html:has\(\.mc-lanceur:not\(\[hidden\]\)\)\{scroll-padding-bottom:\d+px\}/);
 });
 
 // Lot 24 (m7, A2) : compteur relié au brouillon ; plus d'aside imbriqué dans main (axe).
