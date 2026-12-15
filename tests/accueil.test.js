@@ -58,9 +58,9 @@ test('accueil : encart final avec le four du comptoir, décoratif, en version an
 test('accueil : titre relu, sans « Chaque matin », fin de titre insécable (lot 27)', () => {
   const html = fs.readFileSync(path.join(RACINE, 'index.html'), 'utf8');
   const { T } = lire('index.html');
-  assert.equal(T.fr.promesse, 'L’actu IA qui compte pour ton métier, prête à pétrir en post LinkedIn tout\u00a0chaud.');
-  assert.equal(T.en.promesse, 'The AI news that matters for your job, ready to knead into a piping hot LinkedIn\u00a0post.');
-  assert.match(html, /<meta name="description" content="L'actu IA qui compte pour ton métier, prête à pétrir en post LinkedIn tout chaud\.">/);
+  assert.equal(T.fr.promesse, 'L’actu IA, prête à pétrir en post LinkedIn tout\u00a0chaud.');
+  assert.equal(T.en.promesse, 'AI news, ready to knead into a piping hot LinkedIn\u00a0post.');
+  assert.match(html, /<meta name="description" content="L'actu IA, prête à pétrir en post LinkedIn tout chaud\.">/);
   assert.ok(!/chaque matin/i.test(html.split('<script type="text/plain"')[0]), 'plus de « Chaque matin » dans l’en-tête');
 });
 
@@ -88,7 +88,7 @@ test('accueil : « Confidentialité » est un vrai lien dans la FAQ, même texte
 test('accueil : l’aperçu en ticket montre les 3 premières news, classées, avec état et score', () => {
   const { tpl, T } = lire('index.html');
   assert.ok(!tpl.includes('mini-bento'), 'l’ancien aperçu en tuiles a été remplacé par le ticket');
-  assert.match(tpl, /<ol class="ticket-liste">[\s\S]*<sc-for list="\{\{apercu\}\}"/);
+  assert.match(tpl, /<ol class="ticket-liste"[^>]*>[\s\S]*<sc-for list="\{\{apercu\}\}"/);
   for (const lang of ['fr', 'en']) {
     const a = T[lang].apercu;
     assert.equal(a.length, 3, lang);
@@ -116,9 +116,9 @@ test('accueil : les news de l’aperçu reprennent la fournée de démo (titre, 
 test('accueil : Miette est décrite une fois, ses autres apparitions sont décoratives', () => {
   const { tpl, T } = lire('index.html');
   const svgs = tpl.match(/<svg class="miette[^"]*"[^>]*>/g);
-  assert.equal(svgs.length, 3);
+  // Une seule Miette dans la page : la petite tête du chat vient de miette-chat.js (décorative, aria-hidden).
+  assert.equal(svgs.length, 1);
   assert.equal(svgs.filter(x => /role="img" aria-label="\{\{t\.mietteAlt\}\}"/.test(x)).length, 1);
-  assert.equal(svgs.filter(x => /aria-hidden="true"/.test(x)).length, 2);
   assert.match(T.fr.mietteAlt, /Miette/);
   assert.match(T.en.mietteAlt, /Miette/);
 });
@@ -139,31 +139,16 @@ test('accueil : la FAQ a les mêmes questions en FR et en EN, toutes renseignée
   }
 });
 
-test('accueil : le chat est un dialogue étiqueté, fermable, sans saisie libre, et le dit', () => {
+test('accueil : « Demander à Miette » ouvre la bulle de miette-chat.js, plus de chat de FAQ à part', () => {
   const { tpl, T } = lire('index.html');
-  const chat = tpl.split('<section id="chat"')[1].split('</section>')[0];
-  assert.match('<section id="chat"' + chat, /role="dialog" aria-labelledby="chat-t" aria-describedby="chat-d"/);
-  assert.match(chat, /class="chat-fermer"[^>]*aria-label="\{\{t\.chatFermer\}\}"/);
-  assert.ok(!/<input|<textarea/.test(chat), 'pas de champ libre : Miette ne répond qu’aux questions de la FAQ');
-  assert.match(tpl, /class="chat-lanceur"[^>]*aria-expanded="\{\{chatOuvert\}\}"/);
-  assert.match(T.fr.chatNote, /^Démo : /);
-  assert.match(T.en.chatNote, /^Demo: /);
-});
-
-test('accueil : chaque réponse du chat est celle de la FAQ', () => {
   const html = fs.readFileSync(path.join(RACINE, 'index.html'), 'utf8');
-  const script = html.split('<script src="/dc.js"></script><script>')[1].split('</script>')[0];
-  const ctx = { Auth: { utilisateurCourant: () => null }, Parcours: {} };
-  vm.runInNewContext('class DCLogic { constructor(p) { this.props = p || {}; this.state = {}; } setState(s) { Object.assign(this.state, s); } }\n' + script + '\nthis.Component = Component; this.T = T;', ctx);
-  const c = new ctx.Component({});
-  c.poser('score');
-  c.poser('sources');
-  const v = c.renderVals();
-  const textes = Array.from(v.messages, m => String(m.texte));
-  const faq = Object.fromEntries(ctx.T.fr.faq.map(f => [f[0], f]));
-  assert.deepEqual(textes.slice(1), [faq.score[1], faq.score[2], faq.sources[1], [].concat(faq.sources[2]).join(' ')]);
-  assert.ok(!v.suggestions.some(s => s.id === 'score' || s.id === 'sources'), 'une question posée n’est plus proposée');
-  assert.ok(v.suggestions.length <= 4);
+  assert.match(tpl, /<button type="button" class="bouton-secondaire" onClick="\{\{ouvrirChat\}\}" data-focus="faq-chat">/);
+  assert.match(html, /ouvrirChat\(\) \{ if \(window\.MietteChat && window\.MietteChat\.ouvrir\) window\.MietteChat\.ouvrir\(\); \}/);
+  assert.ok(html.includes('<script src="/dictee.js"></script><script src="/miette-chat.js"></script><script src="/boot.js"></script>'));
+  assert.ok(!/<section id="chat"|class="chat-lanceur"/.test(html), 'ancien chat retiré');
+  assert.ok(!Object.keys(T.fr).some(k => /^chat|^micro|^motsCles/.test(k)), 'textes de l’ancien chat retirés');
+  assert.equal(T.fr.faqChat, 'Demander à Miette');
+  assert.equal(T.en.faqChat, 'Ask Miette');
 });
 
 test('Découvrir : la liste du chapo passe à la ligne d’un seul tenant', () => {

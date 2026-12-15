@@ -22,10 +22,10 @@ test('grande Miette : bras gauche, bras droit et jambes en trois tracés de mêm
   assert.match(grande, /role="img" aria-label="\{\{t\.mietteAlt\}\}"/);
 });
 
-test('petites Miette du chat : pas de bras, donc rien qui bouge', () => {
-  const tetes = html.match(/<span class="chat-tete">[\s\S]*?<\/span>/g) || [];
-  assert.ok(tetes.length >= 2);
-  for (const t of tetes) assert.doesNotMatch(t, /miette-membre|miette-bras/);
+test('petite Miette du chat (miette-chat.js) : pas de bras, donc rien qui bouge', () => {
+  const tete = lire('miette-chat.js').match(/var TETE = '([^\n]*)';/);
+  assert.ok(tete, 'tête du chat');
+  assert.doesNotMatch(tete[1], /membre|bras/);
 });
 
 test('CSS : chaque bras pivote autour de son épaule, au survol et avec la classe miette-coucou', () => {

@@ -102,25 +102,31 @@
   function chiffres(posts) { return liste(posts).filter(function (p) { return !!p.chiffres; }); }
 
   // posts : triés du plus récent au plus ancien (fusionner) ; barres du plus ancien au plus récent.
-  function graphique(posts, n) {
+  // champ : chiffre mesuré par les barres (impressions par défaut ; réactions sur le comptoir de la démo).
+  function graphique(posts, n, champ) {
+    var c = champ || 'impressions';
     var choisis = chiffres(posts).slice(0, n || 6).reverse();
-    var max = Math.max.apply(null, choisis.map(function (p) { return Number(p.chiffres.impressions) || 0; }).concat([1]));
+    var max = Math.max.apply(null, choisis.map(function (p) { return Number(p.chiffres[c]) || 0; }).concat([1]));
     return choisis.map(function (p) {
-      var imp = Number(p.chiffres.impressions) || 0;
-      return { id: p.id, label: p.label, feu: p.feu, impressions: imp, hauteur: Math.round(imp / max * 100) };
+      var v = Number(p.chiffres[c]) || 0;
+      var b = { id: p.id, label: p.label, feu: p.feu, hauteur: Math.round(v / max * 100) };
+      b[c] = v;
+      return b;
     });
   }
 
-  function moyenne(posts) {
+  function moyenne(posts, c) {
     if (!posts.length) return null;
-    return posts.reduce(function (s, p) { return s + (Number(p.chiffres.impressions) || 0); }, 0) / posts.length;
+    return posts.reduce(function (s, p) { return s + (Number(p.chiffres[c]) || 0); }, 0) / posts.length;
   }
 
-  // Vrai seulement si les sujets verts ont en moyenne plus d'impressions que les autres (les deux groupes doivent avoir des chiffres).
-  function analyse(posts) {
+  // Vrai seulement si les sujets verts ont en moyenne plus d'impressions (ou du champ donné) que les autres
+  // (les deux groupes doivent avoir des chiffres).
+  function analyse(posts, champ) {
+    var c = champ || 'impressions';
     var avec = chiffres(posts);
-    var verts = moyenne(avec.filter(function (p) { return p.feu === 'vert'; }));
-    var autres = moyenne(avec.filter(function (p) { return p.feu !== 'vert'; }));
+    var verts = moyenne(avec.filter(function (p) { return p.feu === 'vert'; }), c);
+    var autres = moyenne(avec.filter(function (p) { return p.feu !== 'vert'; }), c);
     return { chaudGagne: verts !== null && autres !== null && verts > autres };
   }
 

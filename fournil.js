@@ -28,6 +28,87 @@
     return { jour: jour, cotes: cotes };
   }
 
+  // Le fournil présente tout le relevé du matin, rangé par thématique.
+  // Les 12 thématiques du questionnaire Tally, dans son ordre, avec leur libellé anglais (affichage seulement).
+  var THEMATIQUES = [['LLMs', 'LLMs'], ['Vidéo', 'Video'], ['Image', 'Image'], ['Automatisation et agents', 'Automation and agents'],
+    ['Cybersécurité', 'Cybersecurity'], ['Actualité des grandes firmes', 'Big tech news'], ['Monétisation', 'Monetisation'],
+    ['Finance et spéculation', 'Finance and speculation'], ['Hardware', 'Hardware'], ['IA en entreprise', 'AI at work'],
+    ['Ecosystèmes', 'Ecosystems'], ['Ingénierie R&D', 'R&D engineering']];
+  var FEUX = ['vert', 'orange', 'rouge'];
+  var TOUT = 'tout';
+
+  function libelleTheme(nom, lang) {
+    if (lang !== 'en') return nom;
+    var t = THEMATIQUES.filter(function (x) { return x[0] === nom; })[0];
+    return t ? t[1] : nom;
+  }
+
+  // Thématiques d'un article : sa liste, sinon son axe WF3 (« Axe N » = N-ième thématique du profil, ou un nom).
+  function themesArticle(a, profil) {
+    var l = liste(a.thematiques).filter(function (x) { return typeof x === 'string' && x.trim(); }).map(function (x) { return x.trim(); });
+    l = l.filter(function (x, i) { return l.indexOf(x) === i; });
+    if (l.length) return l;
+    var axe = typeof a.axe === 'string' ? a.axe.trim() : '';
+    var m = /^axe\s*(\d+)$/i.exec(axe);
+    var t = m ? liste(profil)[Number(m[1]) - 1] : axe;
+    return typeof t === 'string' && t.trim() ? [t.trim()] : [];
+  }
+
+  function scoreTotal(a) { return (a.durabilite || 0) + (a.propension || 0) + (a.lienOffre || 0); }
+
+  // opts = { onglet: 'tout' | thématique, feux: ['vert', ...] (vide = tous), profil: thématiques de l'abonné }.
+  // Onglets : Tout, puis les thématiques présentes (celles du profil d'abord, puis l'ordre du Tally) ; leur nombre
+  // tient compte du filtre de cuisson. Les news se trient par cuisson (tout chaud d'abord), score, puis rang.
+  // Sur l'onglet Tout, chaque news est rangée une fois, sous sa première thématique.
+  function releve(articles, opts) {
+    var o = opts || {};
+    var profil = liste(o.profil);
+    var feux = liste(o.feux).filter(function (f) { return FEUX.indexOf(f) !== -1; });
+    var vus = [];
+    var tous = liste(articles).filter(function (a) {
+      if (!a || typeof a.ref !== 'string' || vus.indexOf(a.ref) !== -1) return false;
+      vus.push(a.ref);
+      return true;
+    }).map(function (a) { return { article: a, themes: themesArticle(a, profil) }; });
+    var presents = [];
+    tous.forEach(function (x) { x.themes.forEach(function (t) { if (presents.indexOf(t) === -1) presents.push(t); }); });
+    var ordreTally = THEMATIQUES.map(function (x) { return x[0]; });
+    var rangTheme = function (t) {
+      var p = profil.indexOf(t);
+      if (p !== -1) return p;
+      var k = ordreTally.indexOf(t);
+      return profil.length + (k !== -1 ? k : ordreTally.length);
+    };
+    presents.sort(function (a, b) { return rangTheme(a) - rangTheme(b) || a.localeCompare(b); });
+    var filtre = tous.filter(function (x) { return !feux.length || feux.indexOf(x.article.feu) !== -1; });
+    var compte = function (t) { return filtre.filter(function (x) { return x.themes.indexOf(t) !== -1; }).length; };
+    var onglet = presents.indexOf(o.onglet) !== -1 ? o.onglet : TOUT;
+    var tri = function (x, y) {
+      var a = x.article, b = y.article;
+      return FEUX.indexOf(a.feu) - FEUX.indexOf(b.feu) || scoreTotal(b) - scoreTotal(a) || a.rang - b.rang;
+    };
+    var groupes;
+    if (onglet === TOUT) {
+      groupes = presents.map(function (t) {
+        return { theme: t, articles: filtre.filter(function (x) { return x.themes[0] === t; }).sort(tri).map(function (x) { return x.article; }) };
+      });
+      var sans = filtre.filter(function (x) { return !x.themes.length; }).sort(tri).map(function (x) { return x.article; });
+      if (sans.length) groupes.push({ theme: '', articles: sans });
+      groupes = groupes.filter(function (g) { return g.articles.length; });
+    } else {
+      groupes = [{ theme: onglet, articles: filtre.filter(function (x) { return x.themes.indexOf(onglet) !== -1; }).sort(tri).map(function (x) { return x.article; }) }];
+    }
+    var dansOnglet = tous.filter(function (x) { return onglet === TOUT || x.themes.indexOf(onglet) !== -1; });
+    return {
+      onglet: onglet,
+      onglets: [{ id: TOUT, n: filtre.length }].concat(presents.map(function (t) { return { id: t, n: compte(t) }; })),
+      feux: FEUX.map(function (f) { return { id: f, n: dansOnglet.filter(function (x) { return x.article.feu === f; }).length, actif: feux.indexOf(f) !== -1 }; }),
+      groupes: groupes,
+      total: groupes.reduce(function (s, g) { return s + g.articles.length; }, 0),
+      themes: function (a) { return themesArticle(a, profil); }
+    };
+  }
+
   function pointDeVue(t, langue) {
     if (langue === 'en') return /\bI\b/.test(t) || /\bmy\b/i.test(t);
     return PDV_FR_MOT.test(t) || PDV_FR_ELISION.test(t);
@@ -202,7 +283,7 @@
   var Fournil = {
     IMAGE_TYPES: IMAGE_TYPES, validerImage: validerImage, dimensionsImage: dimensionsImage,
     MAX: MAX, TONS: TONS, LANGUES: LANGUES, CHAMPS: CHAMPS, validerChiffres: validerChiffres,
-    trouverSujet: trouverSujet, listeChoix: listeChoix, checklist: checklist,
+    trouverSujet: trouverSujet, listeChoix: listeChoix, releve: releve, libelleTheme: libelleTheme, THEMATIQUES: THEMATIQUES, checklist: checklist,
     apercu: apercu, texteModifie: texteModifie,
     brouillonGenerique: brouillonGenerique, nbVariantes: nbVariantes, proposerVariante: proposerVariante,
     retrouverVariante: retrouverVariante

@@ -2,13 +2,14 @@
 <html lang="fr" data-protegee><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script src="/config.js"></script>
 <title>Le comptoir · Votre pAIn quotidien</title>
 <meta name="pq-titre-en" content="The counter · Votre pAIn quotidien">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,800&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,800&amp;family=DM+Sans:wght@400;500;600;700&amp;family=Sniglet:wght@800&amp;display=swap">
 <link rel="stylesheet" href="/charte.css">
+<link rel="stylesheet" href="/logo.css">
 <style>
 body{margin:0;background:var(--fond-page)}
 a{color:var(--brun)}a:hover{color:var(--brun-fonce)}
 a:focus-visible{outline:3px solid var(--braise);outline-offset:2px}
-.kpis{display:grid;grid-template-columns:repeat(5, minmax(0, 1fr));gap:14px}
+.kpis{display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:14px}
 .btn-plein{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:999px;background:var(--croute);color:var(--sur-clair);font-weight:700;text-decoration:none}
 .btn-plein:hover{background:var(--or-milieu);color:var(--sur-clair)}
 .btn-ligne{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--braise);color:var(--braise);font-weight:700;font-size:14px;text-decoration:none}
@@ -35,7 +36,7 @@ html[data-animations="off"] .four-svg-anime{display:none}html[data-animations="o
 @media (prefers-reduced-motion:reduce){html:not([data-animations="on"]) .four-svg-anime{display:none}html:not([data-animations="on"]) .four-svg-fixe{display:block}html:not([data-animations="on"]) .four-lien,html:not([data-animations="on"]) .four-lien:hover{transition:none;transform:none}}
 html[data-animations="off"] .four-lien,html[data-animations="off"] .four-lien:hover{transition:none;transform:none}
 </style>
-<style>*{box-sizing:border-box}html{overflow-x:hidden}body{overflow-x:clip}@media (max-width:1100px){.kpis{grid-template-columns:repeat(3, minmax(0, 1fr))}}@media (max-width:640px){main{padding:24px 16px 40px!important}h1{font-size:30px!important}.kpis{grid-template-columns:repeat(2, minmax(0, 1fr))}.bars{gap:6px!important}}</style>
+<style>*{box-sizing:border-box}html{overflow-x:hidden}body{overflow-x:clip}@media (max-width:640px){main{padding:24px 16px 40px!important}h1{font-size:30px!important}.bars{gap:6px!important}}</style>
 <script src="/store.js"></script><script src="/demo.js"></script><script src="/auth.js"></script><script src="/garde.js"></script><script src="/theme.js"></script><script src="/animations.js"></script>
 </head><body><a class="pq-evitement" href="#contenu">Aller au contenu</a><div id="root"></div>
 <script type="text/plain" id="tpl">
@@ -66,7 +67,7 @@ html[data-animations="off"] .four-lien,html[data-animations="off"] .four-lien:ho
 <section data-visite="indicateurs" aria-label="{{t.kpiLabel}}" aria-busy="{{busy}}" style="display:flex;flex-direction:column;gap:12px">
 <p style="margin:0;font-size:14px;color:var(--doux)"><strong style="color:var(--texte)">{{t.kpiTitle}}</strong></p>
 <div class="kpis">
-<sc-for list="{{kpis}}" as="k" hint-placeholder-count="5">
+<sc-for list="{{kpis}}" as="k" hint-placeholder-count="3">
 <div style="{{k.box}}">
 <span style="{{k.labelStyle}}">{{k.label}}</span>
 <span style="font-family:Fraunces, Georgia, serif;font-size:32px;font-weight:800;line-height:1.1">{{k.value}}</span>
@@ -193,10 +194,10 @@ subtitle1: 'Chaque matin, on cook les nouveautés IA pour toi.', subtitle2: 'Tu 
 sample: 'Inclut des données d’exemple',
 waitOne: '1 post attend ses chiffres', waitMany: '{n} posts attendent leurs chiffres', waitCta: 'Reporter mes chiffres',
 kpiLabel: 'Chiffres clés', kpiTitle: 'Tes posts, ces 30 derniers jours',
-kpis: ['Posts publiés', 'Impressions', 'Réactions', 'Republications', 'Prises de contact'],
+kpis: ['Posts publiés', 'Réactions', 'Republications'],
 ecart: { hausseN: '+{n} vs mois dernier', baisseN: '-{n} vs mois dernier', hausseP: '+{n} %', baisseP: '-{n} %', stable: 'stable', nouveau: 'nouveau' },
-visTitle: 'Tes meilleures fournées', visSub: 'Impressions de tes 6 derniers posts', allerFournil: 'Aller au fournil',
-bar: '{label} : {n} impressions, sujet {etat}',
+visTitle: 'Tes meilleures fournées', visSub: 'Réactions de tes 6 derniers posts', allerFournil: 'Aller au fournil',
+bar: '{label} : {n} réactions, sujet {etat}',
 etats: { vert: 'Tout chaud', orange: 'À pétrir', rouge: 'Rassis' },
 noBars: 'Pas encore de chiffres : publie un post depuis le fournil puis reporte ses chiffres.',
 insightNeutral: 'Publie et reporte tes chiffres pour voir ce qui marche le mieux.',
@@ -215,10 +216,10 @@ subtitle1: 'Every morning, we cook the latest AI news for you.', subtitle2: 'You
 sample: 'Includes sample data',
 waitOne: '1 post is waiting for its figures', waitMany: '{n} posts are waiting for their figures', waitCta: 'Report my figures',
 kpiLabel: 'Key figures', kpiTitle: 'Your posts, these last 30 days',
-kpis: ['Posts published', 'Impressions', 'Reactions', 'Reposts', 'Contact requests'],
+kpis: ['Posts published', 'Reactions', 'Reposts'],
 ecart: { hausseN: '+{n} vs last month', baisseN: '-{n} vs last month', hausseP: '+{n}%', baisseP: '-{n}%', stable: 'steady', nouveau: 'new' },
-visTitle: 'Your best batches', visSub: 'Impressions of your last 6 posts', allerFournil: 'Go to the kitchen',
-bar: '{label}: {n} impressions, topic {etat}',
+visTitle: 'Your best batches', visSub: 'Reactions on your last 6 posts', allerFournil: 'Go to the kitchen',
+bar: '{label}: {n} reactions, topic {etat}',
 etats: { vert: 'Piping hot', orange: 'Needs kneading', rouge: 'Gone stale' },
 noBars: 'No figures yet: publish a post from the kitchen, then report its figures.',
 insightNeutral: 'Publish and report your figures to see what works best.',
@@ -271,14 +272,15 @@ var articles = data && data.etat === 'pret' ? data.articles : [];
 var exemples = Comptoir.depuisExemples(st.exemples || [], maintenant);
 var posts = Comptoir.fusionner(exemples, Comptoir.depuisPublies(store.publies, articles, store.sauves));
 var k = Comptoir.kpis(posts, maintenant);
-var barres = Comptoir.graphique(posts);
-var chaudGagne = Comptoir.analyse(posts).chaudGagne;
+// Impressions retirées (ni Apify ni les droits LinkedIn du site ne les donnent) : le graphique suit les réactions.
+var barres = Comptoir.graphique(posts, 6, 'reactions');
+var chaudGagne = Comptoir.analyse(posts, 'reactions').chaudGagne;
 var attente = Comptoir.sansChiffres(posts);
 var bilan = Comptoir.bilan(posts);
 var u = null;
 try { u = Auth.utilisateurCourant(); } catch (e) {}
 var jour = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
-var champs = ['posts', 'impressions', 'reactions', 'republications', 'contacts'];
+var champs = ['posts', 'reactions', 'republications']; // impressions et prises de contact retirées
 var news = Bento.pickTopics(articles, 1, Store.refsIgnorees(store, Store.dateDuJour(new Date())))[0];
 var chauffe = !charge || !!(data && data.etat === 'attente');
 var sauves = GardeManger.trier(store.sauves).slice(0, 3);
@@ -317,8 +319,8 @@ noBars: charge ? t.noBars : t.loading,
 busy: String(!charge),
 bars: barres.map(function (b) {
 return {
-value: num(b.impressions), label: b.label, etat: t.etats[b.feu],
-aria: remplir(t.bar, { label: b.label, n: num(b.impressions), etat: t.etats[b.feu] }),
+value: num(b.reactions), label: b.label, etat: t.etats[b.feu],
+aria: remplir(t.bar, { label: b.label, n: num(b.reactions), etat: t.etats[b.feu] }),
 barStyle: 'width: 100%; height: ' + b.hauteur + '%; background: ' + Charte.barre(b.feu) + '; box-shadow: ' + (Charte.contourBarre(b.feu) || 'none') + '; border-radius: 14px 14px 4px 4px'
 };
 }),
@@ -344,4 +346,4 @@ pantryEmptyStyle: sauves.length ? HIDE : 'display: flex; flex-wrap: wrap; align-
 };
 }
 }
-</script><script src="/jeu.js"></script><script src="/nav.js"></script><script src="/visite.js"></script><script src="/boot.js"></script></body></html>
+</script><script src="/parcours.js"></script><script src="/jeu.js"></script><script src="/nav.js"></script><script src="/visite.js"></script><script src="/boot.js"></script></body></html>

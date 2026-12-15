@@ -4,13 +4,13 @@
 (function (root) {
   var TEXTES = {
     fr: {
-      tagline: 'L’actu IA, pétrie pour toi.', logoAlt: 'Votre pAIn quotidien', langLabel: 'Langue', role: 'Consultante IA · solopreneuse',
+      tagline: 'L’actu IA, pétrie pour toi.', logoAlt: 'Votre pAIn quotidien', logoPopAlt: 'Ton pAIn quotidien', langLabel: 'Langue', role: 'Consultante IA · solopreneuse',
       liens: { comptoir: 'Le comptoir', fournee: 'La fournée du jour', fournil: 'Le fournil', 'garde-manger': 'Le garde-manger', vitrine: 'La vitrine', profil: 'Mon profil' },
       compteur: ['article mis de côté', 'articles mis de côté'], logout: 'Se déconnecter', menu: 'Menu',
       titreLien: 'Ton titre, voir ta vitrine'
     },
     en: {
-      tagline: 'AI news, kneaded for you.', logoAlt: 'Votre pAIn quotidien', langLabel: 'Language', role: 'AI consultant · solopreneur',
+      tagline: 'AI news, kneaded for you.', logoAlt: 'Votre pAIn quotidien', logoPopAlt: 'Ton pAIn quotidien', langLabel: 'Language', role: 'AI consultant · solopreneur',
       liens: { comptoir: 'The counter', fournee: 'Today’s batch', fournil: 'The kitchen', 'garde-manger': 'The pantry', vitrine: 'The showcase', profil: 'My profile' },
       compteur: ['saved article', 'saved articles'], logout: 'Log out', menu: 'Menu',
       titreLien: 'Your title, see your showcase'
@@ -38,6 +38,9 @@
 
   function esc(v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 
+  // Logo de l'accueil (Miette + « Ton pAIn quotidien », parcours.js) ; logo image si parcours.js manque.
+  var Parcours = typeof module === 'object' && module.exports ? require('./parcours.js') : root.Parcours;
+
   function html(o) {
     var t = TEXTES[o.lang === 'en' ? 'en' : 'fr'];
     var liens = PAGES.filter(function (p) { return !p.jeu || o.vitrine || p.id === o.page; }).map(function (p) {
@@ -60,7 +63,9 @@
     return '<div class="pq-nav"' + (o.ouvert ? ' data-ouvert' : '') + '>' +
       '<div class="pq-nav-tete">' +
       '<div class="pq-nav-marque" style="display:flex;flex-direction:column;gap:6px;min-width:0">' +
-      '<span class="pq-nav-logo"><img src="/assets/logo-votre-pain-quotidien.webp" width="1774" height="887" alt="' + esc(t.logoAlt) + '"></span>' +
+      (Parcours && Parcours.logoHtml
+        ? '<span class="logo pq-nav-logo-pop" role="img" aria-label="' + esc(t.logoPopAlt) + '">' + Parcours.logoHtml() + '</span>'
+        : '<span class="pq-nav-logo"><img src="/assets/logo-votre-pain-quotidien.webp" width="1774" height="887" alt="' + esc(t.logoAlt) + '"></span>') +
       '<span class="pq-nav-tagline" style="font-size:13px;color:var(--doux)">' + esc(t.tagline) + '</span></div>' +
       '<span class="pq-nav-prenom">' + esc(prenom) + '</span>' +
       '<button type="button" class="pq-nav-menu" data-nav-menu data-focus="nav-menu" aria-expanded="' + !!o.ouvert + '" aria-controls="pq-nav-panneau">' +
@@ -85,6 +90,10 @@
     '.pq-nav-marque{align-items:center;text-align:center;width:100%}' +
     // Logo recadré sur sa carte crème (sans la marge presque blanche de l'image), comme dans parcours.css.
     '.pq-nav-logo{display:block;overflow:hidden;width:100%;max-width:214px;aspect-ratio:1658/720;border-radius:4.9%/11.25%}' +
+    // Logo de l'accueil (logo.css : Miette animée, « pAIn » glacé) : le nom passe sur deux lignes dans la colonne.
+    '.pq-nav-logo-pop{display:flex;align-items:center;justify-content:center;gap:10px;align-self:stretch;min-height:44px;color:var(--texte)}' +
+    '.pq-nav-logo-pop .logo-miette{width:58px}' +
+    '.pq-nav-logo-pop .logo-marque{font-size:24px;line-height:1.05;white-space:normal;text-align:left}' +
     '.pq-nav-logo img{display:block;width:calc(100% * 1774 / 1658);max-width:none;height:auto;margin:calc(-100% * 82 / 1658) 0 0 calc(-100% * 57 / 1658)}' +
     '.pq-nav-menu,.pq-nav-prenom{display:none}' +
     '.pq-nav-panneau{display:flex;flex-direction:column;gap:26px;flex:1 1 auto}' +
@@ -98,6 +107,9 @@
     '.pq-nav-marque{align-items:flex-start;text-align:left}' +
     '.pq-nav-tagline{display:none}' +
     '.pq-nav-logo{width:auto;height:36px;max-width:none}' +
+    '.pq-nav-logo-pop{align-self:auto;min-height:36px;gap:8px}' +
+    '.pq-nav-logo-pop .logo-miette{width:38px}' +
+    '.pq-nav-logo-pop .logo-marque{font-size:18px;white-space:nowrap}' +
     '.pq-nav-marque{width:auto;flex:none}' +
     '.pq-nav-prenom{display:block;margin-left:auto;flex:0 1 auto;max-width:30%;font-weight:700;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}' +
     '.pq-nav-menu{display:inline-flex;align-items:center;gap:6px;flex:none;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--bord-fort);background:var(--creme);color:var(--brun-fonce);font:inherit;font-weight:700;cursor:pointer}' +

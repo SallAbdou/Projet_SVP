@@ -80,7 +80,7 @@ test('lot 30 : textes revus par la relectrice (menu, comptoir, fournil)', () => 
   const fr = V.TEXTES.fr.etapes;
   assert.equal(fr.menu.titre, 'Au menu');
   assert.equal(fr.menu.texte, 'Tous les outils de ta boulangerie réunis : du comptoir à ton profil.');
-  assert.match(fr.comptoir.texte, /^Impressions, réactions, contacts/);
+  assert.match(fr.comptoir.texte, /^Posts, réactions, republications/);
   assert.match(fr.comptoir.texte, /En dessous : ton graphique montre tes posts qui ont le mieux levé\.$/);
   assert.match(fr.fournil.texte, /^L’IA a créé un premier brouillon LinkedIn avec ton sujet : /);
   assert.match(fr.fournil.texte, /« Valider et publier sur LinkedIn »/);

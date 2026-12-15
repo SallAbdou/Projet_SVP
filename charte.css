@@ -13,7 +13,7 @@
   --braise:#9F4D1A;--braise-fonce:#823B15;--dore:#9F4D1A;--focus:#9F4D1A;--sur-titre:#8D4B21;--cuivre:#9F5E25;
   --ok:#2F5C31;--ok-fond:#DAEFD6;--erreur:#892B20;--erreur-fond:#FEE0D8;
   --or-haut:#FAE4B5;--or-milieu:#F0CD92;--or-bas:#E3B778;--croute:#F4BB5B;--braise-vive:#D27528;--chaud-texte:#321707;--eclair:#E1A536;
-  --petrir-fond:#FBE3B9;--petrir-texte:#744214;--barre-petrir:#BA7E2D;--pain-haut:#EEBE7C;--pain-bas:#BD7D41;--pain-grigne:#FBE7C0;--pain-texte:#2B160A;
+  --petrir-fond:#FBE3B9;--petrir-texte:#744214;--barre-petrir:#BA7E2D;--pain-haut:#EEBE7C;--pain-bas:#BD7D41;--pain-grigne:#FBE7C0;--pain-texte:#2B160A;--pain-reflet:#FFFDF7;--pop-croute:#FAAA49;
   --or-texte:#2C1910;--or-texte-2:#4A2F22;--or-brun:#653312;--or-surface:#FFF6E4;--or-sur-plein:#FEFAF3;--or-bord:#AB722D;--or-source:#345E59;--or-source-fonce:#264A45;
   --source:#345E59;--source-fonce:#264A45;
   --barre-rassis-contour:#6E767C;
@@ -43,6 +43,20 @@
   --ombre-3:0 6px 14px color-mix(in srgb,var(--ombre-teinte) 18%,transparent),0 24px 56px color-mix(in srgb,var(--ombre-teinte) 26%,transparent);
   --voile:color-mix(in srgb,var(--ombre-teinte) 55%,transparent);
   --fond-page:radial-gradient(ellipse 120% 55% at 50% -12%,var(--creme) 0%,transparent 70%) no-repeat,linear-gradient(180deg,var(--fond) 0%,var(--fond) 35%,var(--sable) 100%);
+  /* Fournée pop (accueil) : farine, beurre, blé, croûte dorée et grillée. */
+  --pop-farine:#FEF9E9;--pop-beurre:#FCEB97;--pop-ble:#FDD171;--pop-grille:#EF853B;--pop-mie:#F7E4C1;
+}
+/* Accueil « Fournée pop » (classe accueil-pop sur <html>, index.html seulement) : palette plus chaude du dossier
+   page-principale. Les autres pages gardent la palette Bronze ci-dessus. */
+:root.accueil-pop{
+  --fond:#FEF4E0;--creme:#FFFDF7;--sable:#FAE8C9;--miel:#FFEFBE;--trait:#F7EBD7;--bord:#E8D0B0;--bord-fort:#C09067;
+  --texte:#3A1E0F;--texte-2:#50301F;--doux:#6E4835;--brun:#8E421B;--brun-fonce:#532A13;
+  --braise:#B14802;--braise-fonce:#933700;--dore:#B14802;--focus:#B14802;--sur-titre:#9D420D;--cuivre:#B0540E;
+  --sur-plein:#FFFDF7;--sur-clair:#35190A;--champ:#FFFEFD;--bord-champ:#8C5B42;
+  --panneau:#3A1E0F;--panneau-texte:#FEF4E0;--panneau-doux:#EBDCC1;--panneau-or:#F2CB88;--ombre-teinte:#3A1E0F;
+  /* Bouton orange du héros (pop.css). */
+  --pop-bouton:#D2470A;--pop-bouton-fonce:#B83D08;--pop-bouton-texte:#FFFFFF;
+  --fond-page:radial-gradient(ellipse 90% 60% at 100% 0%,color-mix(in srgb,var(--pop-ble) 30%,transparent) 0%,transparent 70%) no-repeat,radial-gradient(ellipse 70% 50% at 0% 100%,color-mix(in srgb,var(--pop-croute) 18%,transparent) 0%,transparent 70%) no-repeat,linear-gradient(180deg,var(--fond) 0%,var(--fond) 100%);
 }
 [data-theme="classique"]{
   --fond:#FBF5EA;--creme:#FFFDF8;--sable:#F3E6CF;--miel:#F6E7CC;--bord:#E7D6B8;--bord-fort:#D9C29C;--trait:#F0E5D2;
@@ -256,3 +270,15 @@ html[data-animations="off"] .jeu-barre-plein{animation:none}
 .jeu-carte-mini{gap:8px;padding:14px 16px;flex:1 1 auto}
 .jeu-carte-mini .jeu-titre{font-size:16px}
 .jeu-carte-date{margin:auto 0 0;font-size:12.5px;color:var(--texte-2)}
+/* Dictée vocale (dictee.js) : bouton micro à bascule (aria-pressed), plein pendant l'écoute avec un point qui bat.
+   L'état reste visible sans animation (couleur pleine et message « J'écoute »). */
+.pq-micro{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--bord-fort);background:var(--creme);color:var(--texte);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.pq-micro:hover{border-color:var(--brun)}
+.pq-micro:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.pq-micro[aria-pressed="true"]{border-color:var(--braise);background:var(--braise);color:var(--sur-plein)}
+.pq-micro-point{display:none;flex:none;width:8px;height:8px;border-radius:50%;background:currentColor}
+.pq-micro[aria-pressed="true"] .pq-micro-point{display:inline-block;animation:pq-ecoute .9s ease-in-out infinite alternate}
+@keyframes pq-ecoute{from{opacity:.35;transform:scale(.8)}to{opacity:1;transform:scale(1.2)}}
+@media (prefers-reduced-motion:reduce){html:not([data-animations="on"]) .pq-micro[aria-pressed="true"] .pq-micro-point{animation:none!important}}
+.pq-micro-statut{margin:0;font-size:13px;color:var(--doux)}
+.pq-micro-statut:empty{display:none}

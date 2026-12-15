@@ -90,6 +90,26 @@
     return lireExemple();
   }
 
+  // Le relevé complet du matin, pour le fournil. La fournée du jour (les news les mieux
+  // classées) plus le reste du relevé (data/releve.json), sans doublon. En mode réel, ma_fournee() ne renvoie
+  // que la sélection du jour : le relevé se limite alors à la fournée.
+  function fusionnerReleve(fournee, reste) {
+    if (!fournee || fournee.etat !== 'pret' || !Array.isArray(fournee.articles)) return fournee;
+    var refs = fournee.articles.map(function (a) { return a.ref; });
+    var plus = (reste && Array.isArray(reste.articles) ? reste.articles : []).filter(function (a) {
+      if (!articleValide(a) || refs.indexOf(a.ref) !== -1) return false;
+      refs.push(a.ref);
+      return true;
+    });
+    return Object.assign({}, fournee, { articles: fournee.articles.concat(plus) });
+  }
+
+  function chargerReleve() {
+    if (root.PQ_MODE === 'reel') return chargerFournee();
+    var reste = lireJson('/data/releve.json').catch(function () { return { articles: [] }; });
+    return Promise.all([chargerFournee(), reste]).then(function (r) { return fusionnerReleve(r[0], r[1]); });
+  }
+
   var CHIFFRES = ['impressions', 'reactions', 'republications', 'commentaires', 'contacts'];
   function entierPositif(v) { return typeof v === 'number' && v % 1 === 0 && v >= 0; }
 
@@ -158,7 +178,7 @@
     return fetch('/api/linkedin/deconnexion', { method: 'POST', credentials: 'same-origin' }).then(reponseJson);
   }
 
-  var Api = { estReponseValide: estReponseValide, postExempleValide: postExempleValide, chargerFournee: chargerFournee, chargerFourneeReelle: chargerFourneeReelle, requeteFournee: requeteFournee, chargerPosts: chargerPosts,
+  var Api = { estReponseValide: estReponseValide, postExempleValide: postExempleValide, chargerFournee: chargerFournee, chargerReleve: chargerReleve, fusionnerReleve: fusionnerReleve, chargerFourneeReelle: chargerFourneeReelle, requeteFournee: requeteFournee, chargerPosts: chargerPosts,
     lireLinkedIn: lireLinkedIn, exempleLinkedIn: exempleLinkedIn, publierLinkedIn: publierLinkedIn, deconnecterLinkedIn: deconnecterLinkedIn, chiffresApify: chiffresApify };
 
   if (typeof module === 'object' && module.exports) module.exports = Api;

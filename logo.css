@@ -1,0 +1,77 @@
+/* Logo repris du site « Fournée pop » (pop.css) : Miette dessinée en SVG (parcours.js, Parcours.logoHtml)
+   puis « Ton pAIn quotidien » sur une ligne en Sniglet ; « pAIn » glacé et penché, « AI » en croûte.
+   Chargé par chaque page qui a l'en-tête commun (parcours.js) ou la colonne de navigation (nav.js).
+   Aucune couleur en dur : variables de charte.css (tests/couleurs.test.js). */
+:root{
+  --police-marque:'Sniglet','Arial Rounded MT Bold','Trebuchet MS',sans-serif;
+  --encre:var(--texte);
+  --contour-glace-s:1.6px 0 0 var(--encre),1.48px .61px 0 var(--encre),1.13px 1.13px 0 var(--encre),.61px 1.48px 0 var(--encre),0 1.6px 0 var(--encre),-.61px 1.48px 0 var(--encre),-1.13px 1.13px 0 var(--encre),-1.48px .61px 0 var(--encre),-1.6px 0 0 var(--encre),-1.48px -.61px 0 var(--encre),-1.13px -1.13px 0 var(--encre),-.61px -1.48px 0 var(--encre),0 -1.6px 0 var(--encre),.61px -1.48px 0 var(--encre),1.13px -1.13px 0 var(--encre),1.48px -.61px 0 var(--encre);
+}
+.logo{gap:10px}
+.logo-miette{flex:none;display:block;width:72px;height:auto;overflow:visible}
+.lg-mie{fill:var(--pain-haut);stroke:var(--encre);stroke-width:4;stroke-linejoin:round}
+.lg-membre{fill:none;stroke:var(--encre);stroke-width:5.5;stroke-linecap:round}
+.lg-grigne{fill:none;stroke:var(--pain-grigne);stroke-width:5;stroke-linecap:round}
+.lg-trait{fill:var(--encre)}
+.lg-reflet{fill:var(--creme)}
+.lg-sourire{fill:none;stroke:var(--encre);stroke-width:3.5;stroke-linecap:round}
+.lg-joue{fill:color-mix(in srgb,var(--braise-vive) 45%,transparent)}
+.lg-ombre{fill:color-mix(in srgb,var(--encre) 16%,transparent)}
+/* Animation (une boucle de 1,6 s) : petit saut avec écrasement, ombre qui rétrécit, bras gauche qui se lève, coucou, clignement. */
+.lg-saut{transform-box:fill-box;transform-origin:50% 100%;--lg-anim:lg-saut 1.6s ease-in-out infinite}
+.lg-ombre{transform-box:fill-box;transform-origin:center;--lg-anim:lg-ombre 1.6s ease-in-out infinite}
+.lg-bras-g{transform-box:fill-box;transform-origin:100% 100%;--lg-anim:lg-bras-g 1.6s ease-in-out infinite}
+.lg-bras-d{transform-box:fill-box;transform-origin:0% 100%;--lg-anim:lg-coucou .8s ease-in-out infinite alternate}
+.lg-oeil{transform-box:fill-box;transform-origin:center;--lg-anim:miette-cligne 5s infinite}
+.lg-anime{animation:var(--lg-anim)}
+@keyframes lg-saut{0%,80%,100%{transform:none}15%{transform:scale(1.05,.93)}40%{transform:translateY(-7px) scale(.97,1.04)}62%{transform:scale(1.04,.95)}}
+@keyframes lg-ombre{0%,80%,100%{transform:none}40%{transform:scale(.72);opacity:.6}}
+@keyframes lg-bras-g{0%,80%,100%{transform:none}40%{transform:rotate(16deg)}}
+@keyframes lg-coucou{from{transform:rotate(-20deg)}to{transform:rotate(14deg)}}
+/* Mode accessibilité (case Animations décochée, ou réduction des animations du système sans les forcer) :
+   Miette reste fixe, et ne s'anime qu'au survol de la souris ou au focus clavier du logo
+   (le !important passe devant « html[data-animations="off"] * » de charte.css). */
+html[data-animations="off"] .logo:is(:hover,:focus-visible) .lg-anime{animation:var(--lg-anim)!important}
+@media (prefers-reduced-motion:reduce){
+  html:not([data-animations="on"]) .logo:not(:hover):not(:focus-visible) .lg-anime{animation:none}
+}
+/* Baskets de Miette : dessus crème cerné d'encre, semelle orange, lacets ; vues par en dessous quand elle est assise. */
+.lg-basket{fill:var(--creme);stroke:var(--encre);stroke-width:3;stroke-linejoin:round}
+.lg-semelle{stroke:var(--braise-vive);stroke-width:3.5;stroke-linecap:round}
+.lg-lacets{fill:none;stroke:var(--encre);stroke-width:1.6;stroke-linecap:round}
+.lg-semelle-dessous{fill:var(--braise-vive)}
+.lg-rainures{fill:none;stroke:var(--creme);stroke-width:1.8;stroke-linecap:round}
+/* Miette assise (html[data-miette="assise"], posé par parcours.js au bout d'une minute ; un clic sur le logo la relève) :
+   plus de saut, elle se pose, bras au repos, jambes tendues vers nous (au trait des bras, semelles des baskets),
+   yeux fermés et deux « z » qui flottent. */
+.lg-assise{display:none}
+.lg-saut{transition:transform .35s ease-out}
+.lg-dort{fill:none;stroke:var(--encre);stroke-width:3.5;stroke-linecap:round}
+.lg-z{font-family:var(--police-marque);font-weight:800;font-size:18px;fill:var(--encre);transform-box:fill-box;transform-origin:center;animation:lg-z 2.4s ease-in-out infinite}
+.lg-z2{font-size:13px;animation-delay:-1.2s}
+@keyframes lg-z{0%,100%{opacity:.35;transform:translate(0,2px)}50%{opacity:1;transform:translate(2px,-3px)}}
+html[data-miette="assise"] .lg-anime{--lg-anim:none}
+html[data-miette="assise"] .lg-saut{transform:translateY(2px)}
+html[data-miette="assise"] :is(.lg-bras-g,.lg-bras-d,.lg-jambes,.lg-baskets,.lg-oeil){display:none}
+html[data-miette="assise"] .lg-assise{display:inline}
+html[data-miette="assise"] .lg-ombre{transform:scale(1.2,1)}
+html[data-miette="assise"] .logo{cursor:pointer}
+.logo-marque{font-family:var(--police-marque);font-weight:800;font-size:25px;line-height:1;white-space:nowrap;color:var(--encre)}
+.logo-pain{display:inline-block;color:var(--creme);rotate:-2deg;text-shadow:var(--contour-glace-s),0 3px 0 var(--encre)}
+.logo-ia{color:var(--pop-croute)}
+/* Header compact sur ordinateur, comme sur le site d'origine ; plus petit sur mobile. */
+@media (min-width:641px){
+  .logo-miette{width:50px}
+  .logo-marque{font-size:26px}
+}
+@media (max-width:640px){
+  .logo{gap:8px}
+  .logo-miette{width:56px}
+  .logo-marque{font-size:18px}
+}
+/* Colonne de navigation (nav.js) : « quotidien » sous le « pAIn » glacé, avec de l'air. */
+@media (min-width:900px){
+  .pq-nav-logo-pop .logo-pain{margin-bottom:7px;vertical-align:4px}
+  .pq-nav-marque{gap:30px!important}
+  [data-nav-liens]{margin-top:4px}
+}

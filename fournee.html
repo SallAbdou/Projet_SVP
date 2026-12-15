@@ -2,8 +2,9 @@
 <html lang="fr" data-protegee><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script src="/config.js"></script>
 <title>La fournée du jour · Votre pAIn quotidien</title>
 <meta name="pq-titre-en" content="Today’s batch · Votre pAIn quotidien">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,800&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,800&amp;family=DM+Sans:wght@400;500;600;700&amp;family=Sniglet:wght@800&amp;display=swap">
 <link rel="stylesheet" href="/charte.css">
+<link rel="stylesheet" href="/logo.css">
 <style>
 body{margin:0;background:var(--fond-page)}
 a{color:var(--brun)}a:hover{color:var(--brun-fonce)}
@@ -311,7 +312,7 @@ aides: { durabilite: 'Le sujet sera-t-il encore valable dans une semaine ?', pr
 knead: 'Pétrir', kneadSuite: ' un post', graphShow: 'Afficher le graphique', graphHide: 'Masquer le graphique', read: 'Lire la source', save: 'Mettre de côté', skip: 'Ignorer',
 undo: 'Annuler', toastSave: 'Mis de côté', toastUnsave: 'Retiré du garde-manger', toastSkip: 'Sujet ignoré', toastUndone: 'Action annulée',
 allDone: 'Tu as tout passé en revue pour aujourd’hui', bringBack: 'Tout faire revenir',
-graphTitle: 'Tes derniers posts', graphSub: 'impressions par post'
+graphTitle: 'Tes derniers posts', graphSub: 'réactions par post'
 },
 en: {
 navLabel: 'Main navigation',
@@ -341,7 +342,7 @@ aides: { durabilite: 'Will the topic still hold up in a week?', propension: 'Doe
 knead: 'Knead', kneadSuite: ' a post', graphShow: 'Show the chart', graphHide: 'Hide the chart', read: 'Read the source', save: 'Save for later', skip: 'Skip',
 undo: 'Undo', toastSave: 'Saved for later', toastUnsave: 'Removed from the pantry', toastSkip: 'Topic skipped', toastUndone: 'Undone',
 allDone: 'You have gone through everything for today', bringBack: 'Bring everything back',
-graphTitle: 'Your latest posts', graphSub: 'impressions per post'
+graphTitle: 'Your latest posts', graphSub: 'reactions per post'
 }
 };
 var STOCKAGE_VIDE = { getItem: function () { return null; }, setItem: function () { throw new Error('stockage indisponible'); } };
@@ -635,7 +636,8 @@ var posts = st.posts || [];
 var today = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
 var eyebrow = today.charAt(0).toUpperCase() + today.slice(1) + ' · ' + t.eyebrowTail;
 var maintenant = new Date().toISOString();
-var barres = Comptoir.graphique(Comptoir.fusionner(Comptoir.depuisExemples(posts, maintenant), Comptoir.depuisPublies(store.publies, ready ? data.articles : [], store.sauves)));
+// Impressions retirées (ni Apify ni les droits LinkedIn du site ne les donnent) : les barres suivent les réactions.
+var barres = Comptoir.graphique(Comptoir.fusionner(Comptoir.depuisExemples(posts, maintenant), Comptoir.depuisPublies(store.publies, ready ? data.articles : [], store.sauves)), 6, 'reactions');
 return {
 t: t, j: j,
 eyebrow: eyebrow,
@@ -727,11 +729,11 @@ return Object.assign(s, labels);
 g: toolLabels(t, t.graphName),
 bars: barres.map(function (b) {
 return {
-value: num(b.impressions), label: b.label,
+value: num(b.reactions), label: b.label,
 barStyle: 'width: 100%; max-width: 44px; height: ' + b.hauteur + '%; background: ' + Charte.barre(b.feu) + '; box-shadow: ' + (Charte.contourBarre(b.feu) || 'none') + '; border-radius: 10px 10px 3px 3px'
 };
 })
 };
 }
 }
-</script><script src="/jeu.js"></script><script src="/nav.js"></script><script src="/visite.js"></script><script src="/boot.js"></script></body></html>
+</script><script src="/parcours.js"></script><script src="/jeu.js"></script><script src="/nav.js"></script><script src="/visite.js"></script><script src="/boot.js"></script></body></html>

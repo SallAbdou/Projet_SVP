@@ -2,8 +2,9 @@
 <html lang="fr" data-protegee><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script src="/config.js"></script>
 <title>Le fournil · Votre pAIn quotidien</title>
 <meta name="pq-titre-en" content="The kitchen · Votre pAIn quotidien">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,800&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,800&amp;family=DM+Sans:wght@400;500;600;700&amp;family=Sniglet:wght@800&amp;display=swap">
 <link rel="stylesheet" href="/charte.css">
+<link rel="stylesheet" href="/logo.css">
 <style>
 body{margin:0;background:var(--fond-page)}
 a{color:var(--brun)}a:hover{color:var(--brun-fonce)}
@@ -48,6 +49,49 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--braise);outline-off
 .fo-verif input:checked::after{content:"✓";color:var(--sur-clair);font-size:13px;font-weight:800}
 .fo-verif input:focus-visible{outline:2px solid var(--panneau-or);outline-offset:3px}
 .fo-select{min-height:44px;padding:0 12px;border-radius:12px;border:1.5px solid var(--bord-champ);background:var(--fond);color:var(--texte);font:inherit;font-weight:500}
+/* Tout le relevé du matin, onglets par thématique (motif tablist) et filtres de cuisson. */
+.fo-releve-tete{display:flex;flex-direction:column;gap:4px}
+.fo-releve-sur{margin:0;font-size:13px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--cuivre)}
+.fo-releve-titre{margin:0;font-family:Fraunces, Georgia, serif;font-size:28px;line-height:1.15;font-weight:800}
+.fo-releve-sous{margin:0;color:var(--doux);font-size:15px;max-width:640px}
+/* Grand écran : les thématiques en colonne à gauche (sommaire collant), la liste à droite.
+   En dessous de 1180 px : une rangée d'onglets qui défile à l'horizontale. */
+.fo-releve{display:grid;grid-template-columns:250px minmax(0,1fr);gap:28px;align-items:start}
+.fo-releve-corps{display:flex;flex-direction:column;gap:14px;min-width:0}
+.fo-onglets{position:sticky;top:16px;display:flex;flex-direction:column;gap:4px;padding:8px;border-radius:20px;background:var(--creme);border:1px solid var(--bord)}
+.fo-onglet{position:relative;display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 8px 0 12px;border-radius:12px;border:0;background:transparent;color:var(--texte);font:inherit;font-size:14px;font-weight:600;text-align:left;cursor:pointer}
+.fo-onglet:hover{background:var(--sable)}
+.fo-onglet[aria-selected="true"]{background:var(--texte);color:var(--fond);font-weight:800}
+.fo-onglet:focus-visible,.fo-filtre:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.fo-pastille{flex:none;width:10px;height:10px;border-radius:50%;background:var(--t-fond,var(--sable));box-shadow:inset 0 0 0 2px var(--t-bord,var(--bord-fort))}
+.fo-onglet[aria-selected="true"] .fo-pastille{box-shadow:inset 0 0 0 2px var(--t-bord,var(--bord-fort)),0 0 0 1.5px var(--fond)}
+.fo-onglet-n{margin-left:auto;min-width:26px;padding:0 7px;border-radius:999px;background:var(--sable);color:var(--texte-2);font-size:12px;font-weight:700;line-height:22px;text-align:center;font-variant-numeric:tabular-nums}
+.fo-onglet[aria-selected="true"] .fo-onglet-n{background:var(--fond);color:var(--texte)}
+@media (max-width:1180px){
+.fo-releve{display:flex;flex-direction:column;gap:14px}
+.fo-onglets{position:static;flex-direction:row;min-width:0;max-width:100%;overflow-x:auto;padding:6px;scrollbar-width:thin}
+.fo-onglet{width:auto;flex:none;white-space:nowrap;border-radius:999px}
+}
+.fo-filtres{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.fo-filtres-l{margin-right:4px;font-size:13px;font-weight:700;color:var(--texte-2)}
+.fo-filtre{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px 0 6px;border-radius:999px;border:1.5px dashed var(--bord-fort);background:transparent;color:var(--texte);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.fo-filtre:hover{border-color:var(--brun)}
+.fo-filtre[aria-pressed="true"]{border-style:solid;border-color:var(--brun);background:var(--creme)}
+.fo-filtre[aria-pressed="true"]::after{content:'✓';content:'✓' / '';color:var(--brun);font-weight:800}
+.fo-filtre-n{color:var(--texte-2);font-variant-numeric:tabular-nums}
+.fo-releve-compte{margin:0;font-size:13px;font-weight:600;color:var(--doux)}
+.fo-releve-liste{background:var(--creme);border:1px solid var(--bord);border-radius:20px;overflow:hidden}
+.fo-groupe{display:flex;align-items:center;gap:10px;margin:0;padding:12px 20px;background:var(--sable);border-bottom:1px solid var(--trait);font-family:Fraunces, Georgia, serif;font-size:17px;font-weight:800}
+.fo-groupe:not(:first-child){border-top:1px solid var(--bord)}
+.fo-groupe-n{margin-left:auto;font-family:'DM Sans', -apple-system, 'Segoe UI', Roboto, sans-serif;font-size:13px;font-weight:600;color:var(--texte-2)}
+.fo-releve-liste .fo-choix:last-child{border-bottom:0}
+.fo-choix-meta{font-size:13px;color:var(--doux)}
+.fo-choix-themes{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.fo-releve-vide{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:20px 24px;border:1.5px dashed var(--bord-fort);border-radius:20px;background:var(--creme)}
+/* Rangées du relevé alignées : colonne fixe pour la cuisson, titre, puis Pétrir. */
+.fo-releve-liste .fo-choix{display:grid;grid-template-columns:9.5em minmax(0,1fr) auto;align-items:center;gap:8px 16px}
+.fo-releve-liste .fo-choix>.puce{justify-self:start}
+@media (max-width:640px){.fo-releve-liste .fo-choix{grid-template-columns:minmax(0,1fr) auto}.fo-releve-liste .fo-choix>.puce{grid-column:1 / -1}.fo-releve-titre{font-size:24px}.fo-groupe{padding:12px 16px}}
 .fo-choix{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:16px 20px;border-bottom:1px solid var(--trait)}
 .fo-choix:last-child{border-bottom:0}
 .fo-post{display:flex;flex-direction:column;gap:12px;padding:18px;border:1px solid var(--trait);border-radius:16px;background:var(--fond)}
@@ -117,17 +161,39 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--braise);outline-off
 </header>
 <p role="status" style="{{chargementStyle}}">{{t.chargement}}</p>
 <section aria-labelledby="choix-t" style="{{choixStyle}}">
-<h2 id="choix-t" class="pq-sr">{{t.choixTitre}}</h2>
+<div class="fo-releve-tete" data-visite="releve">
+<p class="fo-releve-sur">{{releveSur}}</p>
+<h2 id="choix-t" class="fo-releve-titre">{{t.choixTitre}}</h2>
+<p class="fo-releve-sous">{{t.releveSous}}</p>
+</div>
 <p style="{{introuvableStyle}}">{{t.introuvable}}</p>
-<h3 style="{{jourTitreStyle}}">{{t.choixJour}}</h3>
-<div style="{{jourStyle}}">
-<sc-for list="{{choixJour}}" as="c" hint-placeholder-count="5">
+<div class="fo-releve" style="{{releveStyle}}">
+<div role="tablist" aria-label="{{t.ongletsLabel}}" class="fo-onglets" onKeydown="{{clavierOnglets}}">
+<sc-for list="{{onglets}}" as="o" hint-placeholder-count="13">
+<button type="button" role="tab" id="fo-onglet-{{o.cle}}" class="fo-onglet" data-cle="{{o.cle}}" data-focus="onglet-{{o.cle}}" aria-selected="{{o.sel}}" aria-controls="fo-panneau" tabindex="{{o.tab}}" onClick="{{choisirOnglet}}"><span class="fo-pastille" data-teinte="{{o.teinte}}" aria-hidden="true" style="{{o.pastilleStyle}}"></span>{{o.nom}}<span class="fo-onglet-n"><span class="pq-sr">, </span>{{o.n}}<span class="pq-sr"> {{o.nUnite}}</span></span></button>
+</sc-for>
+</div>
+<div class="fo-releve-corps">
+<div role="group" aria-labelledby="fo-filtres-l" class="fo-filtres">
+<span id="fo-filtres-l" class="fo-filtres-l">{{t.filtresLabel}}</span>
+<sc-for list="{{filtres}}" as="f" hint-placeholder-count="3">
+<button type="button" class="fo-filtre" data-feu="{{f.id}}" data-focus="filtre-{{f.id}}" aria-pressed="{{f.presse}}" onClick="{{basculerFiltre}}"><span class="{{f.chip}}">{{f.nom}}</span><span class="fo-filtre-n"><span class="pq-sr">, </span>{{f.n}}</span></button>
+</sc-for>
+<button type="button" class="fo-lien" data-focus="filtres-effacer" onClick="{{effacerFiltres}}" style="{{effacerStyle}}">{{t.effacer}}</button>
+</div>
+<p role="status" class="fo-releve-compte">{{releveCompte}}</p>
+<div role="tabpanel" id="fo-panneau" aria-labelledby="{{panneauLabel}}" class="fo-releve-liste" style="{{listeStyle}}">
+<sc-for list="{{releve}}" as="c" hint-placeholder-count="8">
+<h3 class="fo-groupe" style="{{c.groupeStyle}}"><span class="fo-pastille" data-teinte="{{c.teinte}}" aria-hidden="true"></span>{{c.groupe}}<span class="fo-groupe-n">{{c.groupeN}}</span></h3>
 <div class="fo-choix">
 <span class="{{c.chip}}">{{c.etat}}</span>
-<div style="flex:999 1 260px;min-width:0;display:flex;flex-direction:column"><span style="font-family:Fraunces, Georgia, serif;font-weight:700;font-size:17px;overflow-wrap:anywhere">{{c.titre}}</span><span style="font-size:13px;color:var(--doux)">{{c.source}}</span></div>
+<div style="flex:999 1 260px;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-family:Fraunces, Georgia, serif;font-weight:700;font-size:17px;overflow-wrap:anywhere">{{c.titre}}</span><span class="fo-choix-meta">{{c.source}} · {{c.score}}</span><span class="fo-choix-themes"><span class="pq-sr">{{t.themesSr}}</span><span class="puce-theme" data-teinte="{{c.teinte1}}" style="{{c.th1Style}}">{{c.th1}}</span><span class="puce-theme" data-teinte="{{c.teinte2}}" style="{{c.th2Style}}">{{c.th2}}</span></span></div>
 <a href="{{c.href}}" class="btn-petrir" aria-label="{{c.label}}"><svg class="pain-ico" viewBox="0 0 24 16" aria-hidden="true" focusable="false"><path d="M1.5 11.2C1.5 6.4 6.2 3 12 3s10.5 3.4 10.5 8.2c0 1.6-1.2 2.8-2.8 2.8H4.3c-1.6 0-2.8-1.2-2.8-2.8z" fill="var(--petrir-pain)" stroke="currentColor" stroke-width="1.3"></path><path d="M6.8 7.4l2.2 2.6M10.9 6.4l2.2 2.6M15 7.4l2.2 2.6" stroke="var(--petrir-grigne)" stroke-width="1.6" stroke-linecap="round" fill="none"></path></svg>{{t.petrir}}</a>
 </div>
 </sc-for>
+</div>
+<div class="fo-releve-vide" style="{{releveVideStyle}}"><p style="margin:0;font-weight:600">{{t.releveVide}}</p><button type="button" class="fo-btn" data-focus="vide-effacer" onClick="{{effacerFiltres}}">{{t.effacer}}</button></div>
+</div>
 </div>
 <h3 style="{{cotesTitreStyle}}">{{t.choixCotes}}</h3>
 <div style="{{cotesStyle}}">
@@ -176,7 +242,11 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--braise);outline-off
 <button type="button" class="fo-btn" data-focus="garder" onClick="{{garder}}">{{t.garder}}</button>
 </div>
 <div style="display:flex;flex-direction:column;gap:6px">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 12px">
 <label for="brouillon" style="font-size:13px;font-weight:600;color:var(--texte-2)">{{t.textLabel}}</label>
+<button type="button" class="pq-micro" aria-pressed="{{micro.presse}}" aria-describedby="brouillon-micro-statut" data-focus="micro-brouillon" onClick="{{basculerMicro}}" style="{{micro.style}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg><span>{{t.microDicter}}</span><span class="pq-micro-point" aria-hidden="true"></span></button>
+</div>
+<p id="brouillon-micro-statut" class="pq-micro-statut" role="status">{{micro.statut}}</p>
 <div class="fo-compose">
 <textarea id="brouillon" aria-describedby="compteur-brouillon" rows="14" onInput="{{saisir}}" onCompositionend="{{saisir}}">
 {{texte}}</textarea>
@@ -327,7 +397,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--braise);outline-off
 </div>
 </div>
 </script>
-<script src="/dc.js"></script><script src="/api.js"></script><script src="/bento.js"></script><script src="/bento-ui.js"></script><script src="/garde-manger.js"></script><script src="/fournil.js"></script><script src="/charte.js"></script><script src="/parcours.js"></script><script>
+<script src="/dc.js"></script><script src="/api.js"></script><script src="/bento.js"></script><script src="/bento-ui.js"></script><script src="/garde-manger.js"></script><script src="/fournil.js"></script><script src="/dictee.js"></script><script src="/charte.js"></script><script src="/parcours.js"></script><script>
 var HIDE = 'display: none';
 var CRITERES = ['accroche', 'chiffre', 'pointDeVue', 'question'];
 var CHIP = { vert: Charte.puce('vert'), orange: Charte.puce('orange'), rouge: Charte.puce('rouge') };
@@ -339,7 +409,10 @@ eyebrow: 'Studio LinkedIn', titre1: 'Le fournil', titre2: 'L’IA pétrit, tu en
 subtitle: 'Ton post déjà rédigé, à partir du sujet que tu as choisi. Tu ajustes, tu copies, tu publies.',
 chargement: 'Le fournil chauffe…',
 choixTitre: 'Sur quel sujet veux-tu écrire ?', introuvable: 'Ce sujet n’est plus disponible. Choisis-en un autre.',
-choixJour: 'Les news du jour', choixCotes: 'Mis de côté', choixVide: 'Aucun sujet pour l’instant : commence par la fournée du jour.', allerFournee: 'Aller à la fournée du jour',
+releveSur: 'Le relevé du matin · {n} news', releveSous: 'Toutes les news collectées ce matin, rangées par thème, les tiens en premier. Filtre par cuisson, puis pétris celle qui t’inspire.',
+ongletsLabel: 'Thématiques du relevé', tout: 'Tout', sansTheme: 'Autres', unite: 'news', unite1: 'news', filtresLabel: 'Cuisson', effacer: 'Effacer les filtres',
+compte: '{n} news affichées', compte1: '1 news affichée', releveVide: 'Aucune news ne correspond à ce filtre dans cet onglet.', themesSr: 'Thèmes : ', score: 'Monétisation {m}/15',
+choixCotes: 'Mis de côté', choixVide: 'Aucun sujet pour l’instant : commence par la fournée du jour.', allerFournee: 'Aller à la fournée du jour',
 petrir: 'Pétrir', feux: { vert: 'Tout chaud', orange: 'À pétrir', rouge: 'Rassis' },
 change: 'Changer de sujet',
 draftTitle: 'La pâte du jour', caracteres: 'caractères', enTrop: 'caractères en trop pour LinkedIn',
@@ -351,6 +424,9 @@ textLabel: 'Texte du post',
 imageJoindre: 'Ajouter une photo', imageAide: 'JPG, PNG ou WebP, 15 Mo max.', imageChanger: 'Changer', imagePreparation: 'Préparation de l’image…', imageRetirer: 'Retirer',
 imageAlt: 'Description de l’image (facultatif)', imageLue: 'Image jointe au post',
 erreursImage: { type: 'Choisis une image JPG, PNG ou WebP.', poids: 'Cette image dépasse 15 Mo.', lecture: 'Impossible de lire cette image.' },
+microDicter: 'Dicter',
+microEcoute: 'J’écoute… Parle, puis marque une pause : le texte s’ajoute à l’endroit du curseur. Échap ou un second clic pour arrêter.',
+microMessages: { ajoute: 'Texte dicté ajouté au brouillon.', refuse: 'Micro refusé : autorise-le dans les réglages du site (à gauche de l’adresse), puis réessaie.', micro: 'Aucun micro trouvé sur cet appareil.', silence: 'Je n’ai rien entendu. Réessaie en parlant près du micro.', reseau: 'La dictée a besoin d’une connexion Internet. Réessaie.', langue: 'Ton navigateur ne reconnaît pas le français parlé.', autre: 'La dictée n’a pas marché. Réessaie.' },
 regen: 'Repétrir', copy: 'Copier le texte', publish: 'Valider et publier sur LinkedIn',
 preview: 'Aperçu dans le fil', more: '… voir plus', less: 'voir moins', roleDefaut: 'Membre',
 checkTitle: 'Avant d’enfourner', fait: 'fait', aFaire: 'à faire',
@@ -411,7 +487,10 @@ eyebrow: 'LinkedIn studio', titre1: 'The kitchen', titre2: 'AI kneads, you bake'
 subtitle: 'Your post already written, from the topic you picked. You adjust, copy and post.',
 chargement: 'Warming up the oven…',
 choixTitre: 'What do you want to write about?', introuvable: 'This topic is no longer available. Pick another one.',
-choixJour: 'Today’s news', choixCotes: 'Saved', choixVide: 'No topic yet: start with today’s batch.', allerFournee: 'Go to today’s batch',
+releveSur: 'This morning’s roundup · {n} stories', releveSous: 'Every story collected this morning, sorted by topic, yours first. Filter by bake, then knead the one that inspires you.',
+ongletsLabel: 'Topics in the roundup', tout: 'All', sansTheme: 'Other', unite: 'stories', unite1: 'story', filtresLabel: 'Bake', effacer: 'Clear filters',
+compte: '{n} stories shown', compte1: '1 story shown', releveVide: 'No story matches this filter in this tab.', themesSr: 'Topics: ', score: 'Monetisation {m}/15',
+choixCotes: 'Saved', choixVide: 'No topic yet: start with today’s batch.', allerFournee: 'Go to today’s batch',
 petrir: 'Knead', feux: { vert: 'Piping hot', orange: 'Needs kneading', rouge: 'Gone stale' },
 change: 'Change topic',
 draftTitle: 'Today’s dough', caracteres: 'characters', enTrop: 'characters over the LinkedIn limit',
@@ -423,6 +502,9 @@ textLabel: 'Post text',
 imageJoindre: 'Add a photo', imageAide: 'JPG, PNG or WebP, 15 MB max.', imageChanger: 'Change', imagePreparation: 'Preparing the image…', imageRetirer: 'Remove',
 imageAlt: 'Image description (optional)', imageLue: 'Image attached to the post',
 erreursImage: { type: 'Pick a JPG, PNG or WebP image.', poids: 'This image is over 15 MB.', lecture: 'This image could not be read.' },
+microDicter: 'Dictate',
+microEcoute: 'Listening… Speak, then pause: the text is added where the cursor is. Escape or a second click to stop.',
+microMessages: { ajoute: 'Dictated text added to the draft.', refuse: 'Microphone blocked: allow it in the site settings (left of the address bar), then try again.', micro: 'No microphone found on this device.', silence: 'I didn’t hear anything. Try again closer to the microphone.', reseau: 'Dictation needs an Internet connection. Try again.', langue: 'Your browser can’t recognise spoken English.', autre: 'Dictation didn’t work. Try again.' },
 regen: 'Re-knead', copy: 'Copy text', publish: 'Confirm and post to LinkedIn',
 preview: 'Feed preview', more: '… see more', less: 'see less', roleDefaut: 'Member',
 checkTitle: 'Before baking', fait: 'done', aFaire: 'to do',
@@ -631,15 +713,25 @@ ko(new Error('lecture'));
 img.src = url;
 });
 }
+// Onglet et filtres du relevé gardés le temps de la session (retour par « Changer de sujet »).
+var CLE_RELEVE = 'pq-releve';
+function lireVueReleve() {
+try {
+var v = JSON.parse(window.sessionStorage.getItem(CLE_RELEVE) || 'null');
+if (v && typeof v.onglet === 'string' && Array.isArray(v.feux)) return { onglet: v.onglet, feux: v.feux.filter(function (f) { return typeof f === 'string'; }) };
+} catch (e) {}
+return { onglet: 'tout', feux: [] };
+}
+function garderVueReleve(v) { try { window.sessionStorage.setItem(CLE_RELEVE, JSON.stringify(v)); } catch (e) {} }
 function refDemandee() { try { return new URLSearchParams(window.location.search).get('ref'); } catch (e) { return null; } }
 class Component extends DCLogic {
 constructor(props) {
 super(props);
 var u = null;
 try { u = Auth.utilisateurCourant(); } catch (e) {}
-this.state = { lang: 'fr', chargement: true, ref: refDemandee(), articles: [], ecrits: {}, store: Store.charger(stockage()), utilisateur: u,
+this.state = { lang: 'fr', chargement: true, ref: refDemandee(), articles: [], releve: lireVueReleve(), ecrits: {}, store: Store.charger(stockage()), utilisateur: u,
 sujet: null, ton: 'expert', langue: 'fr', n: 0, texte: '', propose: '', attente: null, apercuOuvert: false, modale: false, saisies: {}, erreurs: {}, toast: null,
-li: { etat: 'chargement', d: null, exemple: null }, visibilite: 'PUBLIC', coches: {}, image: null, imageEnCours: false, erreurImage: '', envoi: false, erreurPublication: '',
+li: { etat: 'chargement', d: null, exemple: null }, visibilite: 'PUBLIC', coches: {}, image: null, imageEnCours: false, erreurImage: '', envoi: false, erreurPublication: '', micro: { ecoute: false, message: '' },
 apify: Object.assign(apifyLocal(), { envoi: false, erreurProfil: false, bloqueJusqua: 0, editer: false }) };
 // Mode réel : le lien rangé dans le compte Supabase remplit le champ sur un nouvel appareil.
 var compteLi = '';
@@ -653,6 +745,12 @@ this.chargerLinkedIn();
 var self = this;
 window.addEventListener('pq-store', function (e) { self.storeMaj(e.detail || {}); });
 }
+// Relevé : changement d'onglet ou de filtre de cuisson, gardé pour la session. focus : data-focus à reprendre.
+vueReleve(v, focus) {
+garderVueReleve(v);
+if (focus) this.pendingFocus = focus;
+this.setState({ releve: v });
+}
 storeMaj(d) {
 if (d.erreur) this.annoncer(d.erreur === 'session' ? 'store_session' : 'store_reseau');
 if (this.state.chargement) return;
@@ -662,7 +760,7 @@ else this.setState({ store: Store.charger(stockage()) });
 }
 charger() {
 var self = this;
-var fournee = Api.chargerFournee().catch(function () { return {}; });
+var fournee = Api.chargerReleve().catch(function () { return {}; });
 var ecrits = fetch('/data/brouillons.json').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; });
 Promise.all([fournee, ecrits]).then(function (r) {
 var articles = r[0] && r[0].etat === 'pret' ? r[0].articles : [];
@@ -797,9 +895,41 @@ this.appliquer(ton, langue, n, origine);
 }
 appliquer(ton, langue, n, origine) {
 this.modifie = true;
+this.curseur = null;
 var texte = Fournil.proposerVariante(this.state.sujet.article, ton, langue, n, this.state.ecrits);
 this.pendingFocus = origine;
 this.setState({ coches: {}, ton: ton, langue: langue, n: n, propose: texte, texte: texte, attente: null, store: this.sauverBrouillon(texte) });
+}
+// Dictée (dictee.js) dans le brouillon : la phrase s'ajoute à l'endroit du curseur (sans rien effacer),
+// le compteur, la checklist et l'aperçu suivent comme pour une frappe. Second clic, Échap ou fin de phrase : arrêt.
+basculerMicro() {
+var self = this;
+if (this.dictee) { this.dictee.arreter(); return; }
+if (!this.state.sujet) return;
+this.dicte = false;
+var d = Dictee.ecouter({
+langue: this.state.lang || 'fr',
+surTexte: function (phrase) {
+var texte = String(self.state.texte || '');
+var c = self.curseur || { debut: texte.length, fin: texte.length };
+var r = Dictee.inserer(texte, c.debut, c.fin, phrase);
+self.curseur = { debut: r.curseur, fin: r.curseur };
+self.curseurApres = r.curseur;
+self.modifie = true;
+self.dicte = true;
+self.setState({ texte: r.texte, store: self.sauverBrouillon(r.texte) });
+},
+surFin: function (raison) {
+self.dictee = null;
+var message = raison || (self.dicte ? 'ajoute' : '');
+self.pendingFocus = !raison && self.dicte ? '#brouillon' : 'micro-brouillon';
+self.dicte = false;
+self.setState({ micro: { ecoute: false, message: message } });
+}
+});
+if (!d) return;
+this.dictee = d;
+this.setState({ micro: { ecoute: true, message: '' } });
 }
 choisirImage(input) {
 var self = this, fichier = input.files && input.files[0];
@@ -921,6 +1051,16 @@ var image = this.state.image;
 if (image) root.querySelectorAll('[data-image-post]').forEach(function (el) { el.src = image.dataUrl; });
 var z = root.querySelector('#brouillon');
 if (z && this.zone) { z.style.height = this.zone.hauteur; z.scrollTop = this.zone.haut; }
+// Dictée : dernière position du curseur dans le brouillon, notée quand il perd le focus (clic sur le micro).
+var self = this;
+if (z) z.addEventListener('blur', function () { self.curseur = { debut: z.selectionStart, fin: z.selectionEnd }; });
+if (z && this.pendingFocus === '#brouillon' && typeof this.curseurApres === 'number') {
+var c = this.curseurApres;
+this.pendingFocus = null; this.curseurApres = null;
+z.focus();
+try { z.setSelectionRange(c, c); } catch (e) {}
+return;
+}
 if (this.state.modale && this.pendingFocus === 'modale') {
 this.pendingFocus = null;
 var b = root.querySelector('[data-focus="modale-confirmer"]'); if (b) b.focus();
@@ -943,6 +1083,31 @@ var t = T[lang];
 var sep = lang === 'en' ? ': ' : ' : ';
 var choix = Fournil.listeChoix(st.articles, st.store.sauves);
 var enChoix = !st.chargement && !st.sujet;
+var vue = st.releve || { onglet: 'tout', feux: [] };
+var profil = st.utilisateur && st.utilisateur.profil ? st.utilisateur.profil.thematiques : [];
+var rel = Fournil.releve(st.articles, { onglet: vue.onglet, feux: vue.feux, profil: profil });
+var nomTheme = function (n) { return n ? Fournil.libelleTheme(n, lang) : t.sansTheme; };
+var cleOnglet = function (i) { return i ? 't' + i : 'tout'; };
+var ongletSel = 'tout';
+var onglets = rel.onglets.map(function (o, i) {
+var sel = o.id === rel.onglet;
+if (sel) ongletSel = cleOnglet(i);
+return { cle: cleOnglet(i), id: o.id, nom: i ? nomTheme(o.id) : t.tout, n: o.n, nUnite: o.n === 1 ? t.unite1 : t.unite, sel: String(sel), tab: sel ? '0' : '-1',
+teinte: i ? Charte.teinteTheme(o.id) : 'gris', pastilleStyle: i ? '' : HIDE };
+});
+var lignes = [];
+rel.groupes.forEach(function (g) {
+g.articles.forEach(function (a, k) {
+var feu = CHIP[a.feu] ? a.feu : 'rouge';
+var th = rel.themes(a);
+lignes.push({ groupeStyle: rel.onglet === 'tout' && k === 0 ? '' : HIDE, groupe: nomTheme(g.theme), teinte: Charte.teinteTheme(g.theme),
+groupeN: g.articles.length + ' ' + (g.articles.length === 1 ? t.unite1 : t.unite),
+chip: CHIP[feu], etat: t.feux[feu], titre: a.titre || '', source: a.source || '', score: t.score.replace('{m}', Bento.totalScore(a)),
+th1: th[0] ? nomTheme(th[0]) : '', th1Style: th[0] ? '' : HIDE, teinte1: Charte.teinteTheme(th[0]),
+th2: th[1] ? nomTheme(th[1]) : '', th2Style: th[1] ? '' : HIDE, teinte2: Charte.teinteTheme(th[1]),
+href: Bento.lienFournil(a.ref), label: t.petrir + sep + (a.titre || '') });
+});
+});
 var vueChoix = function (a) {
 var feu = CHIP[a.feu] ? a.feu : 'rouge';
 return { chip: CHIP[feu], etat: t.feux[feu], titre: a.titre || '', source: a.source || '', href: Bento.lienFournil(a.ref), label: t.petrir + sep + (a.titre || '') };
@@ -977,12 +1142,41 @@ t: t,
 chargementStyle: st.chargement ? 'margin: 0; color: var(--doux); font-weight: 600' : HIDE,
 choixStyle: enChoix ? 'display: flex; flex-direction: column; gap: 14px' : HIDE,
 introuvableStyle: enChoix && st.ref ? 'margin: 0; padding: 12px 16px; border-radius: 14px; background: var(--miel); color: var(--brun-fonce); font-weight: 600' : HIDE,
-jourTitreStyle: choix.jour.length ? 'margin: 6px 0 0; font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--cuivre)' : HIDE,
-jourStyle: choix.jour.length ? 'background: var(--creme); border: 1px solid var(--bord); border-radius: 20px; overflow: hidden' : HIDE,
+releveSur: st.articles.length ? t.releveSur.replace('{n}', st.articles.length) : '',
+releveStyle: st.articles.length ? '' : HIDE,
+onglets: onglets,
+choisirOnglet: function (e) {
+var o = onglets.filter(function (x) { return x.cle === e.currentTarget.getAttribute('data-cle'); })[0];
+if (o) self.vueReleve({ onglet: o.id, feux: vue.feux }, 'onglet-' + o.cle);
+},
+// Motif tablist : flèches (en boucle), Début et Fin ; l'onglet atteint est choisi tout de suite.
+clavierOnglets: function (e) {
+var tab = e.target.closest && e.target.closest('[data-cle]');
+var i = tab ? onglets.map(function (x) { return x.cle; }).indexOf(tab.getAttribute('data-cle')) : -1;
+if (i === -1) return;
+var cible = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: onglets.length - 1 }[e.key];
+if (cible === undefined) return;
+e.preventDefault();
+var o = onglets[(cible + onglets.length) % onglets.length];
+self.vueReleve({ onglet: o.id, feux: vue.feux }, 'onglet-' + o.cle);
+},
+filtres: rel.feux.map(function (f) { return { id: f.id, nom: t.feux[f.id], chip: CHIP[f.id], n: f.n, presse: String(f.actif) }; }),
+basculerFiltre: function (e) {
+var f = e.currentTarget.getAttribute('data-feu');
+var feux = vue.feux.indexOf(f) === -1 ? vue.feux.concat(f) : vue.feux.filter(function (x) { return x !== f; });
+self.vueReleve({ onglet: rel.onglet, feux: feux }, 'filtre-' + f);
+},
+effacerFiltres: function () { self.vueReleve({ onglet: rel.onglet, feux: [] }, 'filtre-vert'); },
+effacerStyle: vue.feux.length ? '' : HIDE,
+releveCompte: (rel.total === 1 ? t.compte1 : t.compte).replace('{n}', rel.total),
+panneauLabel: 'fo-onglet-' + ongletSel,
+listeStyle: rel.total ? '' : HIDE,
+releveVideStyle: st.articles.length && !rel.total ? '' : HIDE,
+releve: lignes,
 cotesTitreStyle: choix.cotes.length ? 'margin: 6px 0 0; font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--cuivre)' : HIDE,
 cotesStyle: choix.cotes.length ? 'background: var(--creme); border: 1px solid var(--bord); border-radius: 20px; overflow: hidden' : HIDE,
 choixVideStyle: choix.jour.length || choix.cotes.length ? HIDE : 'display: flex; flex-direction: column; gap: 12px; background: var(--creme); border: 1.5px dashed var(--bord-fort); border-radius: 20px; padding: 24px',
-choixJour: choix.jour.map(vueChoix), choixCotes: choix.cotes.map(vueChoix),
+choixCotes: choix.cotes.map(vueChoix),
 sujetStyle: st.sujet ? 'display: flex; flex-direction: column; gap: 26px' : HIDE,
 sujet: sujet,
 compteur: nombre(c.longueur, lang) + ' / ' + nombre(c.max, lang) + ' ' + t.caracteres + (c.enTrop ? sep + nombre(c.enTrop, lang) + ' ' + t.enTrop : ''),
@@ -993,6 +1187,12 @@ attenteStyle: att ? 'display: flex; flex-wrap: wrap; gap: 10px; align-items: cen
 attenteTexte: attenteTexte,
 texte: st.texte, texteNet: String(st.texte || '').trim(),
 desactive: vide ? 'disabled' : '',
+micro: (function () {
+var m = st.micro || {};
+var dispo = typeof Dictee !== 'undefined' && Dictee.disponible();
+return { style: dispo ? '' : HIDE, presse: String(!!m.ecoute), statut: m.ecoute ? t.microEcoute : m.message ? (t.microMessages[m.message] || t.microMessages.autre) : '' };
+})(),
+basculerMicro: function () { self.basculerMicro(); },
 image: (function () {
 var im = st.image;
 return { classe: im ? 'est-jointe' : '', aideStyle: im || st.erreurImage ? HIDE : '', style: im ? '' : HIDE, modaleStyle: im ? 'max-height: 30vh; object-fit: contain' : HIDE, altStyle: im ? '' : HIDE, retirerStyle: im ? '' : HIDE,

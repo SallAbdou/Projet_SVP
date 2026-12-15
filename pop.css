@@ -1,0 +1,386 @@
+/* Direction « Fournée pop », chargée en dernier par chaque page.
+   Le pain reste l'identité : un lever de soleil de boulangerie (farine, beurre, blé, croûte dorée, croûte grillée)
+   et une encre de croûte brûlée qui dessine tout, comme un autocollant : trait épais, ombre pleine décalée.
+   Titres en Sniglet (ronds comme une miche), texte en Nunito.
+   Signature : la tranche de pain de l'accueil, mie et croûte, où Miette attend avec la fournée du jour autour d'elle.
+   Les rendus en JS posent beaucoup de styles en ligne, d'où des !important ciblés.
+   Aucune couleur en dur : uniquement les variables de charte.css (tests/couleurs.test.js). */
+
+:root{
+  --police-titre:'Sniglet','Arial Rounded MT Bold','Trebuchet MS',sans-serif;
+  --police-texte:'Nunito','Segoe UI',system-ui,sans-serif;
+  --police-logo:'Fraunces',Georgia,serif;
+  --police-chiffres:var(--police-texte);
+  --encre:var(--texte);
+  --trait-pop:2.5px;
+  --contour-glace-s:1.6px 0 0 var(--encre),1.48px .61px 0 var(--encre),1.13px 1.13px 0 var(--encre),.61px 1.48px 0 var(--encre),0 1.6px 0 var(--encre),-.61px 1.48px 0 var(--encre),-1.13px 1.13px 0 var(--encre),-1.48px .61px 0 var(--encre),-1.6px 0 0 var(--encre),-1.48px -.61px 0 var(--encre),-1.13px -1.13px 0 var(--encre),-.61px -1.48px 0 var(--encre),0 -1.6px 0 var(--encre),.61px -1.48px 0 var(--encre),1.13px -1.13px 0 var(--encre),1.48px -.61px 0 var(--encre);
+  --ombre-pop-s:2px 2px 0 var(--encre);
+  --ombre-pop:4px 4px 0 var(--encre);
+  --ombre-pop-l:7px 7px 0 var(--encre);
+  --rayon-pop:22px;
+  --lever:linear-gradient(155deg,var(--pop-beurre) 0%,var(--pop-ble) 40%,var(--pop-croute) 75%,var(--pop-grille) 100%);
+  --contour-glace:3.5px 0 0 var(--encre),3.23px 1.34px 0 var(--encre),2.47px 2.47px 0 var(--encre),1.34px 3.23px 0 var(--encre),0 3.5px 0 var(--encre),-1.34px 3.23px 0 var(--encre),-2.47px 2.47px 0 var(--encre),-3.23px 1.34px 0 var(--encre),-3.5px 0 0 var(--encre),-3.23px -1.34px 0 var(--encre),-2.47px -2.47px 0 var(--encre),-1.34px -3.23px 0 var(--encre),0 -3.5px 0 var(--encre),1.34px -3.23px 0 var(--encre),2.47px -2.47px 0 var(--encre),3.23px -1.34px 0 var(--encre);
+}
+
+/* ——— Typographie ——— */
+html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+body{font-family:var(--police-texte)}
+h1,h2,h3{font-family:var(--police-titre);font-weight:800;letter-spacing:0}
+.sur-titre,[style*="text-transform:uppercase"],[style*="text-transform: uppercase"]{text-transform:none!important;letter-spacing:0!important}
+
+/* ——— Boutons : autocollants qui se soulèvent au survol et s'enfoncent à l'appui ——— */
+.bouton,.bouton-secondaire,.entete-qr,.chat-lanceur{border:var(--trait-pop) solid var(--encre)!important;box-shadow:var(--ombre-pop);font-weight:800;transition:transform .12s ease,box-shadow .12s ease,background-color .12s ease}
+.bouton{background:var(--pop-grille);color:var(--texte)}
+.bouton:hover{background:var(--pop-croute);color:var(--texte)}
+.bouton-secondaire{background:var(--creme);color:var(--texte)}
+.bouton-secondaire:hover{background:var(--pop-beurre);color:var(--texte)}
+:is(.bouton,.bouton-secondaire,.entete-qr,.chat-lanceur):hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--encre)}
+:is(.bouton,.bouton-secondaire,.entete-qr,.chat-lanceur):active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--encre)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+
+/* ——— En-tête : bande de farine pleine largeur, soulignée à l'encre ——— */
+.entete{position:relative;isolation:isolate;padding-block:12px}
+.entete::before{content:"";position:absolute;z-index:-1;inset:0 calc(50% - 50vw);background:var(--creme);border-bottom:3px solid var(--encre)}
+/* Logo : Miette seule, à l'encre comme sur l'accueil, puis « Ton pAIn quotidien » sur une ligne en Sniglet à l'encre ;
+   « pAIn » glacé et penché comme le « tout chaud. » du héros (contour d'encre à l'échelle du logo), « AI » en croûte. */
+.logo{gap:10px}
+/* Miette du logo : dessin de l'accueil, bras et jambes fins à l'encre, bras gauche levé, coucou à droite. */
+.logo-miette{flex:none;display:block;width:72px;height:auto;overflow:visible}
+.lg-mie{fill:var(--pain-haut);stroke:var(--encre);stroke-width:4;stroke-linejoin:round}
+.lg-membre{fill:none;stroke:var(--encre);stroke-width:5.5;stroke-linecap:round}
+.lg-grigne{fill:none;stroke:var(--pain-grigne);stroke-width:5;stroke-linecap:round}
+.lg-trait{fill:var(--encre)}
+.lg-reflet{fill:var(--creme)}
+.lg-sourire{fill:none;stroke:var(--encre);stroke-width:3.5;stroke-linecap:round}
+.lg-joue{fill:color-mix(in srgb,var(--braise-vive) 45%,transparent)}
+.lg-ombre{fill:color-mix(in srgb,var(--encre) 16%,transparent)}
+/* Animation (une boucle de 1,6 s) : petit saut avec écrasement, ombre qui rétrécit, bras gauche qui se lève, coucou, clignement. */
+.lg-saut{transform-box:fill-box;transform-origin:50% 100%;--lg-anim:lg-saut 1.6s ease-in-out infinite}
+.lg-ombre{transform-box:fill-box;transform-origin:center;--lg-anim:lg-ombre 1.6s ease-in-out infinite}
+.lg-bras-g{transform-box:fill-box;transform-origin:100% 100%;--lg-anim:lg-bras-g 1.6s ease-in-out infinite}
+.lg-bras-d{transform-box:fill-box;transform-origin:0% 100%;--lg-anim:lg-coucou .8s ease-in-out infinite alternate}
+.lg-oeil{transform-box:fill-box;transform-origin:center;--lg-anim:miette-cligne 5s infinite}
+.lg-anime{animation:var(--lg-anim)}
+@keyframes lg-saut{0%,80%,100%{transform:none}15%{transform:scale(1.05,.93)}40%{transform:translateY(-7px) scale(.97,1.04)}62%{transform:scale(1.04,.95)}}
+@keyframes lg-ombre{0%,80%,100%{transform:none}40%{transform:scale(.72);opacity:.6}}
+@keyframes lg-bras-g{0%,80%,100%{transform:none}40%{transform:rotate(16deg)}}
+@keyframes lg-coucou{from{transform:rotate(-20deg)}to{transform:rotate(14deg)}}
+/* Mode accessibilité (case Animations décochée, ou réduction des animations du système sans les forcer) :
+   Miette reste fixe, et ne s'anime qu'au survol de la souris ou au focus clavier du logo
+   (le !important passe devant « html[data-animations="off"] * » de charte.css). */
+html[data-animations="off"] .logo:is(:hover,:focus-visible) .lg-anime{animation:var(--lg-anim)!important}
+@media (prefers-reduced-motion:reduce){
+  html:not([data-animations="on"]) .logo:not(:hover):not(:focus-visible) .lg-anime{animation:none}
+}
+.logo-marque{font-family:var(--police-titre);font-weight:800;font-size:25px;line-height:1;white-space:nowrap;color:var(--encre)}
+.logo-pain{display:inline-block;color:var(--creme);rotate:-2deg;text-shadow:var(--contour-glace-s),0 3px 0 var(--encre)}
+.logo-ia{color:var(--pop-croute)}
+.langues{background:var(--creme);border:2px solid var(--encre);padding:3px}
+.langues button{color:var(--texte);font-weight:800}
+.langues button[aria-pressed="true"]{background:var(--texte);color:var(--creme)}
+.entete-qr{background:var(--pop-beurre);color:var(--texte)}
+.entete .lien{padding:0 16px;border-radius:999px;color:var(--texte);font-weight:800;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+/* Boutons de l'en-tête dans la police du logo, pour que toute la bande parle la même langue. */
+.entete :is(.lien,.langues button){font-family:var(--police-titre);font-weight:800}
+/* En Sniglet gras, les capitales se bouchent : « fr / en » en minuscules, un peu plus grands et espacés. */
+.entete .langues button{font-size:17px;letter-spacing:.02em;text-transform:lowercase}
+/* « QR code » garde ses capitales : en Sniglet gras le Q et le R se bouchent, d'où la police du texte. */
+.entete .entete-qr{font-family:var(--police-texte);font-weight:900}
+/* Header compact sur ordinateur : 56 px de haut. Le mobile garde ses tailles (règles max-width:640px plus bas). */
+@media (min-width:641px){
+  .entete{padding-block:6px}
+  .logo-miette{width:50px}
+  .logo-marque{font-size:26px}
+  .entete :is(.lien,.entete-qr){min-height:36px}
+  .entete .langues button{min-height:30px}
+}
+
+/* ——— Cartes du parcours (connexion, questionnaire, compte) ——— */
+.carte{border:var(--trait-pop) solid var(--encre);border-radius:28px;box-shadow:var(--ombre-pop-l);background:var(--creme)}
+.titre{font-weight:800}
+.champ input[type=text],.champ input[type=email],.champ input[type=password]{border:2px solid var(--encre);border-radius:14px}
+.choix label{border:2px solid var(--encre);border-radius:16px;font-weight:700}
+.choix label:has(input:checked){background:var(--pop-beurre);border-color:var(--encre);box-shadow:var(--ombre-pop-s)}
+.progression-barre{height:14px;border:2px solid var(--encre);background:var(--creme)}
+.progression-barre span{background:var(--pop-grille)}
+.mention-demo{border:2px dashed var(--encre)}
+
+/* ——— Accueil : le lever de soleil du fournil ——— */
+.contenu:has(.heros){padding-top:0}
+.heros{position:relative;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:40px;min-height:min(820px,calc(100vh - 84px));padding:48px 0 64px;
+  border-image:var(--lever) fill 0//0 100vmax}
+.heros-texte{gap:22px}
+.heros .sur-titre{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;padding:8px 18px 8px 14px;border:var(--trait-pop) solid var(--encre);border-radius:999px;background:var(--creme);box-shadow:var(--ombre-pop-s);color:var(--texte);font-size:15px;font-weight:800}
+.heros .sur-titre::before{content:"✦" / "";color:var(--braise);font-size:16px}
+.heros h1{font-size:clamp(42px,4.6vw,70px);line-height:1.06;color:var(--texte);text-wrap:balance}
+.mot-chaud{display:inline-block;margin-top:.12em;color:var(--creme);rotate:-2deg;text-shadow:var(--contour-glace),0 8px 0 var(--encre)}
+.heros .chapo{color:var(--texte);font-size:18px;font-weight:600;line-height:1.6;max-width:50ch}
+.heros .actions{gap:16px}
+.heros .bouton{min-height:56px;padding:0 30px;font-size:17px;background:var(--pop-bouton);color:var(--pop-bouton-texte)}
+.heros .bouton:hover{background:var(--pop-bouton-fonce);color:var(--pop-bouton-texte)}
+/* Boutons du héros dans la police du logo ; sur l'orange, le texte prend un contour d'encre (comme « pAIn » du logo) pour ressortir. */
+.heros :is(.bouton,.lien){font-family:var(--police-titre);font-weight:800}
+.heros .bouton{text-shadow:var(--contour-glace-s),0 2px 0 var(--encre)}
+.heros .actions .lien{min-height:56px;padding:0 26px;border:var(--trait-pop) solid var(--encre);border-radius:999px;background:var(--creme);color:var(--texte);font-weight:800;text-decoration:none;box-shadow:var(--ombre-pop);transition:transform .12s ease,box-shadow .12s ease}
+.heros .actions .lien:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--encre);background:var(--pop-beurre)}
+.garanties{list-style:none;margin:26px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
+.garanties li{display:inline-flex;align-items:center;gap:9px;padding:6px 16px 6px 6px;border-radius:999px;background:color-mix(in srgb,var(--creme) 72%,transparent);font-size:15px;font-weight:700;color:var(--texte)}
+.garanties li::before{content:"✓" / "";flex:none;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--texte);color:var(--pop-beurre);font-size:13px;font-weight:900}
+
+/* La tranche de pain : mie de farine, croûte dorée, trait d'encre. Miette au milieu, la fournée autour. */
+.apercu{position:relative;gap:10px;container:apercu/inline-size}
+/* Hauteur fixe : la place autour de Miette ne rétrécit jamais, les autocollants gardent leur taille.
+   Le cercle a son centre à 335 px : 01 et 02 posés sur son bord en haut, 03 à la hauteur de Miette, à sa droite.
+   --miette-x est le centre de Miette et du cercle. */
+.apercu-scene{position:relative;display:block;width:min(100%,600px);height:660px;margin:0 auto;--miette-x:calc(86% - 248px)}
+.apercu-scene::before{content:"";position:absolute;left:calc(var(--miette-x) - 42%);width:84%;top:335px;aspect-ratio:1;translate:0 -50%;border-radius:47% 53% 50% 50% / 52% 50% 50% 48%;border:3px solid var(--encre);
+  background:radial-gradient(circle at 30% 38%,var(--pop-mie) 0 3%,transparent 3.4%),radial-gradient(circle at 66% 30%,var(--pop-mie) 0 2.2%,transparent 2.6%),radial-gradient(circle at 72% 68%,var(--pop-mie) 0 3.4%,transparent 3.8%),radial-gradient(circle at 36% 74%,var(--pop-mie) 0 2%,transparent 2.4%),radial-gradient(circle at 50% 45%,var(--pop-farine) 0 60%,var(--pop-mie) 100%);
+  box-shadow:inset 0 0 0 16px var(--pop-croute),inset 0 0 0 18.5px var(--encre),var(--ombre-pop-l)}
+.apercu-scene::after{content:"✦" / "";position:absolute;top:498px;left:calc(var(--miette-x) + 172px);font-size:34px;line-height:1;color:var(--creme);text-shadow:var(--contour-glace)}
+/* Une deuxième étoile dans le vide au-dessus du cercle : entre 01 et 02, et dès 1360 px (01 descend) entre le titre et le haut du cercle. */
+.apercu-etoile{position:absolute;top:30px;left:calc(100% - 275px);font-size:34px;line-height:1;color:var(--creme);text-shadow:var(--contour-glace);pointer-events:none}
+/* Une étoile entre le titre et l'autocollant 01 (au-delà de 1360 px, c'est l'étoile ::after) ; dès 1350 px, à mi-chemin entre « prête à » et 01. */
+.apercu-etoile-titre{display:none}
+@media (min-width:1300px) and (max-width:1349.98px){.apercu-etoile-titre{display:block;left:calc(30.4vw - 590px);top:176px}}
+@media (min-width:1350px) and (max-width:1359.98px){.apercu-etoile-titre{display:block;left:-201px;top:142px}}
+/* Miette passe devant tout : aucun autocollant ne la recouvre, même en flottant. */
+.miette-accueil{position:absolute;z-index:3;left:var(--miette-x);top:355px;width:40%;translate:-50% -50%;gap:0}
+.miette-grande{width:100%}
+/* Les yeux : un reflet de mie claire, un clignement toutes les 5 s, et ils suivent
+   le pointeur (index.html). Coupés avec les animations. */
+.miette-reflet{fill:var(--creme)}
+.miette-yeux{transition:transform .2s ease-out}
+.miette-oeil{transform-box:fill-box;transform-origin:center;animation:miette-cligne 5s infinite}
+.miette-oeil+.miette-oeil{animation-delay:.02s}
+@keyframes miette-cligne{0%,92%,98%,100%{transform:none}95%{transform:scaleY(.1)}}
+@media (prefers-reduced-motion:reduce){html:not([data-animations="on"]) .miette-oeil{animation:none}html:not([data-animations="on"]) .miette-yeux{transition:none}}
+.miette-ombre{fill:color-mix(in srgb,var(--encre) 16%,transparent)}
+/* Miette passe à l'encre, comme tout le reste : contour épais, membres dessinés au même trait. */
+.miette-mie{stroke:var(--encre);stroke-width:4}
+.miette-membre{stroke:var(--encre);stroke-width:5.5}
+.chat-tete .miette-mie{stroke-width:5}
+.miette-bulle{position:absolute;bottom:92%;left:50%;right:auto;translate:-50% -24px;rotate:-2deg;background:var(--creme);border:var(--trait-pop) solid var(--encre);border-radius:16px;box-shadow:var(--ombre-pop-s);font-size:14px;font-weight:800;white-space:nowrap}
+.miette-bulle::after{background:var(--creme);border-right:var(--trait-pop) solid var(--encre);border-bottom:var(--trait-pop) solid var(--encre)}
+/* Le ticket se défait : chaque news devient un autocollant posé sur le bord de la tranche. */
+.ticket{display:contents}
+.ticket-liste{display:contents}
+.ticket-ligne{position:absolute;z-index:2;width:238px;scale:.85;padding:12px 16px 12px 12px;gap:12px;align-items:flex-start;background:var(--creme);border:var(--trait-pop) solid var(--encre)!important;border-radius:18px;box-shadow:var(--ombre-pop);animation:pop-flotte 5s ease-in-out infinite}
+.ticket-ligne:nth-child(1){top:0;left:calc(-4% - 7px);rotate:-4deg}
+.ticket-ligne:nth-child(2){top:5px;right:-4%;rotate:3deg;animation-delay:-1.6s}
+.ticket-ligne:nth-child(3){top:calc(355px - 106px);right:-9%;rotate:3deg;animation-delay:-3.2s}
+/* Les trois autocollants touchent le bord du cercle ; 01 se tient juste à droite de la fin du titre. La première ligne du titre
+   s'allonge entre 1230 et 1360 px, d'où des paliers ; au-delà, il y a la place de le faire sortir du cercle et descendre. */
+@media (min-width:861px){.ticket-ligne:nth-child(1){left:calc(-14% - 7px)}}
+@media (min-width:1230px){.ticket-ligne:nth-child(1){left:calc(-8% - 7px)}}
+@media (min-width:1300px){.ticket-ligne:nth-child(1){left:calc(-4% - 7px)}}
+/* 1360 px et plus : l'autocollant 01 se colle aux fins de ligne « à » et « en », à 10 px de « L'actu IA, ».
+   Le titre grossit avec la fenêtre (4,6vw) puis se fige à 70 px vers 1520 px : le décalage suit en ligne droite, puis se fige aussi. */
+@media (min-width:1360px){.apercu-etoile{left:calc(var(--miette-x) - 110px);top:40px}
+  .ticket-ligne:nth-child(1){left:calc(clamp(-240px,calc(25.625vw - 586px),-199px) + 25px + clamp(0px,calc(311px - 21.6vw),16px));top:48px}
+  /* L'étoile se pose juste après le « à » de « prête à », dans le creux avant l'autocollant 01 ; même logique de suivi du titre. */
+  .apercu-scene::after{bottom:auto;left:clamp(-319px,calc(19.375vw - 582.5px),-288px);top:clamp(126px,calc(202px - 5vw),134px)}}
+.ticket-rang{flex:none;display:inline-grid;place-items:center;width:36px;height:36px;padding:0;border-radius:50%;border:2px solid var(--encre);background:var(--pop-ble);font-family:var(--police-titre);font-size:14px;color:var(--texte)}
+.ticket-ligne:nth-child(1) .ticket-rang{background:var(--pop-grille)}
+.ticket-titre{font-weight:800;font-size:14.5px;line-height:1.3}
+.ticket-meta{font-size:12.5px;font-weight:600;color:var(--texte-2)}
+/* Coupure de journal : chaque autocollant devient un bout de une. Papier journal, bandeau « Ton pAIn quotidien »
+   et numéro en tête sur un double filet, titre en Fraunces (serif de presse), source et score sous un filet fin. */
+.ticket-ligne{flex-direction:column;align-items:stretch;gap:7px;padding:9px 14px 11px;border-radius:3px;
+  background:color-mix(in srgb,var(--creme) 82%,var(--th-gris-fond))}
+.ticket-ligne .ticket-rang,.ticket-ligne:nth-child(1) .ticket-rang{display:flex;align-items:baseline;gap:4px;width:auto;height:auto;padding:0 0 5px;border:0;border-bottom:3px double var(--encre);border-radius:0;background:none;
+  font-family:var(--police-logo);font-weight:800;font-size:11.5px;line-height:1;color:var(--texte)}
+.ticket-ligne .ticket-rang::before{content:"N°"}
+.ticket-ligne .ticket-rang::after{content:"Ton pAIn quotidien";order:-1;margin-right:auto;letter-spacing:.01em}
+.ticket-ligne .ticket-titre{font-family:var(--police-logo);font-weight:800;font-size:15.5px;line-height:1.2;letter-spacing:-.005em}
+.ticket-ligne .ticket-meta{padding-top:6px;border-top:1px solid color-mix(in srgb,var(--encre) 35%,transparent);justify-content:center;text-align:center}
+.ticket-ligne .ticket-meta>.puce+span{flex-basis:100%}
+@keyframes pop-flotte{0%,100%{translate:0 0}50%{translate:0 -7px}}
+@media (prefers-reduced-motion:reduce){html:not([data-animations="on"]) .ticket-ligne{animation:none}}
+.apercu-legende{color:var(--texte);font-weight:600;font-size:14px;text-align:center}
+/* Sous le cercle de Miette, centrée sur lui (même largeur, même centre : --miette-x = 86 % - 248 px), remontée contre le cercle. */
+.apercu-legende{width:84%;margin:-80px 0 0 calc(44% - 248px);text-wrap:balance}
+
+/* ——— Bandeau des sources : un auvent de croûte brûlée, les noms défilent en pastilles de beurre ——— */
+.sources{display:flex;align-items:center;gap:28px;padding:22px 0;border-image:linear-gradient(var(--texte),var(--texte)) fill 0//0 100vmax;color:var(--panneau-texte)}
+.sources-titre{flex:0 0 auto;max-width:260px;font-size:20px;line-height:1.2;color:var(--panneau-texte)}
+.sources-piste{flex:1 1 auto;min-width:0;display:flex;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,var(--texte) 8%,var(--texte) 92%,transparent);mask-image:linear-gradient(90deg,transparent,var(--texte) 8%,var(--texte) 92%,transparent)}
+.sources-liste{flex:none;display:flex;gap:14px;margin:0;padding:6px 14px 10px 0;list-style:none;animation:pop-defile 30s linear infinite}
+.sources-liste li{flex:none;padding:8px 18px;border-radius:999px;border:2px solid var(--pop-beurre);background:var(--pop-beurre);color:var(--texte);font-weight:800;white-space:nowrap;box-shadow:3px 3px 0 var(--pop-croute)}
+.sources-liste li:nth-child(even){background:var(--pop-croute);border-color:var(--pop-croute);box-shadow:3px 3px 0 var(--pop-beurre)}
+.sources-piste:hover .sources-liste{animation-play-state:paused}
+@keyframes pop-defile{to{transform:translateX(-100%)}}
+html[data-animations="off"] .sources-liste[aria-hidden="true"]{display:none}
+html[data-animations="off"] .sources-liste{flex-wrap:wrap;flex-shrink:1}
+@media (prefers-reduced-motion:reduce){
+  html:not([data-animations="on"]) .sources-liste{animation:none;flex-wrap:wrap;flex-shrink:1}
+  html:not([data-animations="on"]) .sources-liste[aria-hidden="true"]{display:none}
+}
+
+/* ——— Comment ça marche : trois fiches recette posées de travers ——— */
+.contenu>section[aria-labelledby="etapes-t"]{margin-top:72px}
+.section-titre{font-size:clamp(30px,3.4vw,46px);font-weight:800;margin:0 0 28px}
+.etapes{gap:28px}
+.etape{position:relative;overflow:visible;padding:58px 28px 28px;gap:12px;background:var(--pop-ble);border:var(--trait-pop) solid var(--encre);border-radius:var(--rayon-pop);box-shadow:var(--ombre-pop-l);rotate:-1.2deg}
+.etape:nth-child(2){background:var(--pop-croute);rotate:1deg}
+.etape:nth-child(3){background:var(--pop-grille);rotate:-.6deg}
+/* Numéro : carré crème posé à cheval sur le haut de la carte, centré */
+.etape-num{position:absolute;top:-24px;left:50%;translate:-50% 0;width:66px;height:66px;rotate:-8deg;border:var(--trait-pop) solid var(--encre);background:var(--creme);box-shadow:var(--ombre-pop);color:var(--texte);font-family:var(--police-titre);font-size:32px}
+.etape:nth-child(2) .etape-num{rotate:6deg}
+.etape:nth-child(3) .etape-num{rotate:-4deg}
+.etape h3{font-size:27px;text-align:center}
+.etape p{color:var(--texte);font-weight:700;font-size:17px;line-height:1.55}
+
+/* ——— FAQ : une seule carte, questions séparées par des pointillés ——— */
+.faq{margin-top:88px}
+.faq-liste{border:var(--trait-pop) solid var(--encre);border-radius:var(--rayon-pop);background:var(--creme);box-shadow:var(--ombre-pop-l);padding:4px 26px}
+.faq-item{border-bottom:2px dashed var(--bord-fort)}
+.faq-item:last-child{border-bottom:0}
+.faq-item summary{font-weight:800}
+.faq-chevron{width:34px;height:34px;padding:6px;border-radius:50%;border:2px solid var(--encre);background:var(--pop-beurre)}
+.faq-item[open] .faq-chevron{background:var(--pop-grille)}
+
+/* ——— Encart final : le four dans une fournée dorée ——— */
+.fin{margin-top:88px;padding:48px 32px;background:var(--lever);border:3px solid var(--encre);border-radius:36px;box-shadow:var(--ombre-pop-l)}
+.fin .section-titre{font-size:clamp(30px,3.6vw,50px);text-wrap:balance}
+.fin .bouton{background:var(--creme);min-height:56px;padding:0 30px;font-size:17px}
+.fin .bouton:hover{background:var(--pop-beurre)}
+.fin-four{filter:drop-shadow(5px 5px 0 var(--encre))}
+.pied{border-top:0}
+.pied-encadres .bouton-secondaire{box-shadow:var(--ombre-pop-s)}
+
+/* ——— Miette au guichet (chat) ——— */
+.chat-lanceur{background:var(--pop-beurre);color:var(--texte)}
+.chat-tete{background:var(--creme);border:2px solid var(--encre)}
+.chat{border:3px solid var(--encre);border-radius:24px;box-shadow:var(--ombre-pop-l)}
+.chat-barre{background:var(--pop-ble);color:var(--texte);border-bottom:3px solid var(--encre)}
+.chat-nom p{color:var(--texte-2);font-weight:600}
+.chat-fermer{color:var(--texte)}
+.chat-fermer:hover{background:color-mix(in srgb,var(--encre) 12%,transparent)}
+.chat-msg-miette{background:var(--creme);border:2px solid var(--encre)}
+.chat-msg-toi{background:var(--pop-grille);color:var(--texte);border:2px solid var(--encre);font-weight:600}
+.chat-suggestion{border:2px solid var(--encre);border-radius:16px}
+.chat-suggestion:hover{background:var(--pop-beurre);border-color:var(--encre)}
+
+/* ——— Accueil sur tablette et téléphone : la tranche au-dessus, la fournée en pile dessous ——— */
+@media (max-width:860px){
+  .heros{grid-template-columns:minmax(0,1fr)!important;min-height:0;padding:32px 0 48px;gap:36px}
+  .sources{flex-direction:column;align-items:stretch;gap:14px}
+  .sources-titre{max-width:none;font-size:18px}
+  .etape,.etape:nth-child(2),.etape:nth-child(3){rotate:none}
+  .etapes{row-gap:48px}
+}
+/* Quand la scène n'a plus la place de garder les autocollants à taille fixe autour de Miette sans qu'ils se touchent, elle passe en pile. */
+@container apercu (max-width:479px){
+  .apercu-scene{aspect-ratio:auto;height:auto;width:100%;max-width:520px;display:flex;flex-direction:column;align-items:stretch;gap:16px}
+  .apercu-scene::before,.apercu-scene::after,.apercu-etoile{display:none}
+  .apercu-legende{width:auto;margin:0}
+  .miette-accueil{position:static;translate:none;width:auto;align-self:center;flex-direction:column;align-items:center;gap:12px}
+  .miette-bulle{position:relative;bottom:auto;left:auto;right:auto;translate:none;rotate:none}
+  .miette-grande{width:190px;padding:22px;border-radius:50%;border:3px solid var(--encre);background:radial-gradient(circle at 50% 45%,var(--pop-farine) 0 60%,var(--pop-mie) 100%);box-shadow:inset 0 0 0 12px var(--pop-croute),inset 0 0 0 14.5px var(--encre),var(--ombre-pop)}
+  .ticket-ligne{position:static;rotate:none;scale:none;width:auto}
+  .ticket-ligne{animation:none}
+  .ticket-ligne:nth-child(1){rotate:-1.5deg}.ticket-ligne:nth-child(2){rotate:1deg}.ticket-ligne:nth-child(3){rotate:-1deg}
+}
+/* Sur une seule colonne, en dessous de 700 px, le cercle n'a plus la place pour Miette et l'autocollant côte à côte : même pile. */
+@media (max-width:700px){
+  .apercu-scene{aspect-ratio:auto;height:auto;width:100%;max-width:520px;display:flex;flex-direction:column;align-items:stretch;gap:16px}
+  .apercu-scene::before,.apercu-scene::after,.apercu-etoile{display:none}
+  .apercu-legende{width:auto;margin:0}
+  .miette-accueil{position:static;translate:none;width:auto;align-self:center;flex-direction:column;align-items:center;gap:12px}
+  .miette-bulle{position:relative;bottom:auto;left:auto;right:auto;translate:none;rotate:none}
+  .miette-grande{width:190px;padding:22px;border-radius:50%;border:3px solid var(--encre);background:radial-gradient(circle at 50% 45%,var(--pop-farine) 0 60%,var(--pop-mie) 100%);box-shadow:inset 0 0 0 12px var(--pop-croute),inset 0 0 0 14.5px var(--encre),var(--ombre-pop)}
+  .ticket-ligne{position:static;rotate:none;scale:none;width:auto}
+  .ticket-ligne{animation:none}
+  .ticket-ligne:nth-child(1){rotate:-1.5deg}.ticket-ligne:nth-child(2){rotate:1deg}.ticket-ligne:nth-child(3){rotate:-1deg}
+}
+@media (max-width:640px){
+  .logo{gap:8px}
+  .logo-miette{width:56px}
+  .logo-marque{font-size:18px}
+  .heros h1{font-size:clamp(34px,9.4vw,44px)}
+  .heros .chapo{font-size:16px}
+  .miette-bulle{white-space:normal}
+  .fin{padding:32px 18px;border-radius:28px}
+}
+
+/* ═══════════ Application (comptoir, fournée, fournil, garde-manger, vitrine, profil) ═══════════ */
+/* Menu latéral : une planche à pain, la page courante en pastille de beurre. */
+[data-nav]{background:var(--creme)!important;border-right:3px solid var(--encre)!important}
+.pq-nav-logo{border:var(--trait-pop) solid var(--encre);border-radius:14px;box-shadow:var(--ombre-pop-s)}
+.pq-nav-tagline{color:var(--texte-2)!important;font-weight:700}
+[data-nav-liens] a{border-radius:999px!important;border:2px solid transparent!important;font-weight:700!important;color:var(--texte)!important;transition:background-color .12s ease,transform .12s ease}
+[data-nav-liens] a:hover{background:var(--pop-mie)!important}
+[data-nav-liens] a[aria-current="page"]{background:var(--pop-beurre)!important;border-color:var(--encre)!important;box-shadow:var(--ombre-pop-s)!important;font-weight:800!important}
+[data-nav] [role="group"]{background:var(--creme)!important;border:2px solid var(--encre)!important;border-radius:999px!important;padding:3px!important}
+[data-nav] [role="group"] button{border-radius:999px!important;font-weight:800!important;color:var(--texte)!important;background:transparent!important}
+[data-nav] [role="group"] button[aria-pressed="true"]{background:var(--texte)!important;color:var(--creme)!important}
+[data-nav] [data-logout]{border:2px solid var(--encre)!important;border-radius:999px!important;box-shadow:var(--ombre-pop-s);font-weight:800!important;color:var(--texte)!important}
+[data-nav]+main h1{font-size:clamp(34px,3vw,46px)!important}
+
+/* Commandes : même autocollant que l'accueil, les couleurs imposées (Pétrir, Lire, LinkedIn) restent les leurs. */
+:is(.btn-tout,.fo-btn,.btn-action,.btn-ligne,.btn-plein,.toast-lien,.pq-nav-menu),main button[style*="border-radius:999px"],main a[style*="border-radius:999px"]{border:2px solid var(--encre)!important;box-shadow:var(--ombre-pop-s)!important;font-weight:800!important;color:var(--texte)}
+:is(.btn-tout,.fo-btn,.btn-action,.btn-ligne,.btn-plein):hover{background:var(--pop-beurre)!important;color:var(--texte)!important}
+.btn-petrir{border-radius:999px!important;box-shadow:var(--ombre-pop-s)!important;font-weight:800!important}
+.act{border:2px solid var(--encre)!important;border-radius:12px!important}
+.act:hover{background:var(--pop-beurre)!important}
+.mep{border:2px solid var(--encre)!important;border-radius:16px!important}
+.mep[aria-pressed="true"]{background:var(--pop-beurre)!important;box-shadow:var(--ombre-pop-s)!important}
+input[type=text],input[type=email],input[type=password],input[type=search],textarea,select,.fo-select{border:2px solid var(--encre)!important;border-radius:14px!important}
+
+/* Surfaces : fiches posées sur le plan de travail. */
+.tile:not([data-cachee="true"]),.fo-carte,.jeu-encart,.fo-post,.fo-tuile,.fo-courbe-bloc,.fo-li-profil,.jauges,.jeu-jauges,.boite{border:var(--trait-pop) solid var(--encre)!important;border-radius:var(--rayon-pop)!important;box-shadow:var(--ombre-pop)!important}
+main section[style*="background:var(--creme)"],main div[style*="background:var(--creme)"][style*="border-radius"]{border:var(--trait-pop) solid var(--encre)!important;box-shadow:var(--ombre-pop)!important;border-radius:var(--rayon-pop)!important}
+.news-title,.tile-title{font-family:var(--police-titre)!important;font-weight:800!important}
+.jauge-piste{height:10px!important;border:1.5px solid var(--encre);background:var(--creme)!important;border-radius:999px!important}
+.jauge-plein{background:var(--pop-grille)!important;border-radius:999px!important}
+.etiquette-source,.etiquette-theme{border:1.5px solid var(--encre)!important;font-weight:700!important}
+
+/* La fournée : chaque dos de carte est un ticket de boulangerie, on tire son numéro et on attend son tour.
+   Tickets droits et calés sur la grille, pour un rendu net. La rareté se lit à la couleur du papier, au trait du contour (pointillé, plein, double, double épais) et à
+   l'étiquette, pas seulement à la couleur. Encoches et talons sont du décor (aria-hidden dans le gabarit). */
+.bento:not(.editing) .tile[data-cachee="true"]{padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;overflow:visible!important}
+.jeu-dos{position:relative;overflow:visible!important;isolation:isolate;justify-content:center!important;gap:6px!important;padding:18px 58px!important;border-radius:14px!important;color:var(--texte)!important;box-shadow:var(--ombre-pop)!important;outline:2px dashed color-mix(in srgb,var(--encre) 55%,transparent);outline-offset:-14px;transition:transform .15s ease,box-shadow .15s ease}
+.jeu-dos:hover{transform:translate(-3px,-3px);box-shadow:8px 8px 0 var(--encre)!important}
+.jeu-dos:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--encre)!important}
+.jeu-dos[data-rarete="mie"]{background:var(--pop-farine)!important;border:var(--trait-pop) dashed var(--encre)!important}
+.jeu-dos[data-rarete="croute"]{background:var(--pop-ble)!important;border:var(--trait-pop) solid var(--encre)!important}
+.jeu-dos[data-rarete="doree"]{background:var(--pop-croute)!important;border:6px double var(--encre)!important}
+.jeu-dos[data-rarete="maillard"]{background:var(--pop-grille)!important;border:8px double var(--encre)!important}
+/* Encoches : un rond couleur de page, coupé en deux pour ne garder que la moitié dans le ticket. */
+.jeu-dos::before,.jeu-dos::after{content:"";position:absolute;z-index:3;top:50%;width:34px;height:34px;margin-top:-17px;border-radius:50%;background:var(--fond);border:var(--trait-pop) solid var(--encre)}
+.jeu-dos::before{left:-20px;clip-path:inset(0 0 0 50%)}
+.jeu-dos::after{right:-20px;clip-path:inset(0 50% 0 0)}
+.jeu-dos-talon{position:absolute;top:14px;bottom:14px;width:48px;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;white-space:nowrap;font-family:var(--police-logo);font-weight:800;font-size:13px;letter-spacing:.12em}
+.jeu-dos-talon[data-cote="g"]{left:14px;rotate:180deg;border-left:2px dashed color-mix(in srgb,var(--encre) 55%,transparent)}
+.jeu-dos-talon[data-cote="d"]{right:14px;border-left:2px dashed color-mix(in srgb,var(--encre) 55%,transparent)}
+.jeu-dos-marque{font-family:var(--police-logo);font-weight:800;font-size:15px;letter-spacing:.01em}
+.jeu-dos .pain-dos{order:-1;width:48px!important;height:auto!important;filter:drop-shadow(3px 3px 0 var(--encre))}
+.jeu-dos-rang{font-family:var(--police-logo)!important;font-weight:800!important;font-size:48px!important;line-height:.95!important;letter-spacing:-.02em}
+.jeu-dos[data-rarete="maillard"] .jeu-dos-rang{font-size:60px!important}
+.jeu-dos .jeu-rarete{margin-top:4px;padding:5px 14px!important;font-size:14px!important;background:var(--texte)!important;color:var(--creme)!important;border-radius:999px!important}
+/* Petites tuiles : le ticket se resserre pour que rien ne déborde. */
+.bento .tile-S .jeu-dos{padding:14px 52px!important;gap:3px!important}
+.bento .tile-S .jeu-dos-talon{width:36px;font-size:11px;letter-spacing:.06em}
+.bento .tile-S .jeu-dos-rang{font-size:40px!important}
+.bento .tile-S .jeu-dos-marque{font-size:12.5px}
+/* News retournée : même coupure de journal que les news de l'accueil. */
+.bento .tile:not([data-cachee="true"]):has(.news-title){border-radius:4px!important;background:color-mix(in srgb,var(--creme) 82%,var(--th-gris-fond))!important}
+.tile:has(.news-title) .rank{padding:0!important;border:0!important;box-shadow:none!important;background:none!important;color:var(--texte)!important;font-family:var(--police-logo)!important;font-size:14px!important}
+.tile .news-title{font-family:var(--police-logo)!important;font-weight:800!important;font-size:22px!important;line-height:1.15!important;letter-spacing:-.01em}
+.tile:has(.news-title) .resume{color:var(--texte);font-size:14.5px;line-height:1.5}
+.tile:has(.news-title) :is(.score,.jauges-total){padding-top:6px;border-top:1px solid color-mix(in srgb,var(--encre) 35%,transparent);font-family:var(--police-logo)!important}
+html[data-animations="off"] .jeu-dos:hover{transform:none}
+@media (prefers-reduced-motion:reduce){html:not([data-animations="on"]) .jeu-dos:hover{transform:none}}
+
+/* Comptoir : chiffres en fiches, barres du graphique dessinées à l'encre. */
+.kpis>*{border:var(--trait-pop) solid var(--encre)!important;border-radius:18px!important;box-shadow:var(--ombre-pop-s)!important}
+.bars>div>div{border:2px solid var(--encre)!important;border-bottom:0!important;border-radius:12px 12px 0 0!important}
+.bars{border-bottom:3px solid var(--encre)!important}
+.four-lien .four-svg{filter:drop-shadow(5px 5px 0 var(--encre))}
+/* Accueil à 1360 px et plus : index.html agrandit la page (zoom = largeur / 1350) et pose .accueil-1350, pour remplir toute la largeur sans marges vides.
+   On garde la composition réglée à 1350 px : titre sur 5 lignes, 01 en haut à gauche du cercle, étoiles entre le titre et 01 et entre 01 et 02. */
+.accueil-1350 .heros h1{font-size:62.12px}
+.accueil-1350 .ticket-ligne:nth-child(1){left:calc(-4% - 7px);top:0}
+.accueil-1350 .apercu-etoile{left:calc(100% - 275px);top:30px}
+.accueil-1350 .apercu-scene::after{left:calc(var(--miette-x) + 172px);top:498px}
+.accueil-1350 .apercu-etoile-titre{display:block;left:-201px;top:142px}
