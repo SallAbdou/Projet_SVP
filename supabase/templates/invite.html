@@ -1,0 +1,109 @@
+<!--
+  Modèle Supabase « Invite user » (Authentication > Email Templates > Invite user).
+  Objet conseillé : Ta place t'attend au fournil 🥖
+  Charte : thème Bronze de charte.css (fond, crème, bord, texte, doux, braise, sur-titre), polices Fraunces et DM Sans,
+  composants .carte, .sur-titre, .titre, .chapo et .bouton reproduits en styles en ligne (les e-mails ignorent les variables CSS).
+  Logo servi par le site en ligne : https://team42svp.vercel.app/assets/logo-votre-pain-quotidien-email.png
+-->
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Ta place t'attend au fournil</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&amp;family=DM+Sans:wght@400;700&amp;display=swap">
+</head>
+<body style="margin:0;padding:0;background-color:#F8F0E6;">
+  <!-- Aperçu affiché dans la boîte de réception -->
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;">
+    L'actu IA, pétrie pour toi : crée ton compte et récupère ta première fournée.
+  </div>
+
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#F8F0E6;">
+    <tr>
+      <td align="center" style="padding:32px 16px;">
+
+        <!-- Logo -->
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;">
+          <tr>
+            <td align="center" style="padding:0 0 20px;">
+              <a href="https://team42svp.vercel.app/" style="text-decoration:none;">
+                <img src="https://team42svp.vercel.app/assets/logo-votre-pain-quotidien-email.png" width="240" height="104" alt="Votre pAIn quotidien" style="display:block;width:240px;max-width:100%;height:auto;border:0;border-radius:12px;">
+              </a>
+            </td>
+          </tr>
+        </table>
+
+        <!-- Carte (.carte) -->
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;background-color:#FEFAF3;border:1px solid #E4D4C2;border-radius:22px;box-shadow:0 2px 4px rgba(61,32,19,0.10),0 10px 28px rgba(61,32,19,0.14);">
+          <tr>
+            <td style="padding:32px 34px 8px;font-family:'DM Sans',-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:#2C1910;">
+              <!-- .sur-titre -->
+              <p style="margin:0 0 10px;font-size:13px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#8D4B21;">
+                Invitation au fournil
+              </p>
+              <!-- .titre -->
+              <h1 style="margin:0 0 18px;font-family:Fraunces,Georgia,'Times New Roman',serif;font-size:30px;line-height:1.2;font-weight:800;color:#2C1910;">
+                Ta place t'attend, la fournée est chaude
+              </h1>
+              <!-- .chapo -->
+              <p style="margin:0 0 14px;font-size:17px;line-height:1.6;color:#684D3D;">
+                On t'a gardé une part : tu es invité·e à rejoindre <strong style="color:#2C1910;">Votre pAIn quotidien</strong>,
+                l'actu IA pétrie pour toi.
+              </p>
+              <p style="margin:0 0 26px;font-size:16px;line-height:1.6;color:#4A2F22;">
+                Il ne te reste plus qu'à choisir ton mot de passe pour passer à table.
+              </p>
+            </td>
+          </tr>
+
+          <!-- .bouton -->
+          <tr>
+            <td align="center" style="padding:0 34px 28px;">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td align="center" style="background-color:#9F4D1A;border-radius:999px;">
+                    <a href="{{ .ConfirmationURL }}"
+                       style="display:inline-block;padding:14px 28px;min-width:180px;font-family:'DM Sans',-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-size:16px;font-weight:700;line-height:20px;color:#FEFAF3;text-decoration:none;border-radius:999px;">
+                      Enfourner mon compte
+                    </a>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Lien de secours -->
+          <tr>
+            <td style="padding:0 34px 28px;font-family:'DM Sans',-apple-system,'Segoe UI',Roboto,Arial,sans-serif;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#F2E5D5;border-radius:14px;">
+                <tr>
+                  <td style="padding:16px 18px;font-size:13px;line-height:1.55;color:#684D3D;">
+                    Le bouton ne lève pas ? Copie ce lien dans ton navigateur :<br>
+                    <a href="{{ .ConfirmationURL }}" style="color:#884922;word-break:break-all;">{{ .ConfirmationURL }}</a>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Pied de carte -->
+          <tr>
+            <td style="border-top:1px solid #F1E8DD;padding:20px 34px 28px;font-family:'DM Sans',-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-size:13px;line-height:1.55;color:#684D3D;text-align:center;">
+              Ce lien est à usage unique et reste frais un temps limité, comme une baguette du matin.<br>
+              Tu ne t'attendais pas à cette invitation ? Ignore simplement ce message, aucun compte ne sera créé.
+            </td>
+          </tr>
+        </table>
+
+        <p style="margin:18px 0 0;font-family:'DM Sans',-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-size:12px;line-height:1.5;color:#684D3D;">
+          Votre pAIn quotidien · L'actu IA, pétrie pour toi<br>
+          <a href="https://team42svp.vercel.app/" style="color:#884922;">team42svp.vercel.app</a>
+        </p>
+
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
